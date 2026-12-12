@@ -25,8 +25,10 @@ const expenses = [
   expense("first", 100, "Grocery", ["online"]),
 ];
 
-test("each budget counts only the expenses it covers", () => {
-  const used = measureBudgets(budgets, expenses).map(({ spent, ratio }) => [spent, ratio]);
+const totals = { book: 750, grocery: 250, ravi: 500, online: 250 };
+
+test("each budget is measured against what was spent on it", () => {
+  const used = measureBudgets(budgets, totals).map(({ spent, ratio }) => [spent, ratio]);
 
   expect(used).toEqual([
     [750, 0.75],
@@ -37,10 +39,10 @@ test("each budget counts only the expenses it covers", () => {
 });
 
 test("an expense shows the budget it brought closest to the limit at that moment", () => {
-  const tracked = trackBudgets(budgets, expenses);
+  const tracked = trackBudgets(budgets, expenses, totals);
 
   expect(tracked.get("first")).toMatchObject({ targetId: "grocery", ratio: 0.5 });
   expect(tracked.get("second")).toMatchObject({ targetId: "ravi", ratio: 1 });
   expect(tracked.get("third")).toMatchObject({ targetId: "grocery", ratio: 1.25 });
-  expect(trackBudgets([], expenses).size).toBe(0);
+  expect(trackBudgets([], expenses, totals).size).toBe(0);
 });

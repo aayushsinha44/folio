@@ -20,6 +20,7 @@ import { GetReport } from "./application/get-report";
 import { ImportExpenses } from "./application/import-expenses";
 import { ImportSettings } from "./application/import-settings";
 import { JoinBook } from "./application/join-book";
+import { ListExpenses } from "./application/list-expenses";
 import { RemovePerson } from "./application/remove-person";
 import { SaveExpense } from "./application/save-expense";
 import { SendBudgetAlerts } from "./application/send-budget-alerts";
@@ -72,6 +73,7 @@ export async function createContainer(env: Env, origin: string) {
     importExpenses: new ImportExpenses(people, expenses, labels),
     importSettings: new ImportSettings(books, people, labels, budgets),
     joinBook: new JoinBook(getInvite, people, books),
+    listExpenses: new ListExpenses(expenses),
     removePerson: new RemovePerson(people, expenses, budgets),
     saveExpense: new SaveExpense(people, expenses, labels),
     sendBudgetAlerts: new SendBudgetAlerts(

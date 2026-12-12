@@ -7,6 +7,7 @@ import { send } from "../../../lib/api.server";
 import { useBook, useExpenses } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form.server";
 import { redirectWithFlash } from "../../../lib/flash.server";
+import { filterNames } from "../../../lib/search";
 import type { Route } from "./+types/edit-expense";
 
 const pathOf = ({ bookId, expenseId }: Route.ActionArgs["params"]) =>
@@ -14,17 +15,20 @@ const pathOf = ({ bookId, expenseId }: Route.ActionArgs["params"]) =>
 
 export async function action({ request, params }: Route.ActionArgs) {
   const list = `/books/${params.bookId}/expenses`;
+  const { search, searchParams } = new URL(request.url);
 
   if (request.method === "DELETE") {
     const failure = await send(request, pathOf(params), { method: "DELETE" });
-    return failure ?? redirectWithFlash(`${list}${new URL(request.url).search}`, "👍", "Expense deleted");
+    return failure ?? redirectWithFlash(`${list}${search}`, "👍", "Expense deleted");
   }
 
   const { data: body, error } = await readExpense(request);
   if (!body) return { error };
 
   const failure = await send(request, pathOf(params), { method: "PUT", body });
-  return failure ?? redirectWithFlash(`${list}?date=${body.date}`, "✨", `${body.name} updated`);
+  // With a filter or on a later page, stay there. Otherwise show the period the expense is in now.
+  const next = [...filterNames, "after"].some((name) => searchParams.has(name)) ? search : `?date=${body.date}`;
+  return failure ?? redirectWithFlash(`${list}${next}`, "✨", `${body.name} updated`);
 }
 
 export default function EditExpense({ params, actionData }: Route.ComponentProps) {

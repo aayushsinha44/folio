@@ -12,7 +12,7 @@ export * from "./copy-button";
 export * from "./creatable-field";
 export * from "./emoji";
 export * from "./empty-state";
-export { SelectField, TextField } from "./field";
+export { FilterSelect, SelectField, TextField } from "./field";
 export * from "./file-field";
 export * from "./flash";
 export * from "./menu";

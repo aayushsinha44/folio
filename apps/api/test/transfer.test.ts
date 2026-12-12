@@ -13,7 +13,7 @@ beforeAll(async () => {
 afterAll(() => client.dispose());
 
 const details = async (book: string) => (await asha(book)).json<BookDetails>();
-const list = async (book: string) => (await asha(`${book}/expenses`)).json<Expense[]>();
+const list = async (book: string) => (await asha(`${book}/expenses/all`)).json<Expense[]>();
 
 async function createBook(name: string, currency = "INR") {
   const body = { name, currency, period: "monthly", budget: null };

@@ -43,6 +43,27 @@ export function TextField({ label, hint, icon, ...props }: ComponentProps<"input
   );
 }
 
+/** A small select without a visible label, for narrowing down a list. Stands out while it is used. */
+export function FilterSelect({
+  label,
+  options,
+  ...props
+}: ComponentProps<"select"> & { label: string; options: readonly Option[] }) {
+  return (
+    <select
+      aria-label={label}
+      className={`h-9 max-w-40 min-w-0 cursor-pointer truncate rounded-lg border bg-surface px-2.5 text-base focus:outline-2 focus:-outline-offset-1 focus:outline-brand sm:text-sm ${props.value ? "border-brand font-medium text-brand-ink" : "border-line-strong"}`}
+      {...props}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 type Option = { value: string; label: string };
 type SelectProps = ComponentProps<"select"> & FieldText & { options: readonly Option[] };
 

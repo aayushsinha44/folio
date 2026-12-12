@@ -1,4 +1,4 @@
-import { type BookDetails, type Expense, formatMoney, trackBudgets } from "@folio/shared";
+import { type BookDetails, type ExpensePage, formatMoney, trackBudgets } from "@folio/shared";
 import { Card } from "@folio/ui";
 import { CalendarDays, Coins, ReceiptText, Shapes, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
@@ -16,10 +16,13 @@ function Heading({ icon, className = "", children }: { icon: ReactNode; classNam
   );
 }
 
-/** On a phone, the category and the person move under the name. */
-export function ExpenseTable({ expenses, book }: { expenses: Expense[]; book: BookDetails }) {
-  const budgetUse = trackBudgets(book.budgets, expenses);
-  const total = expenses.reduce((sum, { amount }) => sum + amount, 0);
+/**
+ * One page of expenses, above the count and total of all that match. On a phone, the category and
+ * the person move under the name.
+ */
+export function ExpenseTable({ page, book }: { page: ExpensePage; book: BookDetails }) {
+  const { expenses, count, total, totalsFromHere } = page;
+  const budgetUse = totalsFromHere && trackBudgets(book.budgets, expenses, totalsFromHere);
 
   return (
     <Card flush>
@@ -45,13 +48,13 @@ export function ExpenseTable({ expenses, book }: { expenses: Expense[]; book: Bo
         </thead>
         <tbody className="divide-y divide-line">
           {expenses.map((expense) => (
-            <ExpenseRow key={expense.id} expense={expense} book={book} use={budgetUse.get(expense.id)} />
+            <ExpenseRow key={expense.id} expense={expense} book={book} use={budgetUse?.get(expense.id)} />
           ))}
         </tbody>
       </table>
       <p className="flex justify-between rounded-b-xl border-t border-line bg-subtle px-5 py-3 text-sm">
         <span className="text-muted">
-          {countExpenses(expenses.length)}
+          {countExpenses(count)}
         </span>
         <span className="font-semibold tabular-nums">{formatMoney(total, book.currency)}</span>
       </p>

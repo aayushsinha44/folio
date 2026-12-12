@@ -7,14 +7,14 @@ import { BudgetTable } from "../../../../components/budgets/budget-table";
 import { useBook } from "../../../../lib/book";
 import { perPeriod } from "../../../../lib/budget";
 import { keepUnderModal } from "../../../../lib/pages";
-import { loadPeriod } from "../../../../lib/period.server";
+import { loadSpending } from "../../../../lib/period.server";
 import type { Route } from "./+types/budgets";
 
-export const loader = ({ request, context }: Route.LoaderArgs) => loadPeriod(request, context);
+export const loader = ({ request, context }: Route.LoaderArgs) => loadSpending(request, context);
 
 export const shouldRevalidate = keepUnderModal;
 
-export default function Budgets({ loaderData: { view, expenses } }: Route.ComponentProps) {
+export default function Budgets({ loaderData: { view, totals } }: Route.ComponentProps) {
   const { budgets, currency, period } = useBook();
   const { search } = useLocation();
 
@@ -30,7 +30,7 @@ export default function Budgets({ loaderData: { view, expenses } }: Route.Compon
       {budgets.length > 0 ? (
         <BudgetTable
           title={`Limits ${perPeriod[period]}`}
-          uses={measureBudgets(budgets, expenses)}
+          uses={measureBudgets(budgets, totals)}
           currency={currency}
         />
       ) : (

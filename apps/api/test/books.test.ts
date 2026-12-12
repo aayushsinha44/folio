@@ -1,4 +1,4 @@
-import type { BookDetails, Expense, Report } from "@folio/shared";
+import type { BookDetails, ExpensePage, Report } from "@folio/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createClient } from "./client";
 
@@ -83,7 +83,8 @@ test("expenses can be recorded for someone, who can join later", async () => {
 });
 
 test("an expense can be changed and deleted", async () => {
-  const [expense] = await (await asha(`${book}/expenses?${december}`)).json<Expense[]>();
+  const { expenses } = await (await asha(`${book}/expenses?${december}`)).json<ExpensePage>();
+  const [expense] = expenses;
   const path = `${book}/expenses/${expense!.id}`;
 
   const body = { ...expense, amount: 12550, tags: ["gift"] };

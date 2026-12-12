@@ -1,4 +1,4 @@
-import { dateRangeSchema, expenseSchema } from "@folio/shared";
+import { dateRangeSchema, expenseQuerySchema, expenseSchema } from "@folio/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { AppError } from "../../domain/app-error";
@@ -7,8 +7,12 @@ import type { BookEnv } from "./app-env";
 const validExpense = zValidator("json", expenseSchema);
 
 export const expenseRoutes = new Hono<BookEnv>()
-  .get("/", zValidator("query", dateRangeSchema), async (c) =>
-    c.json(await c.var.container.expenses.list(c.var.book.id, c.req.valid("query"))),
+  .get("/", zValidator("query", expenseQuerySchema), async (c) =>
+    c.json(await c.var.container.listExpenses.execute(c.var.book.id, c.req.valid("query"))),
+  )
+  .get("/all", async (c) => c.json(await c.var.container.expenses.list(c.var.book.id, {})))
+  .get("/spending", zValidator("query", dateRangeSchema), async (c) =>
+    c.json(await c.var.container.expenses.spending(c.var.book.id, c.req.valid("query"))),
   )
   .post("/", validExpense, async (c) => {
     const target = { bookId: c.var.book.id, userId: c.var.user.id };
