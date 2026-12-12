@@ -9,6 +9,6 @@ export const inviteRoutes = new Hono<AppEnv>()
     return c.json<InvitePreview>({ bookName, name });
   })
   .post("/:token/join", async (c) => {
-    await c.var.container.joinBook.execute(c.req.param("token"), c.var.user.id);
+    await c.var.container.joinBook.execute(c.req.param("token"), c.var.user);
     return c.body(null, 204);
   });

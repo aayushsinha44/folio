@@ -1,8 +1,9 @@
 import type { InvitePreview } from "@expense/shared";
-import { Button } from "@expense/ui";
 import { Form, redirect } from "react-router";
 import { FormPage } from "../../components/form-page";
+import { SubmitButton } from "../../components/submit-button";
 import { load, send } from "../../lib/api.server";
+import { useUser } from "../../lib/user-context";
 import type { Route } from "./+types/join";
 
 export const meta: Route.MetaFunction = () => [{ title: "Join a book | Expenses" }];
@@ -21,14 +22,14 @@ export default function Join({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <FormPage
       title={`Join “${bookName}”`}
-      description={`You were invited to track expenses together, as ${name}.`}
+      description={`You will appear in this book as ${useUser().name}.`}
       error={actionData?.error}
     >
       <Form method="post" className="grid gap-4">
         <p className="text-sm text-muted">
           Any expenses already added for {name} will become yours.
         </p>
-        <Button>Join book</Button>
+        <SubmitButton>Join book</SubmitButton>
       </Form>
     </FormPage>
   );

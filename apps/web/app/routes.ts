@@ -7,14 +7,14 @@ export default [
   route("sign-up", "routes/auth/sign-up.tsx"),
   route("sign-out", "routes/auth/sign-out.ts"),
   route("api/auth/callback/google", "routes/auth/google-callback.ts"),
-  layout("routes/app/layout.tsx", [
+  layout("routes/app/layout.tsx", { id: "app" }, [
     // A route inside another page opens as a modal over it.
     route("home", "routes/app/home.tsx", [route("new", "routes/app/new-book.tsx")]),
     route("profile", "routes/app/profile.tsx"),
     route("join/:token", "routes/app/join.tsx"),
     route("books/:bookId", "routes/app/book/layout.tsx", { id: "book" }, [
       index("routes/app/book/index.ts"),
-      route("expenses", "routes/app/book/expenses.tsx", [
+      route("expenses", "routes/app/book/expenses.tsx", { id: "expenses" }, [
         route("new", "routes/app/book/new-expense.tsx"),
         route(":expenseId", "routes/app/book/edit-expense.tsx"),
       ]),

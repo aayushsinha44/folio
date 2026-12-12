@@ -63,6 +63,8 @@ test("expenses can be recorded for someone, who can join later", async () => {
     ["Asha", "joined"],
     ["Ravi", "joined"],
   ]);
+  const stored = client.db.prepare("SELECT name FROM book_people WHERE id = ?").bind(tracked!.id);
+  expect(await stored.first("name")).toBe("Ravi");
 
   const report = await (await ravi(`${book}/report?${december}`)).json<Report>();
   const [a, r] = people.map(({ id }) => id) as [string, string];

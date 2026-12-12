@@ -29,7 +29,7 @@ export default function Reports({ loaderData: { view, report } }: Route.Componen
       ) : (
         <>
           <PersonSummary
-            total={format(report.total)}
+            total={report.total}
             parts={partsFor(people, report.byPerson)}
             format={format}
           />

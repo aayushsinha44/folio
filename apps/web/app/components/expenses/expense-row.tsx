@@ -26,6 +26,7 @@ export function ExpenseRow({ expense, book }: { expense: Expense; book: BookDeta
       <td className={`${cell} w-full max-w-0 pl-5 sm:pl-3`}>
         <Link
           to={{ pathname: `/books/${book.id}/expenses/${id}`, search }}
+          prefetch="intent"
           className="block truncate font-medium after:absolute after:inset-0"
         >
           {name}

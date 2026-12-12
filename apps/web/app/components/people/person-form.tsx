@@ -1,6 +1,7 @@
-import { Button, TextField } from "@expense/ui";
+import { TextField } from "@expense/ui";
 import { UserPlus } from "lucide-react";
 import { Form } from "react-router";
+import { SubmitButton } from "../submit-button";
 
 export function PersonForm() {
   return (
@@ -14,7 +15,7 @@ export function PersonForm() {
         maxLength={80}
         required
       />
-      <Button>Add person</Button>
+      <SubmitButton>Add person</SubmitButton>
     </Form>
   );
 }

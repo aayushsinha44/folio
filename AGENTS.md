@@ -77,7 +77,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - A book's currency cannot change, because amounts are not converted.
 - Categories and tags belong to a book and are created by using a new name. Upper and lower case count as the same.
 - Everyone expenses can be recorded for is a row in `book_people`, and `expenses.paid_by` is that row's id. `user_id` is set once they join, `invite_token` while their link is on, and neither for someone who is only tracked. Only people who joined can open the book.
-- An invite link works once, and can be turned off.
+- An invite link works once, and can be turned off. Joining replaces the name that was typed with the user's own.
 - Store money as integers in the smallest unit (paise, cents).
 - No expense splitting. No budget limits yet.
 
@@ -89,13 +89,14 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Give every form field an icon and a `hint` in plain words that says what it means.
 - Icons come from `lucide-react`. Pair them with text, or an `aria-label` when they stand alone.
 - Be personal: use the person's name where it helps.
+- Never leave a click without a response. Another page or tab shows a skeleton at once (`use-opening.ts`), forms use `SubmitButton`, and modals take their data from the page they open over instead of having a loader.
 - Ask with `ConfirmButton` before anything that cannot be undone.
 - Most expenses are added on phones. Check every page at 375px wide.
 - The logo is `apps/web/public/icons/icon.svg`. Files for other uses are in `brand/`.
 
 ## Charts
 
-- Use bars, not pies. Each person keeps one colour everywhere, from `lib/series.ts`. Always show the exact numbers too.
+- Use bars to compare amounts. The only ring is each person's share of the total, because that is a few parts of one whole. Each person keeps one colour everywhere, from `lib/series.ts`. Always show the exact numbers too.
 
 ## Gotchas
 

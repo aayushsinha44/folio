@@ -1,18 +1,15 @@
-import type { Expense } from "@expense/shared";
 import { ConfirmButton } from "@expense/ui";
 import { Trash2 } from "lucide-react";
-import { Form, redirect } from "react-router";
+import { Form, Navigate, redirect } from "react-router";
 import { ExpenseForm } from "../../../components/expenses/expense-form";
 import { ModalPage } from "../../../components/modal-page";
-import { load, send } from "../../../lib/api.server";
-import { useBook } from "../../../lib/book";
+import { send } from "../../../lib/api.server";
+import { useBook, useExpenses } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form.server";
 import type { Route } from "./+types/edit-expense";
 
-const pathOf = ({ bookId, expenseId }: Route.LoaderArgs["params"]) =>
+const pathOf = ({ bookId, expenseId }: Route.ActionArgs["params"]) =>
   `/api/books/${bookId}/expenses/${expenseId}`;
-
-export const loader = ({ request, params }: Route.LoaderArgs) => load<Expense>(request, pathOf(params));
 
 export async function action({ request, params }: Route.ActionArgs) {
   if (request.method === "DELETE") {
@@ -27,14 +24,18 @@ export async function action({ request, params }: Route.ActionArgs) {
   return failure ?? redirect(`/books/${params.bookId}/expenses?date=${body.date}`);
 }
 
-export default function EditExpense({ loaderData: expense, actionData }: Route.ComponentProps) {
+export default function EditExpense({ params, actionData }: Route.ComponentProps) {
+  const book = useBook();
+  const expense = useExpenses().find(({ id }) => id === params.expenseId);
+  if (!expense) return <Navigate to=".." replace />;
+
   return (
     <ModalPage
       title="Edit expense"
       description="Change the details, or delete it."
       error={actionData?.error}
     >
-      <ExpenseForm book={useBook()} defaults={expense} submitLabel="Save changes" />
+      <ExpenseForm book={book} defaults={expense} submitLabel="Save changes" />
       <div className="grid">
         <ConfirmButton
           label="Delete expense"

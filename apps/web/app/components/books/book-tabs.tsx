@@ -1,5 +1,6 @@
+import { Spinner } from "@expense/ui";
 import { ChartColumn, ReceiptText, Settings, Users } from "lucide-react";
-import { NavLink } from "react-router";
+import { NavLink, useNavigation } from "react-router";
 
 const tabs = [
   { to: "expenses", label: "Expenses", Icon: ReceiptText },
@@ -8,20 +9,29 @@ const tabs = [
   { to: "settings", label: "Settings", Icon: Settings },
 ];
 
-const look = (isActive: boolean) =>
-  isActive ? "border-brand text-brand-ink" : "border-transparent text-muted hover:text-ink";
+const look = (isSelected: boolean) =>
+  isSelected ? "border-brand text-brand-ink" : "border-transparent text-muted hover:text-ink";
 
+/** A tab is selected as soon as it is pressed, with a spinner until its page is ready. */
 export function BookTabs() {
+  const leaving = useNavigation().location !== undefined;
+
   return (
     <nav className="flex gap-5 overflow-x-auto border-b border-line sm:gap-7">
       {tabs.map(({ to, label, Icon }) => (
         <NavLink
           key={label}
           to={to}
-          className={({ isActive }) => `flex items-center gap-1.5 border-b-2 pb-3 text-sm font-medium ${look(isActive)}`}
+          className={({ isActive, isPending }) =>
+            `flex items-center gap-1.5 border-b-2 pb-3 text-sm font-medium ${look(isPending || (isActive && !leaving))}`
+          }
         >
-          <Icon className="hidden size-4 sm:block" />
-          {label}
+          {({ isPending }) => (
+            <>
+              {isPending ? <Spinner /> : <Icon className="hidden size-4 sm:block" />}
+              {label}
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

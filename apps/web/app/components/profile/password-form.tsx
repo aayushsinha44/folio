@@ -1,6 +1,7 @@
-import { Button, TextField } from "@expense/ui";
+import { TextField } from "@expense/ui";
 import { KeyRound, Lock } from "lucide-react";
 import { Form } from "react-router";
+import { SubmitButton } from "../submit-button";
 
 export function PasswordForm() {
   return (
@@ -23,7 +24,7 @@ export function PasswordForm() {
         minLength={8}
         required
       />
-      <Button>Change password</Button>
+      <SubmitButton>Change password</SubmitButton>
     </Form>
   );
 }

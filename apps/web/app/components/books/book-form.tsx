@@ -1,14 +1,14 @@
 import type { Book } from "@expense/shared";
-import { Button, SelectField, TextField } from "@expense/ui";
+import { SelectField, TextField } from "@expense/ui";
 import { BookOpen, CalendarRange, Coins } from "lucide-react";
-import { Form, useNavigation } from "react-router";
+import { Form } from "react-router";
 import { currencyOptions, periodOptions } from "../../lib/options";
+import { SubmitButton } from "../submit-button";
 
 type Props = { defaults: Partial<Book>; submitLabel: string };
 
 /** Creates a book, or edits the one in `defaults`. The currency is fixed once a book exists. */
 export function BookForm({ defaults, submitLabel }: Props) {
-  const busy = useNavigation().state !== "idle";
   const exists = defaults.id !== undefined;
 
   return (
@@ -45,7 +45,7 @@ export function BookForm({ defaults, submitLabel }: Props) {
         defaultValue={defaults.currency}
         disabled={exists}
       />
-      <Button disabled={busy}>{submitLabel}</Button>
+      <SubmitButton>{submitLabel}</SubmitButton>
     </Form>
   );
 }

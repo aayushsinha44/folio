@@ -4,6 +4,7 @@ import { BookOpen, Plus } from "lucide-react";
 import { Link, Outlet, redirect } from "react-router";
 import { BookList } from "../../components/books/book-list";
 import { load } from "../../lib/api.server";
+import { keepUnderModal } from "../../lib/pages";
 import { forgetPage, getRememberedPage } from "../../lib/return-to.server";
 import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/home";
@@ -20,9 +21,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { books, firstName };
 }
 
+export const shouldRevalidate = keepUnderModal;
+
 export default function Home({ loaderData: { books, firstName } }: Route.ComponentProps) {
   const newBook = (
-    <Link to="/home/new" className={buttonClass()}>
+    <Link to="/home/new" prefetch="render" className={buttonClass()}>
       <Plus className="size-4" />
       New book
     </Link>

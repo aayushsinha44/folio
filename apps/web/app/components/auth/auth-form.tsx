@@ -1,11 +1,10 @@
-import { Button, TextField } from "@expense/ui";
+import { TextField } from "@expense/ui";
 import { Lock, Mail, UserRound } from "lucide-react";
-import { Form, useNavigation } from "react-router";
+import { Form } from "react-router";
+import { SubmitButton } from "../submit-button";
 
 /** Email and password. With `isNew`, also asks for a name. */
 export function AuthForm({ submitLabel, isNew = false }: { submitLabel: string; isNew?: boolean }) {
-  const busy = useNavigation().state !== "idle";
-
   return (
     <Form method="post" className="grid gap-4">
       {isNew && (
@@ -30,7 +29,7 @@ export function AuthForm({ submitLabel, isNew = false }: { submitLabel: string; 
         minLength={isNew ? 8 : undefined}
         required
       />
-      <Button disabled={busy}>{submitLabel}</Button>
+      <SubmitButton>{submitLabel}</SubmitButton>
     </Form>
   );
 }

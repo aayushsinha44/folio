@@ -1,12 +1,12 @@
 import type { BookDetails, Expense } from "@expense/shared";
-import { Button, CreatableField, SelectField, TextField } from "@expense/ui";
+import { CreatableField, SelectField, TextField } from "@expense/ui";
 import { CalendarDays, Coins, Hash, ReceiptText, Shapes, UserRound } from "lucide-react";
-import { Form, useNavigation } from "react-router";
+import { Form } from "react-router";
+import { SubmitButton } from "../submit-button";
 
 type Props = { book: BookDetails; defaults: Partial<Expense>; submitLabel: string };
 
 export function ExpenseForm({ book, defaults, submitLabel }: Props) {
-  const busy = useNavigation().state !== "idle";
   const people = book.people.map(({ id, name }) => ({ value: id, label: name }));
 
   return (
@@ -69,7 +69,7 @@ export function ExpenseForm({ book, defaults, submitLabel }: Props) {
         options={people}
         defaultValue={defaults.paidBy}
       />
-      <Button disabled={busy}>{submitLabel}</Button>
+      <SubmitButton>{submitLabel}</SubmitButton>
     </Form>
   );
 }

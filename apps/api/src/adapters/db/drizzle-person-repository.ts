@@ -1,4 +1,4 @@
-import type { Person } from "@expense/shared";
+import type { Person, User } from "@expense/shared";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { PersonRepository } from "../../application/ports/person-repository";
 import type { Db } from "./db";
@@ -62,10 +62,10 @@ export class DrizzlePersonRepository implements PersonRepository {
       .get();
   }
 
-  async join(personId: string, userId: string) {
+  async join(personId: string, user: User) {
     await this.db
       .update(bookPeople)
-      .set({ userId, inviteToken: null })
+      .set({ userId: user.id, name: user.name, inviteToken: null })
       .where(and(eq(bookPeople.id, personId), isNull(bookPeople.userId)));
   }
 

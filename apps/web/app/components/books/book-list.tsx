@@ -10,7 +10,7 @@ export function BookList({ books }: { books: Book[] }) {
       {books.map(({ id, name, period, currency }) => (
         <li key={id}>
           <Link
-            to={`/books/${id}`}
+            to={`/books/${id}/expenses`}
             className="flex items-center gap-4 rounded-xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand hover:shadow-md"
           >
             <span className="rounded-lg bg-brand-soft p-2.5 text-brand-ink">

@@ -2,15 +2,10 @@ import { redirect } from "react-router";
 import { ExpenseForm } from "../../../components/expenses/expense-form";
 import { ModalPage } from "../../../components/modal-page";
 import { send } from "../../../lib/api.server";
-import { bookContext, useBook } from "../../../lib/book";
+import { useBook } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form.server";
-import { timezoneContext, todayIn } from "../../../lib/timezone";
+import { todayIn } from "../../../lib/timezone";
 import type { Route } from "./+types/new-expense";
-
-export const loader = ({ context }: Route.LoaderArgs) => ({
-  date: todayIn(context.get(timezoneContext)),
-  paidBy: context.get(bookContext).personId,
-});
 
 export async function action({ request, params }: Route.ActionArgs) {
   const { data: body, error } = await readExpense(request);
@@ -20,14 +15,16 @@ export async function action({ request, params }: Route.ActionArgs) {
   return failure ?? redirect(`/books/${params.bookId}/expenses?date=${body.date}`);
 }
 
-export default function NewExpense({ loaderData, actionData }: Route.ComponentProps) {
+export default function NewExpense({ actionData }: Route.ComponentProps) {
+  const book = useBook();
+
   return (
     <ModalPage
       title="Add expense"
       description="Record something that was paid for."
       error={actionData?.error}
     >
-      <ExpenseForm book={useBook()} defaults={loaderData} submitLabel="Add expense" />
+      <ExpenseForm book={book} defaults={{ date: todayIn(), paidBy: book.personId }} submitLabel="Add expense" />
     </ModalPage>
   );
 }

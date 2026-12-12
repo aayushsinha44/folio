@@ -1,8 +1,9 @@
 import type { Profile } from "@expense/shared";
-import { Button, SelectField, TextField } from "@expense/ui";
+import { SelectField, TextField } from "@expense/ui";
 import { Coins, UserRound } from "lucide-react";
 import { Form } from "react-router";
 import { currencyOptions } from "../../lib/options";
+import { SubmitButton } from "../submit-button";
 
 export function ProfileForm({ name, currency }: Profile) {
   return (
@@ -25,7 +26,7 @@ export function ProfileForm({ name, currency }: Profile) {
         options={currencyOptions}
         defaultValue={currency}
       />
-      <Button>Save changes</Button>
+      <SubmitButton>Save changes</SubmitButton>
     </Form>
   );
 }

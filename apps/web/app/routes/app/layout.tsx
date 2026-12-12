@@ -1,10 +1,13 @@
 import { Outlet, redirect } from "react-router";
+import { PageSkeleton } from "../../components/page-skeleton";
 import { SiteHeader } from "../../components/site-header";
 import { UserMenu } from "../../components/user-menu";
 import { getUser } from "../../lib/auth.server";
 import { ensureCurrency } from "../../lib/first-visit.server";
+import { keepUnderModal } from "../../lib/pages";
 import { rememberPage } from "../../lib/return-to.server";
 import { timezoneContext } from "../../lib/timezone";
+import { useOpening } from "../../lib/use-opening";
 import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/layout";
 
@@ -20,14 +23,16 @@ export const middleware: Route.MiddlewareFunction[] = [
 // Without a loader, the middleware would not run when moving between pages in the browser.
 export const loader = ({ context }: Route.LoaderArgs) => context.get(userContext);
 
+export const shouldRevalidate = keepUnderModal;
+
 export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   return (
     <>
-      <SiteHeader>
+      <SiteHeader home="/home">
         <UserMenu user={user} />
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        <Outlet />
+        {useOpening("page") ? <PageSkeleton /> : <Outlet />}
       </main>
     </>
   );

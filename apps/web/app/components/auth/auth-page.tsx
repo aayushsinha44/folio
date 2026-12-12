@@ -1,8 +1,7 @@
-import { Alert, Button, Card } from "@expense/ui";
+import { Alert, Card } from "@expense/ui";
 import type { ReactNode } from "react";
-import { Form } from "react-router";
 import { Logo } from "../logo";
-import { GoogleLogo } from "./google-logo";
+import { GoogleButton } from "./google-button";
 
 type Props = {
   title: string;
@@ -25,12 +24,7 @@ export function AuthPage({ title, subtitle, error, footer, children }: Props) {
               <p className="text-sm text-muted">{subtitle}</p>
             </div>
             <Alert>{error}</Alert>
-            <Form method="post" action="/sign-in/google" reloadDocument className="grid">
-              <Button variant="secondary">
-                <GoogleLogo />
-                Continue with Google
-              </Button>
-            </Form>
+            <GoogleButton />
             <div className="flex items-center gap-3 text-xs text-muted">
               <span className="h-px flex-1 bg-line" />
               or use your email

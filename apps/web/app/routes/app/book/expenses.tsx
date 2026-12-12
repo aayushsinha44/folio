@@ -6,6 +6,7 @@ import { PeriodNav } from "../../../components/books/period-nav";
 import { ExpenseTable } from "../../../components/expenses/expense-table";
 import { load } from "../../../lib/api.server";
 import { bookContext, useBook } from "../../../lib/book";
+import { keepUnderModal } from "../../../lib/pages";
 import { viewPeriod } from "../../../lib/view-period";
 import type { Route } from "./+types/expenses";
 
@@ -15,6 +16,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return { view, expenses: await load<Expense[]>(request, `/api/books/${book.id}/expenses?${query}`) };
 }
 
+export const shouldRevalidate = keepUnderModal;
+
 export default function Expenses({ loaderData: { view, expenses } }: Route.ComponentProps) {
   const book = useBook();
   const { search } = useLocation();
@@ -23,7 +26,7 @@ export default function Expenses({ loaderData: { view, expenses } }: Route.Compo
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PeriodNav {...view} />
-        <Link to={{ pathname: "new", search }} className={buttonClass()}>
+        <Link to={{ pathname: "new", search }} prefetch="render" className={buttonClass()}>
           <Plus className="size-4" />
           Add expense
         </Link>

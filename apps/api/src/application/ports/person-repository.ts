@@ -1,4 +1,4 @@
-import type { Person } from "@expense/shared";
+import type { Person, User } from "@expense/shared";
 
 export type Invite = { personId: string; bookId: string; bookName: string; name: string };
 
@@ -9,8 +9,8 @@ export interface PersonRepository {
   /** Lets someone join with this token, or no longer, if it is null. */
   setInvite(bookId: string, personId: string, token: string | null): Promise<void>;
   findInvite(token: string): Promise<Invite | undefined>;
-  /** Gives the user access as this person, and uses up the invite. */
-  join(personId: string, userId: string): Promise<void>;
+  /** Makes this person the user, under the user's own name, and uses up the invite. */
+  join(personId: string, user: User): Promise<void>;
   /** Removes someone who has not joined. */
   remove(bookId: string, personId: string): Promise<void>;
 }

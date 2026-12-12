@@ -1,3 +1,4 @@
+import type { User } from "@expense/shared";
 import { AppError } from "../domain/app-error";
 import type { GetInvite } from "./get-invite";
 import type { BookRepository } from "./ports/book-repository";
@@ -10,13 +11,13 @@ export class JoinBook {
     private books: BookRepository,
   ) {}
 
-  async execute(token: string, userId: string) {
+  async execute(token: string, user: User) {
     const { personId, bookId } = await this.getInvite.execute(token);
 
-    if (await this.books.findFor(userId, bookId)) {
+    if (await this.books.findFor(user.id, bookId)) {
       throw new AppError("conflict", "You are already in this book. This invite is for someone else.");
     }
 
-    await this.people.join(personId, userId);
+    await this.people.join(personId, user);
   }
 }

@@ -3,12 +3,10 @@ import { redirect } from "react-router";
 import { BookForm } from "../../components/books/book-form";
 import { ModalPage } from "../../components/modal-page";
 import { callApi } from "../../lib/api.server";
-import { userContext } from "../../lib/user-context";
+import { useUser } from "../../lib/user-context";
 import type { Route } from "./+types/new-book";
 
 export const meta: Route.MetaFunction = () => [{ title: "New book | Expenses" }];
-
-export const loader = ({ context }: Route.LoaderArgs) => context.get(userContext).currency;
 
 export async function action({ request }: Route.ActionArgs) {
   const { data: body, error } = check(newBookSchema, Object.fromEntries(await request.formData()));
@@ -19,14 +17,14 @@ export async function action({ request }: Route.ActionArgs) {
   return redirect(`/books/${(await response.json<Book>()).id}/expenses`);
 }
 
-export default function NewBook({ loaderData: currency, actionData }: Route.ComponentProps) {
+export default function NewBook({ actionData }: Route.ComponentProps) {
   return (
     <ModalPage
       title="New book"
       description="A book keeps the expenses for one thing together. You can invite others to it."
       error={actionData?.error}
     >
-      <BookForm defaults={{ currency, period: "monthly" }} submitLabel="Create book" />
+      <BookForm defaults={{ currency: useUser().currency, period: "monthly" }} submitLabel="Create book" />
     </ModalPage>
   );
 }
