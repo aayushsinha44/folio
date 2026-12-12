@@ -1,26 +1,24 @@
-import type { Expense } from "@expense/shared";
+import { measureBudgets } from "@expense/shared";
 import { buttonClass, EmptyState } from "@expense/ui";
 import { Plus, ReceiptText } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router";
 import { PeriodNav } from "../../../components/books/period-nav";
+import { BudgetSummary } from "../../../components/budgets/budget-summary";
+import { OverBudgetToast } from "../../../components/budgets/over-budget-toast";
 import { ExpenseTable } from "../../../components/expenses/expense-table";
-import { load } from "../../../lib/api.server";
-import { bookContext, useBook } from "../../../lib/book";
+import { useBook } from "../../../lib/book";
 import { keepUnderModal } from "../../../lib/pages";
-import { viewPeriod } from "../../../lib/view-period";
+import { loadPeriod } from "../../../lib/period.server";
 import type { Route } from "./+types/expenses";
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const book = context.get(bookContext);
-  const { view, query } = viewPeriod(request, context, book);
-  return { view, expenses: await load<Expense[]>(request, `/api/books/${book.id}/expenses?${query}`) };
-}
+export const loader = ({ request, context }: Route.LoaderArgs) => loadPeriod(request, context);
 
 export const shouldRevalidate = keepUnderModal;
 
 export default function Expenses({ loaderData: { view, expenses } }: Route.ComponentProps) {
   const book = useBook();
   const { search } = useLocation();
+  const uses = measureBudgets(book.budgets, expenses);
 
   return (
     <div className="space-y-4">
@@ -31,6 +29,7 @@ export default function Expenses({ loaderData: { view, expenses } }: Route.Compo
           Add expense
         </Link>
       </div>
+      <BudgetSummary uses={uses} currency={book.currency} />
       {expenses.length > 0 ? (
         <ExpenseTable expenses={expenses} book={book} />
       ) : (
@@ -40,6 +39,7 @@ export default function Expenses({ loaderData: { view, expenses } }: Route.Compo
           text={`Nothing was added for ${view.label}. Add the first one to start tracking.`}
         />
       )}
+      <OverBudgetToast uses={uses} currency={book.currency} period={view.label} />
       <Outlet />
     </div>
   );

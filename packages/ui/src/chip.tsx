@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 const tones = {
   brand: "bg-brand-soft text-brand-ink",
   neutral: "bg-subtle text-ink",
+  danger: "bg-danger-soft text-danger-ink",
 };
 
 /** A small label. `dot` adds a coloured dot, such as the colour a person has in charts. */

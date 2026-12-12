@@ -1,7 +1,8 @@
 import type { BookDetails, Expense } from "@expense/shared";
 import { CreatableField, SelectField, TextField } from "@expense/ui";
-import { CalendarDays, Coins, Hash, ReceiptText, Shapes, UserRound } from "lucide-react";
+import { CalendarDays, Hash, ReceiptText, Shapes, UserRound } from "lucide-react";
 import { Form } from "react-router";
+import { AmountField } from "../amount-field";
 import { SubmitButton } from "../submit-button";
 
 type Props = { book: BookDetails; defaults: Partial<Expense>; submitLabel: string };
@@ -23,15 +24,12 @@ export function ExpenseForm({ book, defaults, submitLabel }: Props) {
         required
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
+        <AmountField
           label={`Amount (${book.currency})`}
-          icon={<Coins />}
           hint="The full amount paid."
           name="amount"
-          inputMode="decimal"
-          autoComplete="off"
           placeholder="250"
-          defaultValue={defaults.amount && defaults.amount / 100}
+          defaultValue={defaults.amount}
           required
         />
         <TextField

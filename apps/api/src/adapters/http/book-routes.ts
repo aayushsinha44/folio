@@ -2,6 +2,7 @@ import { bookChangesSchema, dateRangeSchema, newBookSchema } from "@expense/shar
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { AppEnv, BookEnv } from "./app-env";
+import { budgetRoutes } from "./budget-routes";
 import { expenseRoutes } from "./expense-routes";
 import { personRoutes } from "./person-routes";
 import { requireMember } from "./require-member";
@@ -20,6 +21,7 @@ const oneBook = new Hono<BookEnv>()
   .get("/report", zValidator("query", dateRangeSchema), async (c) =>
     c.json(await c.var.container.getReport.execute(c.var.book.id, c.req.valid("query"))),
   )
+  .route("/budgets", budgetRoutes)
   .route("/expenses", expenseRoutes)
   .route("/people", personRoutes);
 

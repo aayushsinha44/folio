@@ -1,4 +1,4 @@
-import { type BookDetails, type Expense, formatMoney } from "@expense/shared";
+import { type BookDetails, type Expense, formatMoney, trackBudgets } from "@expense/shared";
 import { Card } from "@expense/ui";
 import { CalendarDays, Coins, ReceiptText, Shapes, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
@@ -17,6 +17,7 @@ function Heading({ icon, className = "", children }: { icon: ReactNode; classNam
 
 /** On a phone, the category and the person move under the name. */
 export function ExpenseTable({ expenses, book }: { expenses: Expense[]; book: BookDetails }) {
+  const budgetUse = trackBudgets(book.budgets, expenses);
   const total = expenses.reduce((sum, { amount }) => sum + amount, 0);
 
   return (
@@ -43,7 +44,7 @@ export function ExpenseTable({ expenses, book }: { expenses: Expense[]; book: Bo
         </thead>
         <tbody className="divide-y divide-line">
           {expenses.map((expense) => (
-            <ExpenseRow key={expense.id} expense={expense} book={book} />
+            <ExpenseRow key={expense.id} expense={expense} book={book} use={budgetUse.get(expense.id)} />
           ))}
         </tbody>
       </table>

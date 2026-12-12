@@ -1,6 +1,7 @@
-import { type BookDetails, type Expense, formatMoney } from "@expense/shared";
+import { type BookDetails, type BudgetUse, type Expense, formatMoney } from "@expense/shared";
 import { Chip } from "@expense/ui";
 import { Link, useLocation } from "react-router";
+import { budgetColor, describeUse } from "../../lib/budget";
 import { colorsOf } from "../../lib/series";
 
 const cell = "px-3 py-3 align-middle first:pl-5 last:pr-5";
@@ -10,8 +11,10 @@ const showDate = (date: string, year?: "numeric") =>
     new Date(date),
   );
 
-/** The whole row opens the expense. */
-export function ExpenseRow({ expense, book }: { expense: Expense; book: BookDetails }) {
+type Props = { expense: Expense; book: BookDetails; use?: BudgetUse };
+
+/** The whole row opens the expense. The edge shows how full its budget was after this expense. */
+export function ExpenseRow({ expense, book, use }: Props) {
   const { id, name, amount, tags, date } = expense;
   const { search } = useLocation();
   const person = book.people.find((someone) => someone.id === expense.paidBy);
@@ -19,7 +22,10 @@ export function ExpenseRow({ expense, book }: { expense: Expense; book: BookDeta
   const paidBy = <Chip dot={colorsOf(book.people).get(expense.paidBy)}>{person?.name}</Chip>;
 
   return (
-    <tr className="relative hover:bg-subtle">
+    <tr
+      className="relative hover:bg-subtle"
+      style={use && { boxShadow: `inset 4px 0 ${budgetColor(use.ratio)}` }}
+    >
       <td className={`${cell} hidden whitespace-nowrap text-muted sm:table-cell`}>
         {showDate(date, "numeric")}
       </td>
@@ -44,6 +50,9 @@ export function ExpenseRow({ expense, book }: { expense: Expense; book: BookDeta
       <td className={`${cell} hidden sm:table-cell`}>{paidBy}</td>
       <td className={`${cell} text-right font-medium whitespace-nowrap tabular-nums`}>
         {formatMoney(amount, book.currency)}
+        {use && (
+          <span className="block text-xs font-normal text-muted">{describeUse(use)}</span>
+        )}
       </td>
     </tr>
   );

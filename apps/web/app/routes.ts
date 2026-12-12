@@ -19,6 +19,10 @@ export default [
         route(":expenseId", "routes/app/book/edit-expense.tsx"),
       ]),
       route("reports", "routes/app/book/reports.tsx"),
+      route("budgets", "routes/app/book/budgets/budgets.tsx", [
+        route("new", "routes/app/book/budgets/new-budget.tsx"),
+        route(":targetId", "routes/app/book/budgets/edit-budget.tsx"),
+      ]),
       route("people", "routes/app/book/people.tsx"),
       route("settings", "routes/app/book/settings.tsx"),
     ]),

@@ -1,10 +1,11 @@
 import { Spinner } from "@expense/ui";
-import { ChartColumn, ReceiptText, Settings, Users } from "lucide-react";
+import { ChartColumn, ReceiptText, Settings, Target, Users } from "lucide-react";
 import { NavLink, useNavigation } from "react-router";
 
 const tabs = [
   { to: "expenses", label: "Expenses", Icon: ReceiptText },
   { to: "reports", label: "Reports", Icon: ChartColumn },
+  { to: "budgets", label: "Budgets", Icon: Target },
   { to: "people", label: "People", Icon: Users },
   { to: "settings", label: "Settings", Icon: Settings },
 ];
@@ -17,7 +18,7 @@ export function BookTabs() {
   const leaving = useNavigation().location !== undefined;
 
   return (
-    <nav className="flex gap-5 overflow-x-auto border-b border-line sm:gap-7">
+    <nav className="flex justify-between gap-3 overflow-x-auto border-b border-line sm:justify-start sm:gap-7">
       {tabs.map(({ to, label, Icon }) => (
         <NavLink
           key={label}

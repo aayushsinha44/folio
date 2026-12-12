@@ -2,7 +2,7 @@ import type { Book, BookChanges, User } from "@expense/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { BookRepository } from "../../application/ports/book-repository";
 import type { Db } from "./db";
-import { bookPeople, books, categories, expenses, expenseTags, tags } from "./schema";
+import { bookPeople, books, budgets, categories, expenses, expenseTags, tags } from "./schema";
 
 const bookColumns = {
   id: books.id,
@@ -58,6 +58,7 @@ export class DrizzleBookRepository implements BookRepository {
     await this.db.batch([
       this.db.delete(expenseTags).where(inArray(expenseTags.expenseId, ofBook)),
       this.db.delete(expenses).where(eq(expenses.bookId, bookId)),
+      this.db.delete(budgets).where(eq(budgets.bookId, bookId)),
       this.db.delete(categories).where(eq(categories.bookId, bookId)),
       this.db.delete(tags).where(eq(tags.bookId, bookId)),
       this.db.delete(bookPeople).where(eq(bookPeople.bookId, bookId)),

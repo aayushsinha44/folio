@@ -79,7 +79,9 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Everyone expenses can be recorded for is a row in `book_people`, and `expenses.paid_by` is that row's id. `user_id` is set once they join, `invite_token` while their link is on, and neither for someone who is only tracked. Only people who joined can open the book.
 - An invite link works once, and can be turned off. Joining replaces the name that was typed with the user's own.
 - Store money as integers in the smallest unit (paise, cents).
-- No expense splitting. No budget limits yet.
+- A **budget** is a limit for each period of a book, on the whole book, a category, a person (what they paid) or a tag. They are managed in the book's Budgets tab. `budgets.target_id` is the id of what it limits, so each thing has at most one. A changed amount also applies to past periods.
+- What is spent is never stored: `packages/shared/src/budget.ts` works it out from the expenses. Going over a budget is shown, but never blocks adding an expense.
+- No expense splitting.
 
 ## Design
 

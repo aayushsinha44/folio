@@ -1,3 +1,4 @@
+import type { Budget } from "./budget";
 import type { Currency } from "./currency";
 import type { Period } from "./period";
 
@@ -24,6 +25,7 @@ export type BookDetails = Book & {
   people: Person[];
   categories: string[];
   tags: string[];
+  budgets: Budget[];
 };
 
 export type InvitePreview = { bookName: string; name: string };

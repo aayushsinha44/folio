@@ -17,7 +17,7 @@ beforeAll(async () => {
   asha = await client.signUp("Asha");
   ravi = await client.signUp("Ravi");
 
-  const body = { name: "Home", currency: "INR", period: "monthly" };
+  const body = { name: "Home", currency: "INR", period: "monthly", budget: 5000000 };
   const created = await asha("/api/books", { body });
   book = `/api/books/${(await created.json<{ id: string }>()).id}`;
 });
@@ -129,6 +129,32 @@ test("someone who joined cannot be removed or invited again", async () => {
   expect((await details()).people).toEqual(people);
 });
 
+test("budgets can be set for the book, a category, a person or a tag, and removed", async () => {
+  const set = (body: object) => asha(`${book}/budgets`, { method: "PUT", body });
+  await set({ kind: "category", name: "GROCERY", amount: 100000 });
+  await set({ kind: "tag", name: "brand new", amount: 20000 });
+  await set({ kind: "overall", amount: 4000000 });
+  await set({ kind: "category", name: "Grocery", amount: 120000 });
+  expect((await set({ kind: "tag", name: "x", amount: 0 })).status).toBe(400);
+  expect((await set({ kind: "person", personId: "nobody", amount: 10 })).status).toBe(400);
+
+  await asha(`${book}/people`, { body: { name: "Meera" } });
+  const personId = (await details()).people.find(({ name }) => name === "Meera")!.id;
+  await set({ kind: "person", personId, amount: 30000 });
+
+  const { budgets } = await details();
+  expect(budgets.map(({ kind, name, amount }) => [kind, name, amount])).toEqual([
+    ["overall", null, 4000000],
+    ["category", "Grocery", 120000],
+    ["person", "Meera", 30000],
+    ["tag", "brand new", 20000],
+  ]);
+
+  await asha(`${book}/budgets/${budgets[1]!.targetId}`, { method: "DELETE" });
+  await asha(`${book}/people/${personId}`, { method: "DELETE" });
+  expect((await details()).budgets.map(({ kind }) => kind)).toEqual(["overall", "tag"]);
+});
+
 test("a book can be renamed by anyone in it, but deleted only by its admin", async () => {
   const body = { name: "Our home", period: "weekly" };
   expect((await ravi(book, { method: "PUT", body })).status).toBe(204);
@@ -138,7 +164,7 @@ test("a book can be renamed by anyone in it, but deleted only by its admin", asy
   expect((await asha(book, { method: "DELETE" })).status).toBe(204);
   expect((await asha(book)).status).toBe(404);
 
-  for (const table of ["books", "book_people", "expenses", "expense_tags", "categories", "tags"]) {
+  for (const table of ["books", "book_people", "budgets", "expenses", "expense_tags", "categories", "tags"]) {
     expect(await client.db.prepare(`SELECT count(*) AS rows FROM ${table}`).first("rows")).toBe(0);
   }
 });
