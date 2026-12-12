@@ -22,8 +22,8 @@ const messageFrom = async (response: Response) =>
   (await response.json<{ message?: string }>()).message ?? "Something went wrong. Please try again.";
 
 /** Loads data for a page. A failure shows the error page. */
-export async function load<T>(request: Request, path: string) {
-  const response = await callApi(request, path);
+export async function load<T>(request: Request, path: string, options?: Options) {
+  const response = await callApi(request, path, options);
   if (!response.ok) throw data(await messageFrom(response), { status: response.status });
   return response.json<T>();
 }

@@ -29,7 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="bg-stone-50 text-stone-900">
+      <body className="bg-canvas font-sans text-ink antialiased">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -47,9 +47,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const message = isRouteErrorResponse(error) && error.status < 500 && errorText(error);
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md space-y-4 px-4 py-24 text-center">
       <h1 className="text-2xl font-semibold">{message || "Something went wrong"}</h1>
-      <a href="/home" className="underline">
+      <a href="/home" className="font-medium text-brand-ink hover:underline">
         Go to your books
       </a>
     </main>

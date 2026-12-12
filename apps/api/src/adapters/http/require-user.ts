@@ -1,3 +1,4 @@
+import type { Currency } from "@expense/shared";
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./app-env";
 
@@ -6,7 +7,7 @@ export const requireUser = createMiddleware<AppEnv>(async (c, next) => {
   const session = await c.var.container.auth.api.getSession({ headers: c.req.raw.headers });
   if (!session) return c.json({ message: "Sign in required" }, 401);
 
-  const { id, name, email } = session.user;
-  c.set("user", { id, name, email });
+  const { id, name, email, currency } = session.user;
+  c.set("user", { id, name, email, currency: (currency ?? null) as Currency | null });
   await next();
 });

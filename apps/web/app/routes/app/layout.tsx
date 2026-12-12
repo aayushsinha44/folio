@@ -1,8 +1,10 @@
-import { Button } from "@expense/ui";
-import { Form, Outlet, redirect } from "react-router";
+import { Outlet, redirect } from "react-router";
 import { SiteHeader } from "../../components/site-header";
+import { UserMenu } from "../../components/user-menu";
 import { getUser } from "../../lib/auth.server";
+import { ensureCurrency } from "../../lib/first-visit.server";
 import { rememberPage } from "../../lib/return-to.server";
+import { timezoneContext } from "../../lib/timezone";
 import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/layout";
 
@@ -11,22 +13,20 @@ export const middleware: Route.MiddlewareFunction[] = [
   async ({ request, context }) => {
     const user = await getUser(request);
     if (!user) throw redirect("/sign-in", { headers: await rememberPage(request) });
-    context.set(userContext, user);
+    context.set(userContext, await ensureCurrency(request, user, context.get(timezoneContext)));
   },
 ];
 
 // Without a loader, the middleware would not run when moving between pages in the browser.
 export const loader = ({ context }: Route.LoaderArgs) => context.get(userContext);
 
-export default function AppLayout() {
+export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   return (
     <>
       <SiteHeader>
-        <Form method="post" action="/sign-out">
-          <Button variant="secondary">Sign out</Button>
-        </Form>
+        <UserMenu user={user} />
       </SiteHeader>
-      <main className="mx-auto max-w-4xl px-6 py-10">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <Outlet />
       </main>
     </>

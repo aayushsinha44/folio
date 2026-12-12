@@ -1,16 +1,43 @@
-/* The app's colours. Change the brand colour here, and in the web manifest, icons and root.tsx. */
+@import "@fontsource-variable/inter";
+
+/*
+ * Every colour in the app. Use these names, never Tailwind's own colours.
+ * The first value is for light mode, the second for dark. The device decides which.
+ * When changing the brand colour, also change the web manifest, icons and root.tsx.
+ */
 @theme static {
-  --color-brand: var(--color-indigo-600);
-  --color-brand-strong: var(--color-indigo-700);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: light-dark(#f8f8fb, #0e0e13);
+  --color-surface: light-dark(#ffffff, #18181f);
+  --color-subtle: light-dark(#f3f3f7, #23232c);
+  --color-line: light-dark(#e6e6ed, #2c2c37);
+  --color-line-strong: light-dark(#d2d2dc, #41414f);
+  --color-ink: light-dark(#17171c, #f2f2f5);
+  --color-muted: light-dark(#5d5d6b, #a3a3b2);
+
+  --color-brand: #4f46e5;
+  --color-brand-strong: #4338ca;
+  --color-brand-ink: light-dark(#4338ca, #a5b4fc);
+  --color-brand-soft: light-dark(#eef2ff, #25254a);
+
+  --color-danger: #c81e1e;
+  --color-danger-strong: #a31616;
+  --color-danger-ink: light-dark(#a31616, #fca5a5);
+  --color-danger-soft: light-dark(#fef2f2, #3b1a1e);
 
   /* Charts. The order keeps neighbours distinct for colour-blind readers, so do not change it. */
-  --color-series-1: #257de0;
-  --color-series-2: #f47230;
-  --color-series-3: #00b894;
-  --color-series-4: #f2a600;
-  --color-series-5: #ee7fac;
-  --color-series-6: #008a17;
-  --color-series-7: #6a4ce2;
-  --color-series-8: #ec4647;
-  --color-series-other: #8a8580;
+  --color-series-1: light-dark(#257de0, #338ced);
+  --color-series-2: light-dark(#f47230, #e76624);
+  --color-series-3: light-dark(#00b894, #00a888);
+  --color-series-4: light-dark(#f2a600, #d28e05);
+  --color-series-5: light-dark(#ee7fac, #e24d8b);
+  --color-series-6: light-dark(#008a17, #0aac23);
+  --color-series-7: light-dark(#6a4ce2, #9887ef);
+  --color-series-8: light-dark(#ec4647, #eb6263);
+  --color-series-other: light-dark(#85858f, #8d8d99);
+}
+
+:root {
+  color-scheme: light dark;
 }

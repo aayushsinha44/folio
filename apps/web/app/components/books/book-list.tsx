@@ -1,31 +1,29 @@
 import type { Book } from "@expense/shared";
-import { Card } from "@expense/ui";
+import { Chip } from "@expense/ui";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
+import { periodNames } from "../../lib/options";
 
 export function BookList({ books }: { books: Book[] }) {
-  if (books.length === 0) {
-    return (
-      <Card>
-        <p className="text-stone-600">
-          A book holds the expenses for one thing, such as your home or a trip. Create your first one
-          to start tracking.
-        </p>
-      </Card>
-    );
-  }
-
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {books.map(({ id, name, period, currency }) => (
         <li key={id}>
           <Link
             to={`/books/${id}`}
-            className="block rounded-xl border border-stone-200 bg-white p-4 hover:border-brand"
+            className="flex items-center gap-4 rounded-xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand hover:shadow-md"
           >
-            <span className="block truncate font-medium">{name}</span>
-            <span className="text-sm text-stone-600 capitalize">
-              {period === "none" ? "All time" : period}, {currency}
+            <span className="rounded-lg bg-brand-soft p-2.5 text-brand-ink">
+              <BookOpen className="size-5" />
             </span>
+            <span className="min-w-0 flex-1 space-y-1.5">
+              <span className="block truncate font-medium">{name}</span>
+              <span className="flex gap-1.5">
+                <Chip>{periodNames[period]}</Chip>
+                <Chip>{currency}</Chip>
+              </span>
+            </span>
+            <ChevronRight className="size-5 text-muted" />
           </Link>
         </li>
       ))}

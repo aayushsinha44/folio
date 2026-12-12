@@ -1,0 +1,23 @@
+import { newPersonSchema } from "@expense/shared";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import type { BookEnv } from "./app-env";
+
+export const personRoutes = new Hono<BookEnv>()
+  .post("/", zValidator("json", newPersonSchema), async (c) => {
+    await c.var.container.people.add(c.var.book.id, c.req.valid("json").name);
+    return c.body(null, 204);
+  })
+  .delete("/:personId", async (c) => {
+    await c.var.container.removePerson.execute(c.var.book.id, c.req.param("personId"));
+    return c.body(null, 204);
+  })
+  .put("/:personId/invite", async (c) => {
+    const { container, book } = c.var;
+    await container.people.setInvite(book.id, c.req.param("personId"), crypto.randomUUID());
+    return c.body(null, 204);
+  })
+  .delete("/:personId/invite", async (c) => {
+    await c.var.container.people.setInvite(c.var.book.id, c.req.param("personId"), null);
+    return c.body(null, 204);
+  });

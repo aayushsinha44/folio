@@ -11,7 +11,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
   load<InvitePreview>(request, `/api/invites/${params.token}`);
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const path = `/api/invites/${params.token}/accept`;
+  const path = `/api/invites/${params.token}/join`;
   return (await send(request, path, { method: "POST" })) ?? redirect("/home");
 }
 
@@ -19,11 +19,14 @@ export default function Join({ loaderData, actionData }: Route.ComponentProps) {
   const { bookName, name } = loaderData;
 
   return (
-    <FormPage title={`Join “${bookName}”`} error={actionData?.error}>
+    <FormPage
+      title={`Join “${bookName}”`}
+      description={`You were invited to track expenses together, as ${name}.`}
+      error={actionData?.error}
+    >
       <Form method="post" className="grid gap-4">
-        <p>
-          This invite is for <strong>{name}</strong>. Any expenses already added for {name} will become
-          yours.
+        <p className="text-sm text-muted">
+          Any expenses already added for {name} will become yours.
         </p>
         <Button>Join book</Button>
       </Form>

@@ -1,5 +1,6 @@
 import { formatMoney, type Report } from "@expense/shared";
-import { Card } from "@expense/ui";
+import { EmptyState } from "@expense/ui";
+import { ChartColumn } from "lucide-react";
 import { PeriodNav } from "../../../components/books/period-nav";
 import { GroupReport } from "../../../components/reports/group-report";
 import { PersonSummary } from "../../../components/reports/person-summary";
@@ -24,9 +25,7 @@ export default function Reports({ loaderData: { view, report } }: Route.Componen
     <div className="space-y-4">
       <PeriodNav {...view} />
       {report.total === 0 ? (
-        <Card>
-          <p className="text-stone-600">Nothing was spent in this period.</p>
-        </Card>
+        <EmptyState icon={<ChartColumn />} title="Nothing to report yet" text={`Nothing was spent in ${view.label}.`} />
       ) : (
         <>
           <PersonSummary

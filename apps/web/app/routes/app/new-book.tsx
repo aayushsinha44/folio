@@ -1,14 +1,14 @@
-import { type Book, check, currencyFor, newBookSchema } from "@expense/shared";
+import { type Book, check, newBookSchema } from "@expense/shared";
 import { redirect } from "react-router";
 import { BookForm } from "../../components/books/book-form";
-import { FormPage } from "../../components/form-page";
+import { ModalPage } from "../../components/modal-page";
 import { callApi } from "../../lib/api.server";
-import { timezoneContext } from "../../lib/timezone";
+import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/new-book";
 
 export const meta: Route.MetaFunction = () => [{ title: "New book | Expenses" }];
 
-export const loader = ({ context }: Route.LoaderArgs) => currencyFor(context.get(timezoneContext));
+export const loader = ({ context }: Route.LoaderArgs) => context.get(userContext).currency;
 
 export async function action({ request }: Route.ActionArgs) {
   const { data: body, error } = check(newBookSchema, Object.fromEntries(await request.formData()));
@@ -16,13 +16,17 @@ export async function action({ request }: Route.ActionArgs) {
 
   const response = await callApi(request, "/api/books", { body });
   if (!response.ok) return { error: "The book could not be created. Please try again." };
-  return redirect(`/books/${(await response.json<Book>()).id}`);
+  return redirect(`/books/${(await response.json<Book>()).id}/expenses`);
 }
 
 export default function NewBook({ loaderData: currency, actionData }: Route.ComponentProps) {
   return (
-    <FormPage title="New book" error={actionData?.error}>
-      <BookForm currency={currency} />
-    </FormPage>
+    <ModalPage
+      title="New book"
+      description="A book keeps the expenses for one thing together. You can invite others to it."
+      error={actionData?.error}
+    >
+      <BookForm defaults={{ currency, period: "monthly" }} submitLabel="Create book" />
+    </ModalPage>
   );
 }

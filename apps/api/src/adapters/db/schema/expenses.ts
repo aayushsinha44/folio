@@ -12,7 +12,7 @@ export const expenses = sqliteTable(
     categoryId: text().notNull(),
     /** The day it happened, as YYYY-MM-DD. Decides which period it counts in. */
     date: text().notNull(),
-    /** A user id, or an invite id until that person joins. */
+    /** The id of someone in `book_people`. */
     paidBy: text().notNull(),
     /** The user who entered it. */
     createdBy: text().notNull(),

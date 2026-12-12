@@ -8,8 +8,8 @@ export function PersonSummary({ total, parts, format }: Props) {
     <Card>
       <div className="space-y-4">
         <div>
-          <h2 className="text-sm text-stone-600">Total spent</h2>
-          <p className="text-4xl font-semibold">{total}</p>
+          <h2 className="text-sm text-muted">Total spent</h2>
+          <p className="text-4xl font-semibold tracking-tight">{total}</p>
         </div>
         <SplitBar parts={parts} format={format} />
         <ul className="space-y-1 text-sm">

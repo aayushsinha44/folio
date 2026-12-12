@@ -2,14 +2,16 @@ import { createAuth } from "./adapters/auth/auth";
 import { createDb } from "./adapters/db/db";
 import { DrizzleBookRepository } from "./adapters/db/drizzle-book-repository";
 import { DrizzleExpenseRepository } from "./adapters/db/drizzle-expense-repository";
-import { DrizzleInviteRepository } from "./adapters/db/drizzle-invite-repository";
 import { DrizzleLabelRepository } from "./adapters/db/drizzle-label-repository";
-import { AcceptInvite } from "./application/accept-invite";
-import { CancelInvite } from "./application/cancel-invite";
+import { DrizzlePersonRepository } from "./adapters/db/drizzle-person-repository";
+import { DrizzleUserRepository } from "./adapters/db/drizzle-user-repository";
 import { CreateBook } from "./application/create-book";
+import { DeleteBook } from "./application/delete-book";
 import { GetBookDetails } from "./application/get-book-details";
+import { GetInvite } from "./application/get-invite";
 import { GetReport } from "./application/get-report";
-import { InvitePerson } from "./application/invite-person";
+import { JoinBook } from "./application/join-book";
+import { RemovePerson } from "./application/remove-person";
 import { SaveExpense } from "./application/save-expense";
 
 /** Builds everything a request needs. `origin` is the address the user sees. */
@@ -23,8 +25,10 @@ export async function createContainer(env: Env, origin: string) {
   const db = createDb(env.DB);
   const books = new DrizzleBookRepository(db);
   const expenses = new DrizzleExpenseRepository(db);
-  const invites = new DrizzleInviteRepository(db);
+  const people = new DrizzlePersonRepository(db);
   const labels = new DrizzleLabelRepository(db);
+
+  const getInvite = new GetInvite(people);
 
   return {
     auth: createAuth({
@@ -36,14 +40,16 @@ export async function createContainer(env: Env, origin: string) {
     }),
     books,
     expenses,
-    invites,
-    acceptInvite: new AcceptInvite(invites, books),
-    cancelInvite: new CancelInvite(invites, expenses),
+    people,
+    users: new DrizzleUserRepository(db),
     createBook: new CreateBook(books),
-    getBookDetails: new GetBookDetails(books, labels),
+    deleteBook: new DeleteBook(books),
+    getBookDetails: new GetBookDetails(people, labels),
+    getInvite,
     getReport: new GetReport(expenses),
-    invitePerson: new InvitePerson(invites),
-    saveExpense: new SaveExpense(books, expenses, labels),
+    joinBook: new JoinBook(getInvite, people, books),
+    removePerson: new RemovePerson(people, expenses),
+    saveExpense: new SaveExpense(people, expenses, labels),
   };
 }
 

@@ -1,8 +1,8 @@
-import type { Book, Person } from "@expense/shared";
-import { and, asc, eq } from "drizzle-orm";
+import type { Book, BookChanges, User } from "@expense/shared";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { BookRepository } from "../../application/ports/book-repository";
 import type { Db } from "./db";
-import { bookInvites, bookMembers, books, users } from "./schema";
+import { bookPeople, books, categories, expenses, expenseTags, tags } from "./schema";
 
 const bookColumns = {
   id: books.id,
@@ -14,10 +14,16 @@ const bookColumns = {
 export class DrizzleBookRepository implements BookRepository {
   constructor(private db: Db) {}
 
-  async add(book: Book, userId: string) {
+  async add(book: Book, user: User) {
     await this.db.batch([
       this.db.insert(books).values(book),
-      this.db.insert(bookMembers).values({ bookId: book.id, userId, role: "admin" }),
+      this.db.insert(bookPeople).values({
+        id: crypto.randomUUID(),
+        bookId: book.id,
+        name: user.name,
+        userId: user.id,
+        role: "admin",
+      }),
     ]);
   }
 
@@ -25,40 +31,37 @@ export class DrizzleBookRepository implements BookRepository {
     return this.db
       .select(bookColumns)
       .from(books)
-      .innerJoin(bookMembers, eq(bookMembers.bookId, books.id))
-      .where(eq(bookMembers.userId, userId))
+      .innerJoin(bookPeople, eq(bookPeople.bookId, books.id))
+      .where(eq(bookPeople.userId, userId))
       .orderBy(asc(books.createdAt));
   }
 
   findFor(userId: string, bookId: string) {
     return this.db
-      .select(bookColumns)
+      .select({ ...bookColumns, role: bookPeople.role, personId: bookPeople.id })
       .from(books)
-      .innerJoin(bookMembers, eq(bookMembers.bookId, books.id))
-      .where(and(eq(books.id, bookId), eq(bookMembers.userId, userId)))
+      .innerJoin(bookPeople, eq(bookPeople.bookId, books.id))
+      .where(and(eq(books.id, bookId), eq(bookPeople.userId, userId)))
       .get();
   }
 
-  async people(bookId: string): Promise<Person[]> {
-    const [members, invites] = await Promise.all([
-      this.db
-        .select({ id: users.id, name: users.name })
-        .from(bookMembers)
-        .innerJoin(users, eq(users.id, bookMembers.userId))
-        .where(eq(bookMembers.bookId, bookId))
-        .orderBy(asc(bookMembers.createdAt)),
-      this.db
-        .select()
-        .from(bookInvites)
-        .where(eq(bookInvites.bookId, bookId))
-        .orderBy(asc(bookInvites.createdAt)),
-    ]);
+  async update(bookId: string, changes: BookChanges) {
+    await this.db.update(books).set(changes).where(eq(books.id, bookId));
+  }
 
-    const invited = invites.map(({ id, name, token, expiresAt }) => ({
-      id,
-      name,
-      invite: { token, expiresAt: expiresAt.toISOString() },
-    }));
-    return [...members, ...invited];
+  async remove(bookId: string) {
+    const ofBook = this.db
+      .select({ id: expenses.id })
+      .from(expenses)
+      .where(eq(expenses.bookId, bookId));
+
+    await this.db.batch([
+      this.db.delete(expenseTags).where(inArray(expenseTags.expenseId, ofBook)),
+      this.db.delete(expenses).where(eq(expenses.bookId, bookId)),
+      this.db.delete(categories).where(eq(categories.bookId, bookId)),
+      this.db.delete(tags).where(eq(tags.bookId, bookId)),
+      this.db.delete(bookPeople).where(eq(bookPeople.bookId, bookId)),
+      this.db.delete(books).where(eq(books.id, bookId)),
+    ]);
   }
 }

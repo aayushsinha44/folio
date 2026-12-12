@@ -72,12 +72,26 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 - A **book** is what people manage expenses in together, such as Home or a trip. An **expense** has a name, amount, category, tags, who paid, and a date.
 - A book's **period** (none, weekly, monthly, quarterly, yearly) only decides how expenses are grouped by date for viewing. Nothing resets. Weeks start on Monday.
-- Each book has one currency, INR or USD. The form suggests one from the visitor's timezone, which Cloudflare provides.
-- Roles are `admin` and `member`. An admin has no extra powers yet.
+- Each book has one currency, INR or USD. The form suggests the user's default. On a user's first visit, `first-visit.server.ts` works it out from their timezone, which Cloudflare provides, and saves it. They can change it in their profile.
+- Roles are `admin` and `member`. Anyone in a book can edit it, its expenses and its people. Only the admin, who created it, can delete it.
+- A book's currency cannot change, because amounts are not converted.
 - Categories and tags belong to a book and are created by using a new name. Upper and lower case count as the same.
-- An invite is for one named person, works once, and lasts 30 days. Until they join, `expenses.paid_by` holds the invite's id. Joining replaces it with their user id and deletes the invite.
+- Everyone expenses can be recorded for is a row in `book_people`, and `expenses.paid_by` is that row's id. `user_id` is set once they join, `invite_token` while their link is on, and neither for someone who is only tracked. Only people who joined can open the book.
+- An invite link works once, and can be turned off.
 - Store money as integers in the smallest unit (paise, cents).
 - No expense splitting. No budget limits yet.
+
+## Design
+
+- Use only the colour names in `packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value, and the device decides which is used. Check both.
+- Build pages from `packages/ui`: `Card`, `Chip`, `Button`, `EmptyState`, `ConfirmButton`. Extend those before styling something by hand.
+- Creating and editing happens in a modal. Make it a route inside the page it opens over, using `ModalPage`, so it has its own address and the back button closes it.
+- Give every form field an icon and a `hint` in plain words that says what it means.
+- Icons come from `lucide-react`. Pair them with text, or an `aria-label` when they stand alone.
+- Be personal: use the person's name where it helps.
+- Ask with `ConfirmButton` before anything that cannot be undone.
+- Most expenses are added on phones. Check every page at 375px wide.
+- The logo is `apps/web/public/icons/icon.svg`. Files for other uses are in `brand/`.
 
 ## Charts
 

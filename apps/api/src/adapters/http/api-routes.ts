@@ -4,6 +4,7 @@ import type { AppEnv } from "./app-env";
 import { bookRoutes } from "./book-routes";
 import { inviteRoutes } from "./invite-routes";
 import { requireUser } from "./require-user";
+import { userRoutes } from "./user-routes";
 
 export const apiRoutes = new Hono<AppEnv>()
   .use(async (c, next) => {
@@ -12,6 +13,6 @@ export const apiRoutes = new Hono<AppEnv>()
   })
   .on(["GET", "POST"], "/auth/*", (c) => c.var.container.auth.handler(c.req.raw))
   .use(requireUser)
-  .get("/me", (c) => c.json(c.var.user))
+  .route("/me", userRoutes)
   .route("/books", bookRoutes)
   .route("/invites", inviteRoutes);

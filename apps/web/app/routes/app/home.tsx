@@ -1,31 +1,53 @@
 import type { Book } from "@expense/shared";
-import { buttonClass } from "@expense/ui";
-import { Link, redirect } from "react-router";
+import { buttonClass, EmptyState } from "@expense/ui";
+import { BookOpen, Plus } from "lucide-react";
+import { Link, Outlet, redirect } from "react-router";
 import { BookList } from "../../components/books/book-list";
 import { load } from "../../lib/api.server";
 import { forgetPage, getRememberedPage } from "../../lib/return-to.server";
+import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [{ title: "Your books | Expenses" }];
 
 /** Every sign-in ends here, so this is where people are sent on to the page they wanted. */
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const page = await getRememberedPage(request);
   if (page) throw redirect(page, { headers: await forgetPage() });
 
-  return load<Book[]>(request, "/api/books");
+  const books = await load<Book[]>(request, "/api/books");
+  const [firstName] = context.get(userContext).name.split(" ");
+  return { books, firstName };
 }
 
-export default function Home({ loaderData: books }: Route.ComponentProps) {
+export default function Home({ loaderData: { books, firstName } }: Route.ComponentProps) {
+  const newBook = (
+    <Link to="/home/new" className={buttonClass()}>
+      <Plus className="size-4" />
+      New book
+    </Link>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Your books</h1>
-        <Link to="/books/new" className={buttonClass()}>
-          New book
-        </Link>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Hi {firstName}</h1>
+          <p className="text-muted">Here are your books.</p>
+        </div>
+        {books.length > 0 && newBook}
       </div>
-      <BookList books={books} />
+      {books.length > 0 ? (
+        <BookList books={books} />
+      ) : (
+        <EmptyState
+          icon={<BookOpen />}
+          title="Create your first book"
+          text="A book holds the expenses for one thing, such as your home or a trip."
+          action={newBook}
+        />
+      )}
+      <Outlet />
     </div>
   );
 }

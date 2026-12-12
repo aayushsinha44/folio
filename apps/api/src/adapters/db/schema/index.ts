@@ -1,6 +1,5 @@
 export * from "./accounts";
-export * from "./book-invites";
-export * from "./book-members";
+export * from "./book-people";
 export * from "./books";
 export * from "./categories";
 export * from "./expense-tags";

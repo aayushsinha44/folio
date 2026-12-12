@@ -1,23 +1,26 @@
-import { check, inviteSchema } from "@expense/shared";
+import { check, newPersonSchema } from "@expense/shared";
 import { Alert, Card } from "@expense/ui";
-import { InviteForm } from "../../../components/people/invite-form";
 import { PeopleList } from "../../../components/people/people-list";
+import { PersonForm } from "../../../components/people/person-form";
 import { send } from "../../../lib/api.server";
 import { useBook } from "../../../lib/book";
 import type { Route } from "./+types/people";
 
 export const loader = ({ request }: Route.LoaderArgs) => new URL(request.url).origin;
 
-/** POST invites someone, PUT replaces an invite's link, DELETE cancels an invite. */
+/** POST adds a person, PUT turns their invite link on or off, DELETE removes them. */
 export async function action({ request, params }: Route.ActionArgs) {
   const values = Object.fromEntries(await request.formData());
-  const invites = `/api/books/${params.bookId}/invites`;
+  const people = `/api/books/${params.bookId}/people`;
+  const person = `${people}/${values.personId}`;
 
-  if (request.method === "DELETE") return send(request, `${invites}/${values.id}`, { method: "DELETE" });
-  if (request.method === "PUT") return send(request, `${invites}/${values.id}/new-link`, { method: "POST" });
+  if (request.method === "DELETE") return send(request, person, { method: "DELETE" });
+  if (request.method === "PUT") {
+    return send(request, `${person}/invite`, { method: values.invite === "on" ? "PUT" : "DELETE" });
+  }
 
-  const { data: body, error } = check(inviteSchema, values);
-  return body ? send(request, invites, { body }) : { error };
+  const { data: body, error } = check(newPersonSchema, values);
+  return body ? send(request, people, { body }) : { error };
 }
 
 export default function People({ loaderData: origin, actionData }: Route.ComponentProps) {
@@ -28,7 +31,7 @@ export default function People({ loaderData: origin, actionData }: Route.Compone
       <Alert>{actionData?.error}</Alert>
       <PeopleList people={people} origin={origin} />
       <Card>
-        <InviteForm key={people.length} />
+        <PersonForm key={people.length} />
       </Card>
     </div>
   );

@@ -1,0 +1,62 @@
+import { bookChangesSchema, check } from "@expense/shared";
+import { Card, ConfirmButton } from "@expense/ui";
+import { Trash2 } from "lucide-react";
+import { Form, redirect } from "react-router";
+import { BookForm } from "../../../components/books/book-form";
+import { FormPage } from "../../../components/form-page";
+import { send } from "../../../lib/api.server";
+import { useBook } from "../../../lib/book";
+import type { Route } from "./+types/settings";
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const path = `/api/books/${params.bookId}`;
+
+  if (request.method === "DELETE") {
+    return (await send(request, path, { method: "DELETE" })) ?? redirect("/home");
+  }
+
+  const { data: body, error } = check(bookChangesSchema, Object.fromEntries(await request.formData()));
+  if (!body) return { error };
+  return (await send(request, path, { method: "PUT", body })) ?? redirect(`/books/${params.bookId}/expenses`);
+}
+
+export default function Settings({ actionData }: Route.ComponentProps) {
+  const book = useBook();
+
+  return (
+    <div className="space-y-6">
+      <FormPage
+        title="Book settings"
+        description="Changes apply for everyone in this book."
+        error={actionData?.error}
+      >
+        <BookForm defaults={book} submitLabel="Save changes" />
+      </FormPage>
+      {book.role === "admin" && <DeleteBook name={book.name} />}
+    </div>
+  );
+}
+
+function DeleteBook({ name }: { name: string }) {
+  return (
+    <div className="mx-auto max-w-lg">
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-medium">Delete this book</h2>
+            <p className="text-sm text-muted">Removes it for everyone, with all its expenses.</p>
+          </div>
+          <ConfirmButton
+            label="Delete book"
+            icon={<Trash2 className="size-4" />}
+            variant="danger"
+            title={`Delete “${name}”?`}
+            text="All of its expenses, categories, tags and invites will be deleted for everyone in it. This cannot be undone."
+          >
+            {(buttons) => <Form method="delete">{buttons}</Form>}
+          </ConfirmButton>
+        </div>
+      </Card>
+    </div>
+  );
+}

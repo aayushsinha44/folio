@@ -1,3 +1,4 @@
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "./button";
 
@@ -11,7 +12,8 @@ export function CopyButton({ text, children }: { text: string; children: string 
   };
 
   return (
-    <Button type="button" variant="secondary" onClick={copy}>
+    <Button type="button" variant="secondary" size="small" onClick={copy}>
+      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
       {copied ? "Copied" : children}
     </Button>
   );

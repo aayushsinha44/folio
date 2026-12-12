@@ -13,12 +13,13 @@ export async function action({ request }: Route.ActionArgs) {
 export default function SignUp({ actionData }: Route.ComponentProps) {
   return (
     <AuthPage
-      title="Create an account"
+      title="Create your account"
+      subtitle="Start tracking what you spend."
       error={actionData?.error}
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/sign-in" className="underline">
+          <Link to="/sign-in" className="font-medium text-brand-ink hover:underline">
             Sign in
           </Link>
         </>

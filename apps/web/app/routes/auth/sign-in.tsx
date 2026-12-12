@@ -21,12 +21,13 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
 
   return (
     <AuthPage
-      title="Sign in"
+      title="Welcome back"
+      subtitle="Sign in to see your expenses."
       error={actionData?.error ?? googleError(params.get("error"))}
       footer={
         <>
           New here?{" "}
-          <Link to="/sign-up" className="underline">
+          <Link to="/sign-up" className="font-medium text-brand-ink hover:underline">
             Create an account
           </Link>
         </>

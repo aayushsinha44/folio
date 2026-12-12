@@ -1,8 +1,9 @@
 import type { Expense } from "@expense/shared";
-import { buttonClass } from "@expense/ui";
-import { Link } from "react-router";
+import { buttonClass, EmptyState } from "@expense/ui";
+import { Plus, ReceiptText } from "lucide-react";
+import { Link, Outlet, useLocation } from "react-router";
 import { PeriodNav } from "../../../components/books/period-nav";
-import { ExpenseList } from "../../../components/expenses/expense-list";
+import { ExpenseTable } from "../../../components/expenses/expense-table";
 import { load } from "../../../lib/api.server";
 import { bookContext, useBook } from "../../../lib/book";
 import { viewPeriod } from "../../../lib/view-period";
@@ -15,15 +16,28 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export default function Expenses({ loaderData: { view, expenses } }: Route.ComponentProps) {
+  const book = useBook();
+  const { search } = useLocation();
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <PeriodNav {...view} />
-        <Link to="expenses/new" className={buttonClass()}>
+        <Link to={{ pathname: "new", search }} className={buttonClass()}>
+          <Plus className="size-4" />
           Add expense
         </Link>
       </div>
-      <ExpenseList expenses={expenses} book={useBook()} />
+      {expenses.length > 0 ? (
+        <ExpenseTable expenses={expenses} book={book} />
+      ) : (
+        <EmptyState
+          icon={<ReceiptText />}
+          title="No expenses here yet"
+          text={`Nothing was added for ${view.label}. Add the first one to start tracking.`}
+        />
+      )}
+      <Outlet />
     </div>
   );
 }

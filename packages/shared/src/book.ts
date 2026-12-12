@@ -6,9 +6,24 @@ export type Role = (typeof roles)[number];
 
 export type Book = { id: string; name: string; currency: Currency; period: Period };
 
-/** Someone who can be picked as "paid by". Has an invite until they join. */
-export type Person = { id: string; name: string; invite?: { token: string; expiresAt: string } };
+/**
+ * Everyone expenses can be recorded for.
+ * joined: can open the book. invited: can join with their link. tracked: has no access.
+ */
+export type Person = {
+  id: string;
+  name: string;
+  access: "joined" | "invited" | "tracked";
+  inviteToken: string | null;
+};
 
-export type BookDetails = Book & { people: Person[]; categories: string[]; tags: string[] };
+/** `personId` is the user's own entry in `people`. */
+export type BookDetails = Book & {
+  role: Role;
+  personId: string;
+  people: Person[];
+  categories: string[];
+  tags: string[];
+};
 
 export type InvitePreview = { bookName: string; name: string };

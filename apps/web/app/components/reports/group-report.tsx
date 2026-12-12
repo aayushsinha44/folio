@@ -25,8 +25,8 @@ export function GroupReport({ title, note, groups, people, format }: Props) {
     <Card>
       <div className="space-y-6">
         <div>
-          <h2 className="font-medium">{title}</h2>
-          {note && <p className="text-sm text-stone-600">{note}</p>}
+          <h2 className="font-semibold">{title}</h2>
+          {note && <p className="text-sm text-muted">{note}</p>}
         </div>
         <BarList bars={bars} format={format} />
         {people.length > 1 && <GroupTable groups={groups} people={people} format={format} />}

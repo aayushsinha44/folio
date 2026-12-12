@@ -30,30 +30,39 @@ test("only people in a book can see it", async () => {
   expect((await client.request(book)).status).toBe(401);
 });
 
-test("an invited person can pay, and keeps their expenses after joining", async () => {
-  await asha(`${book}/invites`, { body: { name: "Ravi K" } });
-  const [me, invited] = (await details()).people;
+test("expenses can be recorded for someone, who can join later", async () => {
+  await asha(`${book}/people`, { body: { name: "Ravi K" } });
+  const [me, tracked] = (await details()).people;
+  expect(tracked).toMatchObject({ name: "Ravi K", access: "tracked", inviteToken: null });
+  expect((await details()).personId).toBe(me!.id);
 
   const add = (body: object) => asha(`${book}/expenses`, { body });
   const grocery = { name: "Vegetables", amount: 50000, category: "Grocery", tags: ["online"] };
   await add({ ...grocery, paidBy: me!.id, date: "2026-11-30" });
   await add({ ...grocery, paidBy: me!.id, date: "2026-12-01", tags: ["Online", "festival"] });
-  await add({ ...grocery, paidBy: invited!.id, date: "2026-12-31", category: "grocery" });
-  await add({ ...grocery, paidBy: invited!.id, date: "2026-12-05", category: "Rent", tags: [] });
+  await add({ ...grocery, paidBy: tracked!.id, date: "2026-12-31", category: "grocery" });
+  await add({ ...grocery, paidBy: tracked!.id, date: "2026-12-05", category: "Rent", tags: [] });
 
   expect(await details()).toMatchObject({
     categories: ["Grocery", "Rent"],
     tags: ["festival", "online"],
   });
 
-  const invite = `/api/invites/${invited!.invite!.token}`;
+  await asha(`${book}/people/${tracked!.id}/invite`, { method: "PUT" });
+  const invited = (await details()).people[1]!;
+  expect(invited.access).toBe("invited");
+
+  const invite = `/api/invites/${invited.inviteToken}`;
   expect(await (await ravi(invite)).json()).toEqual({ bookName: "Home", name: "Ravi K" });
-  expect((await asha(`${invite}/accept`, { method: "POST" })).status).toBe(409);
-  expect((await ravi(`${invite}/accept`, { method: "POST" })).status).toBe(200);
-  expect((await ravi(`${invite}/accept`, { method: "POST" })).status).toBe(404);
+  expect((await asha(`${invite}/join`, { method: "POST" })).status).toBe(409);
+  expect((await ravi(`${invite}/join`, { method: "POST" })).status).toBe(204);
+  expect((await ravi(`${invite}/join`, { method: "POST" })).status).toBe(404);
 
   const { people } = await details();
-  expect(people.map(({ name }) => name)).toEqual(["Asha", "Ravi"]);
+  expect(people.map(({ name, access }) => [name, access])).toEqual([
+    ["Asha", "joined"],
+    ["Ravi", "joined"],
+  ]);
 
   const report = await (await ravi(`${book}/report?${december}`)).json<Report>();
   const [a, r] = people.map(({ id }) => id) as [string, string];
@@ -88,20 +97,46 @@ test("the payer must be in the book", async () => {
   expect((await asha(`${book}/expenses`, { body })).status).toBe(400);
 });
 
-test("an invite can be replaced, and cancelled only without expenses", async () => {
-  await asha(`${book}/invites`, { body: { name: "Meera" } });
+test("an invite can be turned off, and someone with expenses cannot be removed", async () => {
+  await asha(`${book}/people`, { body: { name: "Meera" } });
   const meera = async () => (await details()).people.find(({ name }) => name === "Meera");
-  const before = (await meera())!;
-  const invite = `${book}/invites/${before.id}`;
+  const { id: personId } = (await meera())!;
+  const person = `${book}/people/${personId}`;
 
-  await asha(`${invite}/new-link`, { method: "POST" });
-  expect((await ravi(`/api/invites/${before.invite!.token}`)).status).toBe(404);
+  await asha(`${person}/invite`, { method: "PUT" });
+  const { inviteToken } = (await meera())!;
+  await asha(`${person}/invite`, { method: "DELETE" });
+  expect((await ravi(`/api/invites/${inviteToken}`)).status).toBe(404);
+  expect((await meera())?.access).toBe("tracked");
 
-  const body = { name: "Tea", amount: 10, category: "Food", tags: [], paidBy: before.id, date: "2027-01-01" };
+  const body = { name: "Tea", amount: 10, category: "Food", tags: [], paidBy: personId, date: "2027-01-01" };
   const { id } = await (await asha(`${book}/expenses`, { body })).json<{ id: string }>();
-  expect((await asha(invite, { method: "DELETE" })).status).toBe(409);
+  expect((await asha(person, { method: "DELETE" })).status).toBe(409);
 
   await asha(`${book}/expenses/${id}`, { method: "DELETE" });
-  expect((await asha(invite, { method: "DELETE" })).status).toBe(204);
+  expect((await asha(person, { method: "DELETE" })).status).toBe(204);
   expect(await meera()).toBeUndefined();
+});
+
+test("someone who joined cannot be removed or invited again", async () => {
+  const { people } = await details();
+  const ravis = people.find(({ name }) => name === "Ravi")!;
+
+  await asha(`${book}/people/${ravis.id}/invite`, { method: "PUT" });
+  await asha(`${book}/people/${ravis.id}`, { method: "DELETE" });
+  expect((await details()).people).toEqual(people);
+});
+
+test("a book can be renamed by anyone in it, but deleted only by its admin", async () => {
+  const body = { name: "Our home", period: "weekly" };
+  expect((await ravi(book, { method: "PUT", body })).status).toBe(204);
+  expect(await details()).toMatchObject({ ...body, currency: "INR", role: "admin" });
+
+  expect((await ravi(book, { method: "DELETE" })).status).toBe(403);
+  expect((await asha(book, { method: "DELETE" })).status).toBe(204);
+  expect((await asha(book)).status).toBe(404);
+
+  for (const table of ["books", "book_people", "expenses", "expense_tags", "categories", "tags"]) {
+    expect(await client.db.prepare(`SELECT count(*) AS rows FROM ${table}`).first("rows")).toBe(0);
+  }
 });

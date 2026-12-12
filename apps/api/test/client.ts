@@ -20,6 +20,7 @@ export async function createClient() {
     await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
   }
 
+  let requests = 0;
   type Options = { method?: string; body?: object; cookie?: string };
 
   const request = (path: string, { method, body, cookie = "" }: Options = {}) =>
@@ -27,7 +28,13 @@ export async function createClient() {
       `${origin}${path}`,
       {
         method: method ?? (body ? "POST" : "GET"),
-        headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie },
+        headers: {
+          "Content-Type": "application/json",
+          Origin: origin,
+          Cookie: cookie,
+          // A new address each time, so tests do not hit the login rate limit.
+          "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
+        },
         body: body && JSON.stringify(body),
       },
       env,

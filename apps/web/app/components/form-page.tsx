@@ -1,13 +1,22 @@
 import { Alert, Card } from "@expense/ui";
 import type { ReactNode } from "react";
 
-/** A title, an error if there is one, and a form in a card. */
-export function FormPage({ title, error, children }: { title: string; error?: string; children: ReactNode }) {
+type Props = { title: string; description: string; error?: string; children: ReactNode };
+
+/** A titled form in a card. */
+export function FormPage({ title, description, error, children }: Props) {
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <Alert>{error}</Alert>
-      <Card>{children}</Card>
+    <div className="mx-auto max-w-lg">
+      <Card>
+        <div className="space-y-5">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+            <p className="text-sm text-muted">{description}</p>
+          </div>
+          <Alert>{error}</Alert>
+          {children}
+        </div>
+      </Card>
     </div>
   );
 }

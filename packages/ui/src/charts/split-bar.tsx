@@ -17,7 +17,7 @@ export function SplitBar({ parts, format }: Props) {
             className="group min-w-1 last:rounded-r hover:brightness-110 focus:outline-2 focus:outline-offset-2 focus:outline-brand"
             style={{ flexGrow: value, flexBasis: 0, backgroundColor: color }}
           >
-            <div className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 hidden rounded-lg bg-stone-900 px-3 py-2 text-sm whitespace-nowrap text-white group-hover:block group-focus:block">
+            <div className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 hidden rounded-lg bg-ink px-3 py-2 text-sm whitespace-nowrap text-canvas shadow-lg group-hover:block group-focus:block">
               <strong>{format(value)}</strong> {name}
             </div>
           </div>

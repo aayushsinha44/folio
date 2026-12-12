@@ -1,4 +1,5 @@
-import { redirect } from "react-router";
+import { buttonClass } from "@expense/ui";
+import { Link, redirect } from "react-router";
 import { Benefits } from "../components/landing/benefits";
 import { Hero } from "../components/landing/hero";
 import { SiteHeader } from "../components/site-header";
@@ -21,8 +22,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Landing() {
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto max-w-4xl space-y-16 px-6 py-16">
+      <SiteHeader>
+        <Link to="/sign-in" className={buttonClass({ variant: "secondary" })}>
+          Sign in
+        </Link>
+      </SiteHeader>
+      <main className="mx-auto max-w-5xl space-y-20 px-4 py-14 sm:px-6 sm:py-24">
         <Hero />
         <Benefits />
       </main>

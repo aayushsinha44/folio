@@ -18,6 +18,7 @@ export const createAuth = ({ db, baseURL, secret, google, sessionDays }: Options
     secret,
     database: drizzleAdapter(db, { provider: "sqlite", schema, usePlural: true }),
     socialProviders: { google: { ...google, prompt: "select_account" } },
+    user: { additionalFields: { currency: { type: "string", required: false, input: false } } },
     emailAndPassword: { enabled: true },
     session: { expiresIn: sessionDays * 24 * 60 * 60, disableSessionRefresh: true },
     onAPIError: { errorURL: `${baseURL}/sign-in` },

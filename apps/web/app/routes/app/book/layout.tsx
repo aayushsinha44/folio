@@ -20,7 +20,7 @@ export const loader = ({ context }: Route.LoaderArgs) => context.get(bookContext
 export default function BookLayout({ loaderData: book }: Route.ComponentProps) {
   return (
     <div className="space-y-6">
-      <h1 className="truncate text-2xl font-semibold">{book.name}</h1>
+      <h1 className="truncate text-2xl font-semibold tracking-tight">{book.name}</h1>
       <BookTabs />
       <Outlet />
     </div>

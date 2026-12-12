@@ -8,7 +8,7 @@ export function GroupTable({ groups, people, format }: Props) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-stone-200 text-stone-600">
+          <tr className="border-b border-line text-muted">
             <th className="py-2 pr-4 text-left font-medium">Name</th>
             {people.map(({ id, name }) => (
               <th key={id} className="py-2 pr-4 text-right font-medium whitespace-nowrap">
@@ -20,7 +20,7 @@ export function GroupTable({ groups, people, format }: Props) {
         </thead>
         <tbody className="tabular-nums">
           {groups.map(({ name, total, byPerson }) => (
-            <tr key={name} className="border-b border-stone-100 last:border-0">
+            <tr key={name} className="border-b border-line last:border-0">
               <th className="py-2 pr-4 text-left font-normal">{name}</th>
               {people.map(({ id }) => (
                 <td key={id} className="py-2 pr-4 text-right">

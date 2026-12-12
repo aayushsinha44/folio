@@ -3,11 +3,24 @@ import type { Part } from "@expense/ui";
 
 const COLORS = 8;
 
-/** Splits totals into one part per person. A person keeps the same colour in every chart. */
-export const partsFor = (people: Person[], totals: ByPerson): Part[] =>
-  people.map(({ id, name }, index) => ({
+type Named = Pick<Person, "id" | "name">;
+
+/** The colour of each person, by id. It is the same in every list and chart. */
+export const colorsOf = (people: Named[]) =>
+  new Map(
+    people.map(({ id }, index) => [
+      id,
+      `var(--color-series-${index < COLORS ? index + 1 : "other"})`,
+    ]),
+  );
+
+/** Splits totals into one part per person. */
+export function partsFor(people: Named[], totals: ByPerson): Part[] {
+  const colors = colorsOf(people);
+  return people.map(({ id, name }) => ({
     id,
     name,
     value: totals[id] ?? 0,
-    color: `var(--color-series-${index < COLORS ? index + 1 : "other"})`,
+    color: colors.get(id)!,
   }));
+}

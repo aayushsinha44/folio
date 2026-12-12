@@ -4,13 +4,21 @@ import { periods } from "./period";
 
 const text = (message: string) => z.string().trim().min(1, message).max(80, "Use 80 characters or fewer");
 
+export const profileSchema = z.object({
+  name: text("Enter your name"),
+  currency: z.enum(currencies),
+});
+
 export const newBookSchema = z.object({
   name: text("Enter a name for the book"),
   currency: z.enum(currencies),
   period: z.enum(periods),
 });
 
-export const inviteSchema = z.object({ name: text("Enter the person's name") });
+/** The currency cannot change, because amounts are not converted. */
+export const bookChangesSchema = newBookSchema.omit({ currency: true });
+
+export const newPersonSchema = z.object({ name: text("Enter the person's name") });
 
 export const expenseSchema = z.object({
   name: text("Enter what the expense was for"),
@@ -26,5 +34,7 @@ export const dateRangeSchema = z.object({
   to: z.iso.date().optional(),
 });
 
+export type Profile = z.infer<typeof profileSchema>;
 export type NewBook = z.infer<typeof newBookSchema>;
+export type BookChanges = z.infer<typeof bookChangesSchema>;
 export type ExpenseInput = z.infer<typeof expenseSchema>;

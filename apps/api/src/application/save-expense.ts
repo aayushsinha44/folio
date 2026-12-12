@@ -1,15 +1,15 @@
 import type { ExpenseInput } from "@expense/shared";
 import { AppError } from "../domain/app-error";
-import type { BookRepository } from "./ports/book-repository";
 import type { ExpenseRepository } from "./ports/expense-repository";
 import type { LabelRepository } from "./ports/label-repository";
+import type { PersonRepository } from "./ports/person-repository";
 
 type Target = { bookId: string; userId: string; expenseId?: string };
 
 /** Adds an expense, or changes the one with `expenseId`. */
 export class SaveExpense {
   constructor(
-    private books: BookRepository,
+    private people: PersonRepository,
     private expenses: ExpenseRepository,
     private labels: LabelRepository,
   ) {}
@@ -19,7 +19,7 @@ export class SaveExpense {
       throw new AppError("not_found", "This expense no longer exists.");
     }
 
-    const people = await this.books.people(bookId);
+    const people = await this.people.list(bookId);
     if (!people.some(({ id }) => id === input.paidBy)) {
       throw new AppError("invalid", "Choose someone from this book as the person who paid.");
     }
