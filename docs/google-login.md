@@ -46,8 +46,8 @@ In the Cloudflare dashboard, open **Secrets Store** and edit these secrets, whic
 
 | Name | Value |
 |---|---|
-| `GOOGLE_CLIENT_ID` | The client ID |
-| `GOOGLE_CLIENT_SECRET` | The client secret |
+| `EXPENSE_GOOGLE_CLIENT_ID` | The client ID |
+| `EXPENSE_GOOGLE_CLIENT_SECRET` | The client secret |
 
 Never commit them or paste them into a chat.
 

@@ -60,6 +60,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 ## Secrets
 
 - The app's secrets live in Cloudflare Secrets Store. `apps/infra/secrets.tf` lists their names with a placeholder value, and the owner sets the real values in the Cloudflare dashboard.
+- The Cloudflare account is shared with other projects. Start every resource name with `expense-` and every secret name with `EXPENSE_`. The binding in code has no prefix: `EXPENSE_GOOGLE_CLIENT_ID` is `env.GOOGLE_CLIENT_ID`.
 - Never put a real value in Terraform, whose state would hold it in plain text, or in this public repository.
 - `apps/api/wrangler.jsonc` maps each secret to the API Worker under `secrets_store_secrets`. Wrangler owns this mapping because each deploy replaces the Worker's bindings. Read one with `await env.NAME.get()`.
 - Config that is not sensitive goes under `vars` in `wrangler.jsonc`.

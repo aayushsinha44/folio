@@ -6,7 +6,7 @@ Do this once. After that, GitHub Actions creates and updates all the infrastruct
 
 In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
-1. Create a separate account for this project, such as `expense-management`. This keeps it isolated from your other projects. Switch to it.
+1. Create a separate account for this project, such as `expense-management`. This keeps it isolated from your other projects. Switch to it. A shared account also works: everything this project creates is named `expense-` or `EXPENSE_`.
 2. Open **R2** and activate it. It may ask for a payment method.
 3. Open **Workers & Pages** once and, if asked, choose a `workers.dev` subdomain. The app's address will use it.
 4. Open **Secrets Store** once and create a store if there is none. Terraform adds the app's secrets to it.
@@ -48,8 +48,8 @@ The **deploy** job then migrates the database and publishes both Workers.
 
 Terraform creates each secret with a placeholder value. In the Cloudflare dashboard, open **Secrets Store** and set the real ones:
 
-- `BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).
+- `EXPENSE_BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
+- `EXPENSE_GOOGLE_CLIENT_ID` and `EXPENSE_GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).
 
 Cloudflare never shows a value again after you save it, so keep a copy in your password manager.
 
