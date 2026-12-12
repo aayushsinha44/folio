@@ -1,5 +1,16 @@
 /* The app's colours. Change the brand colour here, and in the web manifest, icons and root.tsx. */
-@theme {
+@theme static {
   --color-brand: var(--color-indigo-600);
   --color-brand-strong: var(--color-indigo-700);
+
+  /* Charts. The order keeps neighbours distinct for colour-blind readers, so do not change it. */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-series-6: #008a17;
+  --color-series-7: #6a4ce2;
+  --color-series-8: #ec4647;
+  --color-series-other: #8a8580;
 }

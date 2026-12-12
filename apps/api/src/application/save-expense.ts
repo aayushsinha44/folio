@@ -1,0 +1,34 @@
+import type { ExpenseInput } from "@expense/shared";
+import { AppError } from "../domain/app-error";
+import type { BookRepository } from "./ports/book-repository";
+import type { ExpenseRepository } from "./ports/expense-repository";
+import type { LabelRepository } from "./ports/label-repository";
+
+type Target = { bookId: string; userId: string; expenseId?: string };
+
+/** Adds an expense, or changes the one with `expenseId`. */
+export class SaveExpense {
+  constructor(
+    private books: BookRepository,
+    private expenses: ExpenseRepository,
+    private labels: LabelRepository,
+  ) {}
+
+  async execute({ bookId, userId, expenseId }: Target, { category, tags, ...input }: ExpenseInput) {
+    if (expenseId && !(await this.expenses.find(bookId, expenseId))) {
+      throw new AppError("not_found", "This expense no longer exists.");
+    }
+
+    const people = await this.books.people(bookId);
+    if (!people.some(({ id }) => id === input.paidBy)) {
+      throw new AppError("invalid", "Choose someone from this book as the person who paid.");
+    }
+
+    const [categoryId = ""] = await this.labels.findOrCreate("categories", bookId, [category]);
+    const tagIds = await this.labels.findOrCreate("tags", bookId, tags);
+    const id = expenseId ?? crypto.randomUUID();
+
+    await this.expenses.save({ ...input, id, bookId, createdBy: userId, categoryId, tagIds });
+    return { id };
+  }
+}

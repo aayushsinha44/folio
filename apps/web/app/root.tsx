@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  type ErrorResponse,
   isRouteErrorResponse,
   Links,
   type LinksFunction,
@@ -42,11 +43,18 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  // Messages from the API are text. React Router's own "no route" error is not.
+  const message = isRouteErrorResponse(error) && error.status < 500 && errorText(error);
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-2xl font-semibold">{notFound ? "Page not found" : "Something went wrong"}</h1>
+    <main className="mx-auto max-w-md space-y-4 p-6">
+      <h1 className="text-2xl font-semibold">{message || "Something went wrong"}</h1>
+      <a href="/home" className="underline">
+        Go to your books
+      </a>
     </main>
   );
 }
+
+const errorText = ({ data, internal }: ErrorResponse & { internal?: boolean }) =>
+  internal || typeof data !== "string" ? "Page not found" : data;

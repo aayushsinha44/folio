@@ -11,7 +11,7 @@ export async function getUser(request: Request) {
 
 /** Runs an auth request. On success, passes its cookies to the browser and redirects. */
 export async function authenticate(request: Request, path: string, body: object, next = "/home") {
-  const response = await callApi(request, `/api/auth/${path}`, body);
+  const response = await callApi(request, `/api/auth/${path}`, { body });
   const { message, url } = await response.json<{ message?: string; url?: string }>();
   if (!response.ok) return { error: message ?? "Something went wrong. Please try again." };
 

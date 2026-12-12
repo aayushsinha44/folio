@@ -1,0 +1,80 @@
+import type { DateRange, Expense } from "@expense/shared";
+import { and, asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
+import type { ExpenseRecord, ExpenseRepository } from "../../application/ports/expense-repository";
+import type { Db } from "./db";
+import { categories, expenses, expenseTags, tags } from "./schema";
+
+export class DrizzleExpenseRepository implements ExpenseRepository {
+  constructor(private db: Db) {}
+
+  list(bookId: string, { from, to }: DateRange) {
+    return this.select(
+      and(
+        eq(expenses.bookId, bookId),
+        from ? gte(expenses.date, from) : undefined,
+        to ? lte(expenses.date, to) : undefined,
+      ),
+    );
+  }
+
+  async find(bookId: string, id: string) {
+    const [expense] = await this.select(and(eq(expenses.bookId, bookId), eq(expenses.id, id)));
+    return expense;
+  }
+
+  async save({ tagIds, ...expense }: ExpenseRecord) {
+    const { id, bookId, createdBy, ...changes } = expense;
+
+    await this.db.batch([
+      this.db
+        .insert(expenses)
+        .values(expense)
+        .onConflictDoUpdate({ target: expenses.id, set: changes }),
+      this.db.delete(expenseTags).where(eq(expenseTags.expenseId, id)),
+      ...tagIds.map((tagId) => this.db.insert(expenseTags).values({ expenseId: id, tagId })),
+    ]);
+  }
+
+  async remove(bookId: string, id: string) {
+    const removed = await this.db
+      .delete(expenses)
+      .where(and(eq(expenses.bookId, bookId), eq(expenses.id, id)))
+      .returning({ id: expenses.id });
+
+    if (removed.length > 0) {
+      await this.db.delete(expenseTags).where(eq(expenseTags.expenseId, id));
+    }
+  }
+
+  async isPayer(personId: string) {
+    return (await this.db.$count(expenses, eq(expenses.paidBy, personId))) > 0;
+  }
+
+  private async select(where: SQL | undefined): Promise<Expense[]> {
+    const [rows, tagRows] = await Promise.all([
+      this.db
+        .select({
+          id: expenses.id,
+          name: expenses.name,
+          amount: expenses.amount,
+          category: categories.name,
+          paidBy: expenses.paidBy,
+          date: expenses.date,
+        })
+        .from(expenses)
+        .innerJoin(categories, eq(categories.id, expenses.categoryId))
+        .where(where)
+        .orderBy(desc(expenses.date), desc(expenses.createdAt)),
+      this.db
+        .select({ expenseId: expenseTags.expenseId, tag: tags.name })
+        .from(expenseTags)
+        .innerJoin(expenses, eq(expenses.id, expenseTags.expenseId))
+        .innerJoin(tags, eq(tags.id, expenseTags.tagId))
+        .where(where)
+        .orderBy(asc(tags.name)),
+    ]);
+
+    const tagsOf = Map.groupBy(tagRows, ({ expenseId }) => expenseId);
+    return rows.map((row) => ({ ...row, tags: tagsOf.get(row.id)?.map(({ tag }) => tag) ?? [] }));
+  }
+}

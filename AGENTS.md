@@ -28,7 +28,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 ## API: hexagonal
 
 - Dependencies point inward: `adapters` → `application` → `domain`.
-- `domain` holds rules. `application` holds one class per use case and the ports (interfaces) it needs. `adapters` holds HTTP and database code.
+- `domain` holds rules. `application` holds one class per use case and the ports (interfaces) it needs. A route that only reads or deletes may call a repository directly. `adapters` holds HTTP and database code.
 - Inject dependencies through constructors. Wire them only in `container.ts`. No DI library.
 - Add ports only at real boundaries: database, auth, email.
 - Test use cases with in-memory adapters, and routes with `test/client.ts`, which uses a temporary database.
@@ -70,15 +70,22 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Product decisions
 
-- A **book** is what people manage expenses in together, such as Home or Office. Months are views inside a book.
-- A user can belong to many books, with a role in each. Invites are shareable links first, emails later.
-- Each book has one currency, INR or USD, chosen when it is created. The default comes from the user's timezone.
+- A **book** is what people manage expenses in together, such as Home or a trip. An **expense** has a name, amount, category, tags, who paid, and a date.
+- A book's **period** (none, weekly, monthly, quarterly, yearly) only decides how expenses are grouped by date for viewing. Nothing resets. Weeks start on Monday.
+- Each book has one currency, INR or USD. The form suggests one from the visitor's timezone, which Cloudflare provides.
+- Roles are `admin` and `member`. An admin has no extra powers yet.
+- Categories and tags belong to a book and are created by using a new name. Upper and lower case count as the same.
+- An invite is for one named person, works once, and lasts 30 days. Until they join, `expenses.paid_by` holds the invite's id. Joining replaces it with their user id and deletes the invite.
 - Store money as integers in the smallest unit (paise, cents).
-- No expense splitting.
+- No expense splitting. No budget limits yet.
+
+## Charts
+
+- Use bars, not pies. Each person keeps one colour everywhere, from `lib/series.ts`. Always show the exact numbers too.
 
 ## Gotchas
 
 - No foreign keys: only our code writes to the database. Use unique constraints and indexes, and delete related rows in code.
 - Change the database only through Drizzle migrations, never by recreating it in Terraform. Committed migrations are never edited.
-- D1 has no interactive transactions. Use Drizzle's `batch`.
+- D1 has no interactive transactions. Use Drizzle's `batch` for writes that belong together. Never use it for reads with joins: columns with the same name get mixed up. Use `Promise.all`.
 - moon skips `utility` tasks when `CI` is set. Deploy steps opt in with `moon exec --ignore-ci-checks`.

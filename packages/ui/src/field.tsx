@@ -1,29 +1,38 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
-const control = "mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:outline-2 focus:outline-brand";
+export const controlClass =
+  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-normal focus:outline-2 focus:outline-brand";
 
-export function TextField({ label, ...props }: ComponentProps<"input"> & { label: string }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block text-sm font-medium">
-      {label}
-      <input className={control} {...props} />
+    <label className="block space-y-1 text-sm font-medium">
+      <span>{label}</span>
+      {children}
     </label>
   );
 }
 
-export function SelectField({
-  label,
-  options,
-  ...props
-}: ComponentProps<"select"> & { label: string; options: readonly string[] }) {
+export function TextField({ label, ...props }: ComponentProps<"input"> & { label: string }) {
   return (
-    <label className="block text-sm font-medium">
-      {label}
-      <select className={control} {...props}>
+    <Field label={label}>
+      <input className={controlClass} {...props} />
+    </Field>
+  );
+}
+
+type Option = { value: string; label: string };
+type SelectProps = ComponentProps<"select"> & { label: string; options: readonly Option[] };
+
+export function SelectField({ label, options, ...props }: SelectProps) {
+  return (
+    <Field label={label}>
+      <select className={controlClass} {...props}>
         {options.map((option) => (
-          <option key={option}>{option}</option>
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
         ))}
       </select>
-    </label>
+    </Field>
   );
 }

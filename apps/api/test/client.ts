@@ -20,18 +20,27 @@ export async function createClient() {
     await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
   }
 
-  const request = (path: string, { body, cookie = "" }: { body?: object; cookie?: string } = {}) =>
+  type Options = { method?: string; body?: object; cookie?: string };
+
+  const request = (path: string, { method, body, cookie = "" }: Options = {}) =>
     app.request(
       `${origin}${path}`,
       {
-        method: body ? "POST" : "GET",
+        method: method ?? (body ? "POST" : "GET"),
         headers: { "Content-Type": "application/json", Origin: origin, Cookie: cookie },
         body: body && JSON.stringify(body),
       },
       env,
     );
 
-  return { request, db: env.DB, dispose: platform.dispose };
+  /** Creates a user and returns a function that makes requests as them. */
+  const signUp = async (name: string) => {
+    const body = { name, email: `${name.toLowerCase()}@example.com`, password: "correct-horse" };
+    const cookie = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
+    return (path: string, options: Options = {}) => request(path, { ...options, cookie });
+  };
+
+  return { request, signUp, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */
