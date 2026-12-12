@@ -1,11 +1,10 @@
-# Cloudflare allows one store per account.
-resource "cloudflare_secrets_store" "main" {
+# Cloudflare allows one store per account and the account already has one, so look it up.
+data "cloudflare_secrets_stores" "all" {
   account_id = var.account_id
-  name       = "expense-secrets"
+}
 
-  lifecycle {
-    prevent_destroy = true
-  }
+locals {
+  secrets_store_id = one(data.cloudflare_secrets_stores.all.result).id
 }
 
 # To add a secret, add its name here, then set its value in the Cloudflare dashboard.
@@ -17,7 +16,7 @@ resource "cloudflare_secrets_store_secret" "main" {
   ])
 
   account_id = var.account_id
-  store_id   = cloudflare_secrets_store.main.id
+  store_id   = local.secrets_store_id
   name       = each.key
   scopes     = ["workers"]
 
@@ -31,5 +30,5 @@ resource "cloudflare_secrets_store_secret" "main" {
 
 # Goes in the secrets_store_secrets bindings in apps/api/wrangler.jsonc.
 output "secrets_store_id" {
-  value = cloudflare_secrets_store.main.id
+  value = local.secrets_store_id
 }

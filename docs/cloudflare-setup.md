@@ -9,7 +9,8 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 1. Create a separate account for this project, such as `expense-management`. This keeps it isolated from your other projects. Switch to it.
 2. Open **R2** and activate it. It may ask for a payment method.
 3. Open **Workers & Pages** once and, if asked, choose a `workers.dev` subdomain. The app's address will use it.
-4. Copy the **account ID**.
+4. Open **Secrets Store** once and create a store if there is none. Terraform adds the app's secrets to it.
+5. Copy the **account ID**.
 
 ## 2. Create an API token
 
@@ -39,7 +40,7 @@ In the repository, under **Settings → Secrets and variables → Actions**:
 
 ## 4. Run it
 
-Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers, the database and the secret store. Running it again is safe: it only applies what changed.
+Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers, the database and the app's secrets. Running it again is safe: it only applies what changed.
 
 The **deploy** job then migrates the database and publishes both Workers.
 

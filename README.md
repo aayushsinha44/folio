@@ -6,7 +6,7 @@ Manage shared expenses in books (Home, Office, ...). TypeScript on Cloudflare Wo
 |---|---|
 | `apps/api` | API Worker: Hono, Drizzle, D1 |
 | `apps/web` | Web Worker: React Router (SSR), installable as an app |
-| `apps/infra` | Terraform: Workers, D1 database, secret store |
+| `apps/infra` | Terraform: Workers, D1 database, secrets |
 | `packages/shared` | Schemas and types used by the API and web |
 | `packages/ui` | Reusable React components |
 
