@@ -1,8 +1,9 @@
-import type { Health } from "@expense/shared";
 import { Hono } from "hono";
+import { apiRoutes } from "./adapters/http/api-routes";
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono();
 
-app.get("/health", (c) => c.json<Health>({ status: "ok" }));
+app.get("/health", (c) => c.json({ status: "ok" }));
+app.route("/api", apiRoutes);
 
 export default app;

@@ -10,7 +10,7 @@ Keep this file short and current: when the owner states a lasting preference or 
 - Say so when a suggestion is not a good fit, and why.
 - Ask before committing, pushing, deploying or creating anything in an external account.
 - Never ask for secrets in chat. The owner adds them to GitHub or a local file.
-- Test changes by running them, and say clearly what was not tested.
+- Test changes by running them, and say clearly what was not tested. To test signed-in pages, run the app locally and create a throwaway account with an email and password. Never sign in or create accounts on the live site.
 
 ## Code
 
@@ -31,7 +31,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - `domain` holds rules. `application` holds one class per use case and the ports (interfaces) it needs. `adapters` holds HTTP and database code.
 - Inject dependencies through constructors. Wire them only in `container.ts`. No DI library.
 - Add ports only at real boundaries: database, auth, email.
-- Test use cases with in-memory adapters.
+- Test use cases with in-memory adapters, and routes with `test/client.ts`, which uses a temporary database.
 
 ## Web
 
@@ -47,13 +47,15 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 ## Stack decisions
 
 - Hono, Drizzle, D1, React Router (SSR), Tailwind.
-- Login: Better Auth with Google. Not built yet. Sessions live in D1 (7 days), with a 5-minute JWT in an `HttpOnly` cookie (`cookieCache`, `jwt` strategy).
-- The JWT says only who the user is. Check access to books in the database on every request.
+- Login: Better Auth, with Google and with email and password. Tables: `users`, `sessions`, `accounts` (how a user signs in) and `verifications`. The last two are required by Better Auth.
+- A session is one device. Its token is our own JWT, stored in `sessions` and in an `HttpOnly` cookie. Signing out deletes the row. It lasts `SESSION_DAYS`, set in `apps/api/wrangler.jsonc`.
+- Put pages that need a signed-in user inside `routes/app/layout.tsx`, and API routes behind `requireUser`.
+- The session says only who the user is. Check access to books in the database on every request.
 - pnpm installs packages, moon runs tasks. Put tasks shared by several projects in `.moon/tasks`. No `package.json` scripts.
 - Node version comes from `.nvmrc` (latest LTS).
 - Terraform creates Cloudflare resources. Wrangler deploys Worker code. Keep names in `main.tf` and `wrangler.jsonc` the same.
 - Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives.
-- The app is public for testing and has no login yet: use dummy data only. Every push to `main` deploys.
+- The app is public and anyone can sign up: use dummy data only for now. Every push to `main` deploys.
 - Wrangler owns Worker settings such as the public address and logs, so Terraform ignores them.
 - `@cloudflare/vite-plugin` stays on v1 for now: v2 was released in December 2026 and replaces `wrangler.jsonc` with a new format.
 
@@ -76,6 +78,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Gotchas
 
+- No foreign keys: only our code writes to the database. Use unique constraints and indexes, and delete related rows in code.
 - Change the database only through Drizzle migrations, never by recreating it in Terraform. Committed migrations are never edited.
 - D1 has no interactive transactions. Use Drizzle's `batch`.
 - moon skips `utility` tasks when `CI` is set. Deploy steps opt in with `moon exec --ignore-ci-checks`.

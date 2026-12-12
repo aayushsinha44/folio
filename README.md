@@ -17,10 +17,11 @@ The browser only talks to the web Worker, which calls the API through a service 
 ```bash
 nvm install
 pnpm install
+pnpm moon run api:local-secrets   # first time only
 pnpm moon run web:dev
 ```
 
-Open http://localhost:5173. This runs both Workers and a local D1 database.
+Open http://localhost:5173. This runs both Workers and a local D1 database. Create an account with any email and password. Google login does not work locally, because the local secrets are placeholders.
 
 `pnpm moon run api:dev` runs the API alone on http://localhost:8787. Do not run it alongside `web:dev`: they share a database file.
 

@@ -16,6 +16,10 @@ tasks:
   db-migrate:
     command: "wrangler d1 migrations apply DB --local"
     preset: "utility"
+  # Values for the local secret store. Run once, before the first `web:dev`.
+  local-secrets:
+    script: "for name in BETTER_AUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do wrangler secrets-store secret create 09c2b23f9cb146a38d7da8b14d0dc634 --name EXPENSE_$name --value local-only-value-that-is-long-enough --scopes workers; done"
+    preset: "utility"
   db-migrate-remote:
     command: "wrangler d1 migrations apply DB --remote"
     preset: "utility"

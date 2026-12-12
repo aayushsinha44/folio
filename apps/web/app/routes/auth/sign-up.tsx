@@ -1,0 +1,30 @@
+import { Link } from "react-router";
+import { AuthForm } from "../../components/auth/auth-form";
+import { AuthPage } from "../../components/auth/auth-page";
+import { authenticate } from "../../lib/auth.server";
+import type { Route } from "./+types/sign-up";
+
+export const meta: Route.MetaFunction = () => [{ title: "Create an account | Expenses" }];
+
+export async function action({ request }: Route.ActionArgs) {
+  return authenticate(request, "sign-up/email", Object.fromEntries(await request.formData()));
+}
+
+export default function SignUp({ actionData }: Route.ComponentProps) {
+  return (
+    <AuthPage
+      title="Create an account"
+      error={actionData?.error}
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link to="/sign-in" className="underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <AuthForm submitLabel="Create account" isNew />
+    </AuthPage>
+  );
+}
