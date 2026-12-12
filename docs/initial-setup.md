@@ -12,7 +12,7 @@ Terraform creates:
 
 In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
-1. Create a separate account for this project, such as `expense-tracking`. This keeps it isolated from your other projects. Switch to it.
+1. Create a separate account for this project, such as `expense-management`. This keeps it isolated from your other projects. Switch to it.
 2. Open **R2** and activate it. It may ask for a payment method.
 3. Open **Workers & Pages** once and, if asked, choose a `workers.dev` subdomain. The app's address will use it.
 4. Copy the **account ID**.
