@@ -3,5 +3,13 @@ layer: "application"
 
 tasks:
   validate:
-    script: "terraform fmt -check && terraform init -input=false && terraform validate"
+    script: "terraform fmt -check && terraform init -backend=false -input=false && terraform validate"
     inputs: ["*.tf", ".terraform.lock.hcl"]
+  # Creates the R2 bucket for Terraform state if it does not exist yet.
+  create-state-bucket:
+    script: "pnpm --filter @expense/api exec wrangler r2 bucket info expense-terraform-state || pnpm --filter @expense/api exec wrangler r2 bucket create expense-terraform-state --location apac"
+    preset: "utility"
+  apply:
+    script: "terraform init -input=false && terraform apply -auto-approve -input=false"
+    deps: ["create-state-bucket"]
+    preset: "utility"

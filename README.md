@@ -6,7 +6,7 @@ Manage shared expenses in books (Home, Office, ...). TypeScript on Cloudflare Wo
 |---|---|
 | `apps/api` | API Worker: Hono, Drizzle, D1 |
 | `apps/web` | Web Worker: React Router (SSR), installable as an app |
-| `apps/infra` | Terraform: Workers, D1 database, R2 bucket |
+| `apps/infra` | Terraform: Workers, D1 database |
 | `packages/shared` | Schemas and types used by both |
 
 The browser only talks to the web Worker, which calls the API through a service binding.
@@ -39,11 +39,8 @@ pnpm installs packages, [moon](https://moonrepo.dev) runs tasks. Tasks shared by
 
 ## Deployment
 
-Create the infrastructure once by following [docs/initial-setup.md](docs/initial-setup.md).
+Do [docs/initial-setup.md](docs/initial-setup.md) once. GitHub Actions does the rest: it checks every pull request, and on `main` it then:
 
-GitHub Actions checks every pull request. On `main` it then migrates the database and deploys the API, then the web Worker. Deploys are skipped until these exist in the GitHub repository settings:
-
-| Name | Kind | What it is |
-|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | Secret | The token from the initial setup |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable | Account ID. Add it last, because it turns deploys on |
+1. Creates the R2 bucket for Terraform state, if it is missing
+2. Applies Terraform, which creates the Workers and the database
+3. Migrates the database and deploys the API, then the web Worker. Off until the `DEPLOY_ENABLED` variable is `true`

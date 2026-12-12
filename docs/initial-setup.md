@@ -1,12 +1,6 @@
 # Initial setup
 
-Creates the Cloudflare infrastructure from your machine. Do this once.
-
-Terraform creates:
-
-- two Workers: `expense-api` and `expense-web` (empty until the first deploy)
-- a D1 database: `expense-db`
-- an R2 bucket: `expense-terraform-state`
+Do this once. After that, GitHub Actions creates and updates all the infrastructure.
 
 ## 1. Prepare Cloudflare
 
@@ -19,63 +13,33 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 ## 2. Create an API token
 
-Create a custom API token with these permissions, limited to the new account:
+Create an API token limited to this account. It needs all three permissions:
 
-| Scope | Permission | Access |
+| Permission | Access |
+|---|---|
+| Workers Scripts | Edit |
+| D1 | Edit |
+| Workers R2 Storage | Edit |
+
+Cloudflare shows the token, an S3 access key ID and an S3 secret access key. Copy all three now, because they are shown only once. You do not need the S3 endpoint: it is built from the account ID.
+
+A token created from the R2 page may cover only R2. Check that it also has the other two permissions.
+
+## 3. Add them to GitHub
+
+In the repository, under **Settings → Secrets and variables → Actions**:
+
+| Name | Kind | Value |
 |---|---|---|
-| Account | Workers Scripts | Edit |
-| Account | D1 | Edit |
-| Account | Workers R2 Storage | Edit |
+| `CLOUDFLARE_API_TOKEN` | Secret | The token |
+| `R2_ACCESS_KEY_ID` | Secret | The S3 access key ID |
+| `R2_SECRET_ACCESS_KEY` | Secret | The S3 secret access key |
+| `CLOUDFLARE_ACCOUNT_ID` | Variable | The account ID |
 
-Keep it in your password manager. You will need it again for GitHub.
+## 4. Run it
 
-## 3. Create the infrastructure
+Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers and the database. Running it again is safe: it only applies what changed.
 
-Run these in one terminal, from the repository root. The token is typed in hidden, so it does not end up in your shell history.
+## 5. Publish the app
 
-```bash
-cd apps/infra
-```
-
-```bash
-read -s "CLOUDFLARE_API_TOKEN?API token: " && export CLOUDFLARE_API_TOKEN
-```
-
-```bash
-read "TF_VAR_account_id?Account ID: " && export TF_VAR_account_id
-```
-
-```bash
-terraform init
-```
-
-```bash
-terraform apply
-```
-
-Check that the plan says **4 to add, 0 to change, 0 to destroy**, then type `yes`.
-
-If it fails partway, fix the cause and run `terraform apply` again. It continues where it stopped.
-
-## 4. Check it
-
-```bash
-terraform state list
-```
-
-It should list four resources:
-
-```
-cloudflare_d1_database.main
-cloudflare_r2_bucket.terraform_state
-cloudflare_worker.main["expense-api"]
-cloudflare_worker.main["expense-web"]
-```
-
-## 5. Keep the state file safe
-
-Terraform recorded what it created in `apps/infra/terraform.tfstate`. Git ignores this file, so **your copy is the only one**. Do not delete it. Without it, Terraform no longer knows these resources exist and would try to create them again.
-
-## Next: move the state to R2
-
-Once the steps above work, the code changes to use the new bucket as the remote backend, and `terraform init -migrate-state` copies the state file there. After that, GitHub Actions can run Terraform.
+When the app is ready to be public, add a variable named `DEPLOY_ENABLED` with the value `true`. The next run on `main` deploys it.

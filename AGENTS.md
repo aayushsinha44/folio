@@ -44,7 +44,8 @@ Keep this file short and current: when the owner states a lasting preference or 
 - pnpm installs packages, moon runs tasks. Put tasks shared by several projects in `.moon/tasks`. No `package.json` scripts.
 - Node version comes from `.nvmrc` (latest LTS).
 - Terraform creates Cloudflare resources. Wrangler deploys Worker code. Keep names in `main.tf` and `wrangler.jsonc` the same.
-- Terraform state is local for now, and the owner runs Terraform by hand. Next: move the state to the R2 bucket, then run Terraform in GitHub Actions. Do not run it in CI before that.
+- Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives.
+- Publishing the app is off until login works. The owner turns it on with the `DEPLOY_ENABLED` repository variable.
 - `@cloudflare/vite-plugin` stays on v1 for now: v2 was released in December 2026 and replaces `wrangler.jsonc` with a new format.
 
 ## Secrets

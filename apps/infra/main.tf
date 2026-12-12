@@ -7,6 +7,20 @@ terraform {
       version = "~> 5.30"
     }
   }
+
+  # State lives in Cloudflare R2, which speaks the S3 API. The create-state-bucket
+  # task creates the bucket. Endpoint and keys come from AWS_* variables set in CI.
+  backend "s3" {
+    bucket                      = "expense-terraform-state"
+    key                         = "terraform.tfstate"
+    region                      = "auto"
+    use_path_style              = true
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+  }
 }
 
 # Reads CLOUDFLARE_API_TOKEN from the environment.
@@ -35,17 +49,6 @@ resource "cloudflare_d1_database" "main" {
   read_replication = {
     mode = "disabled"
   }
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# Will store this project's Terraform state, see docs/initial-setup.md.
-resource "cloudflare_r2_bucket" "terraform_state" {
-  account_id = var.account_id
-  name       = "expense-terraform-state"
-  location   = "apac"
 
   lifecycle {
     prevent_destroy = true
