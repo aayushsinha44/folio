@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-const control = "mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2";
+const control = "mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:outline-2 focus:outline-brand";
 
 export function TextField({ label, ...props }: ComponentProps<"input"> & { label: string }) {
   return (

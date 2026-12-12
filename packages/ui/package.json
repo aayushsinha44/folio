@@ -2,8 +2,13 @@
   "name": "@expense/ui",
   "private": true,
   "type": "module",
-  "sideEffects": false,
-  "exports": "./src/index.ts",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
   "peerDependencies": {
     "react": "^19.3.1"
   },

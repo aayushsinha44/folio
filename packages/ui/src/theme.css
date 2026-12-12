@@ -1,0 +1,5 @@
+/* The app's colours. Change the brand colour here, and in the web manifest, icons and root.tsx. */
+@theme {
+  --color-brand: var(--color-indigo-600);
+  --color-brand-strong: var(--color-indigo-700);
+}
