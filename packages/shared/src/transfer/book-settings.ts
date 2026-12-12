@@ -10,5 +10,5 @@ export const toSettings = (book: BookDetails): BookSettings => ({
   people: book.people.map(({ name }) => name),
   categories: book.categories,
   tags: book.tags,
-  budgets: book.budgets.map(({ kind, name, amount }) => ({ kind, name, amount })),
+  budgets: book.budgets.map(({ kind, name, amount, alertAt }) => ({ kind, name, amount, alertAt })),
 });

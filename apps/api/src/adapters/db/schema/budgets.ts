@@ -1,4 +1,4 @@
-import { budgetKinds } from "@folio/shared";
+import { budgetKinds, DEFAULT_ALERTS } from "@folio/shared";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { timestamps } from "./columns";
 
@@ -12,6 +12,8 @@ export const budgets = sqliteTable(
     bookId: text().notNull(),
     /** In the smallest unit of the book's currency. */
     amount: integer().notNull(),
+    /** The percentages at which people are emailed. */
+    alertAt: text({ mode: "json" }).$type<number[]>().notNull().default(DEFAULT_ALERTS),
     ...timestamps,
   },
   (table) => [index("budgets_book_id").on(table.bookId)],

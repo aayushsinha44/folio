@@ -1,3 +1,4 @@
+import { budgetName } from "@folio/shared";
 import { ConfirmButton } from "@folio/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Navigate } from "react-router";
@@ -5,7 +6,6 @@ import { BudgetForm } from "../../../../components/budgets/budget-form";
 import { ModalPage } from "../../../../components/modal-page";
 import { send } from "../../../../lib/api.server";
 import { useBook } from "../../../../lib/book";
-import { budgetName } from "../../../../lib/budget";
 import { saveBudget } from "../../../../lib/budget-form.server";
 import { redirectWithFlash } from "../../../../lib/flash.server";
 import type { Route } from "./+types/edit-budget";

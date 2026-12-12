@@ -15,7 +15,7 @@ export class SetBudget {
 
   async execute(bookId: string, input: BudgetInput) {
     const targetId = await this.findTarget(bookId, input);
-    await this.budgets.save([{ targetId, kind: input.kind, bookId, amount: input.amount }]);
+    await this.budgets.save([{ targetId, kind: input.kind, bookId, amount: input.amount, alertAt: input.alertAt }]);
   }
 
   private async findTarget(bookId: string, input: BudgetInput) {

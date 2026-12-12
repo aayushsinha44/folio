@@ -1,11 +1,15 @@
 import { createAuth } from "./adapters/auth/auth";
 import { createDb } from "./adapters/db/db";
+import { DrizzleAlertRepository } from "./adapters/db/drizzle-alert-repository";
 import { DrizzleBookRepository } from "./adapters/db/drizzle-book-repository";
 import { DrizzleBudgetRepository } from "./adapters/db/drizzle-budget-repository";
 import { DrizzleExpenseRepository } from "./adapters/db/drizzle-expense-repository";
 import { DrizzleLabelRepository } from "./adapters/db/drizzle-label-repository";
 import { DrizzlePersonRepository } from "./adapters/db/drizzle-person-repository";
 import { DrizzleUserRepository } from "./adapters/db/drizzle-user-repository";
+import { budgetAlertEmail } from "./adapters/email/budget-alert";
+import { CloudflareEmailSender } from "./adapters/email/cloudflare-email-sender";
+import { welcomeEmail } from "./adapters/email/welcome";
 import { CreateBook } from "./application/create-book";
 import { DeleteBook } from "./application/delete-book";
 import { GetBookDetails } from "./application/get-book-details";
@@ -16,6 +20,7 @@ import { ImportSettings } from "./application/import-settings";
 import { JoinBook } from "./application/join-book";
 import { RemovePerson } from "./application/remove-person";
 import { SaveExpense } from "./application/save-expense";
+import { SendBudgetAlerts } from "./application/send-budget-alerts";
 import { SetBudget } from "./application/set-budget";
 
 /** Builds everything a request needs. `origin` is the address the user sees. */
@@ -29,6 +34,7 @@ export async function createContainer(env: Env, origin: string) {
   const db = createDb(env.DB);
   const books = new DrizzleBookRepository(db);
   const budgets = new DrizzleBudgetRepository(db);
+  const emails = new CloudflareEmailSender(env.EMAIL, env.EMAIL_FROM);
   const expenses = new DrizzleExpenseRepository(db);
   const people = new DrizzlePersonRepository(db);
   const labels = new DrizzleLabelRepository(db);
@@ -42,6 +48,11 @@ export async function createContainer(env: Env, origin: string) {
       secret,
       google: { clientId, clientSecret },
       sessionDays: env.SESSION_DAYS,
+      // Signing up must work even when the email does not.
+      welcome: ({ name, email }, confirmUrl) =>
+        welcomeEmail({ appUrl: origin, name, confirmUrl })
+          .then((welcome) => emails.send(email, welcome))
+          .catch(console.error),
     }),
     books,
     budgets,
@@ -58,6 +69,12 @@ export async function createContainer(env: Env, origin: string) {
     joinBook: new JoinBook(getInvite, people, books),
     removePerson: new RemovePerson(people, expenses, budgets),
     saveExpense: new SaveExpense(people, expenses, labels),
+    sendBudgetAlerts: new SendBudgetAlerts(
+      new DrizzleAlertRepository(db, budgets),
+      expenses,
+      emails,
+      (content) => budgetAlertEmail({ appUrl: origin, ...content }),
+    ),
     setBudget: new SetBudget(budgets, labels, people),
   };
 }

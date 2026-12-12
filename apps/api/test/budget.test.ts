@@ -2,10 +2,10 @@ import { type Budget, type Expense, measureBudgets, trackBudgets } from "@folio/
 import { expect, test } from "vitest";
 
 const budgets: Budget[] = [
-  { targetId: "book", kind: "overall", name: null, amount: 1000 },
-  { targetId: "grocery", kind: "category", name: "Grocery", amount: 200 },
-  { targetId: "ravi", kind: "person", name: "Ravi", amount: 500 },
-  { targetId: "online", kind: "tag", name: "online", amount: 400 },
+  { targetId: "book", kind: "overall", name: null, amount: 1000, alertAt: [] },
+  { targetId: "grocery", kind: "category", name: "Grocery", amount: 200, alertAt: [] },
+  { targetId: "ravi", kind: "person", name: "Ravi", amount: 500, alertAt: [] },
+  { targetId: "online", kind: "tag", name: "online", amount: 400, alertAt: [] },
 ];
 
 const expense = (id: string, amount: number, category: string, tags: string[] = [], paidBy = "asha"): Expense => ({

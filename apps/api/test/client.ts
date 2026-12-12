@@ -1,19 +1,22 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { getPlatformProxy } from "wrangler";
-import app from "../src/index";
+import { app } from "../src/app";
 
 const origin = "http://localhost";
 const secret = (value: string) => ({ get: async () => value });
 
 /** Calls the API against an empty, migrated database. Nothing is saved to disk. */
 export async function createClient() {
+  const sent: { to: string; subject: string; html: string; text: string }[] = [];
+  const send = async (email: (typeof sent)[number]) => void sent.push(email);
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = {
     ...platform.env,
     BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
-  };
+    EMAIL: { send },
+  } as unknown as Env;
 
   for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
     const statements = readFileSync(`migrations/${file}`, "utf8").split("--> statement-breakpoint");
@@ -47,7 +50,9 @@ export async function createClient() {
     return (path: string, options: Options = {}) => request(path, { ...options, cookie });
   };
 
-  return { request, signUp, db: env.DB, dispose: platform.dispose };
+  const restoreEmail = () => Object.assign(env.EMAIL, { send });
+
+  return { request, signUp, env, sent, restoreEmail, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

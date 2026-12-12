@@ -1,9 +1,8 @@
-import { type BudgetUse, type Currency, formatMoney } from "@folio/shared";
+import { budgetName, type BudgetUse, type Currency, formatMoney, isOver } from "@folio/shared";
 import { Toast } from "@folio/ui";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { budgetName, isOver } from "../../lib/budget";
 
 type Props = { uses: BudgetUse[]; currency: Currency; period: string };
 

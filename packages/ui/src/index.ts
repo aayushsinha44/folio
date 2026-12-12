@@ -5,6 +5,7 @@ export * from "./card";
 export * from "./charts/bar-list";
 export * from "./charts/donut";
 export * from "./charts/split-bar";
+export * from "./check-field";
 export * from "./chip";
 export * from "./confirm-button";
 export * from "./copy-button";

@@ -1,5 +1,6 @@
 import { check, profileSchema, type SignInMethod } from "@folio/shared";
 import { FormPage } from "../../components/form-page";
+import { ConfirmEmail } from "../../components/profile/confirm-email";
 import { PasswordForm } from "../../components/profile/password-form";
 import { ProfileForm } from "../../components/profile/profile-form";
 import { load, send } from "../../lib/api.server";
@@ -20,8 +21,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
-/** POST saves the profile, PUT changes the password. */
-export async function action({ request }: Route.ActionArgs) {
+/** POST saves the profile, PUT changes the password, PATCH sends a new link to confirm the email. */
+export async function action({ request, context }: Route.ActionArgs) {
+  if (request.method === "PATCH") {
+    const body = { email: context.get(userContext).email };
+    const failure = await send(request, "/api/auth/send-verification-email", { body });
+    return failure ? { emailError: failure.error } : redirectWithFlash("/profile", "📬", "Check your inbox");
+  }
+
   const values = Object.fromEntries(await request.formData());
 
   if (request.method === "PUT") {
@@ -37,10 +44,11 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Profile({ loaderData, actionData }: Route.ComponentProps) {
   const { user, hasPassword } = loaderData;
-  const errors: { error?: string; passwordError?: string } = actionData ?? {};
+  const errors: { error?: string; passwordError?: string; emailError?: string } = actionData ?? {};
 
   return (
     <div className="space-y-6">
+      {!user.emailVerified && <ConfirmEmail error={errors.emailError} />}
       <FormPage
         title="Profile settings"
         description={`You are signed in as ${user.email}.`}

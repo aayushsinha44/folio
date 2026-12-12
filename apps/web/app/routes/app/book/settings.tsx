@@ -3,6 +3,7 @@ import { Card, ConfirmButton } from "@folio/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Outlet } from "react-router";
 import { BookForm } from "../../../components/books/book-form";
+import { EmailChoices } from "../../../components/books/email-choices";
 import { FormPage } from "../../../components/form-page";
 import { TransferCard } from "../../../components/transfer/transfer-card";
 import { send } from "../../../lib/api.server";
@@ -10,11 +11,20 @@ import { useBook } from "../../../lib/book";
 import { redirectWithFlash } from "../../../lib/flash.server";
 import type { Route } from "./+types/settings";
 
+/** PATCH saves the person's own choices, the others are about the whole book. */
 export async function action({ request, params }: Route.ActionArgs) {
   const path = `/api/books/${params.bookId}`;
 
   if (request.method === "DELETE") {
     return (await send(request, path, { method: "DELETE" })) ?? redirectWithFlash("/home", "👍", "Book deleted");
+  }
+
+  if (request.method === "PATCH") {
+    const body = { budgetAlerts: (await request.formData()).has("budgetAlerts") };
+    return (
+      (await send(request, `${path}/people/me/emails`, { method: "PUT", body })) ??
+      redirectWithFlash(`/books/${params.bookId}/settings`, "📬", "Your emails are saved")
+    );
   }
 
   const { data: body, error } = check(bookChangesSchema, Object.fromEntries(await request.formData()));
@@ -34,6 +44,7 @@ export default function Settings({ actionData }: Route.ComponentProps) {
       >
         <BookForm defaults={book} submitLabel="Save changes" />
       </FormPage>
+      <EmailChoices />
       <TransferCard />
       {book.role === "admin" && <DeleteBook name={book.name} />}
       <Outlet />

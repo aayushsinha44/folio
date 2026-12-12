@@ -6,6 +6,7 @@ import { Form } from "react-router";
 import { perPeriod } from "../../lib/budget";
 import { AmountField } from "../amount-field";
 import { SubmitButton } from "../submit-button";
+import { AlertLevelsField } from "./alert-levels-field";
 
 const kindOptions = [
   { value: "overall", label: "The whole book" },
@@ -14,7 +15,7 @@ const kindOptions = [
   { value: "tag", label: "A tag" },
 ];
 
-/** Adds a budget, or changes the amount of an existing one. */
+/** Adds a budget, or changes an existing one. */
 export function BudgetForm({ book, budget }: { book: BookDetails; budget?: Budget }) {
   const [kind, setKind] = useState<BudgetKind>(budget?.kind ?? "overall");
 
@@ -73,6 +74,7 @@ export function BudgetForm({ book, budget }: { book: BookDetails; budget?: Budge
         defaultValue={budget?.amount}
         required
       />
+      <AlertLevelsField defaultValue={budget?.alertAt} />
       <SubmitButton>Save budget</SubmitButton>
     </Form>
   );

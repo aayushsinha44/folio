@@ -50,6 +50,13 @@
       "when": 1797068346691,
       "tag": "0006_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797072573771,
+      "tag": "0007_email_alerts",
+      "breakpoints": true
     }
   ]
 }

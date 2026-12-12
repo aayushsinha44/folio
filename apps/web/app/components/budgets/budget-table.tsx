@@ -1,6 +1,5 @@
-import type { BudgetUse, Currency } from "@folio/shared";
+import { type BudgetUse, type Currency, isOver } from "@folio/shared";
 import { Card, Chip, Emoji } from "@folio/ui";
-import { isOver } from "../../lib/budget";
 import { BudgetRow } from "./budget-row";
 
 type Props = { title: string; uses: BudgetUse[]; currency: Currency };

@@ -1,5 +1,5 @@
 import { roles } from "@folio/shared";
-import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { timestamps } from "./columns";
 
 /**
@@ -16,6 +16,8 @@ export const bookPeople = sqliteTable(
     userId: text(),
     inviteToken: text().unique(),
     role: text({ enum: roles }).notNull(),
+    /** Whether this person wants budget alerts by email. Only used once they have joined. */
+    budgetAlerts: integer({ mode: "boolean" }).notNull().default(true),
     ...timestamps,
   },
   (table) => [

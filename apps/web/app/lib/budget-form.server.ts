@@ -10,6 +10,7 @@ export async function saveBudget(request: Request, bookId: string) {
     name: form.get("name") ?? "",
     personId: form.get("personId") ?? "",
     amount: toMinorUnits(String(form.get("amount"))),
+    alertAt: form.getAll("alertAt").filter(Boolean).map(Number),
   });
   if (!body) return { error };
 

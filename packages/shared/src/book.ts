@@ -22,6 +22,8 @@ export type Person = {
 export type BookDetails = Book & {
   role: Role;
   personId: string;
+  /** Whether the user gets an email when a budget reaches one of its alerts. */
+  budgetAlerts: boolean;
   people: Person[];
   categories: string[];
   tags: string[];

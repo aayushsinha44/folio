@@ -2,7 +2,7 @@ import type { Book, BookChanges, User } from "@folio/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { BookRepository } from "../../application/ports/book-repository";
 import type { Db } from "./db";
-import { bookPeople, books, budgets, categories, expenses, expenseTags, tags } from "./schema";
+import { bookPeople, books, budgets, categories, expenses, expenseTags, sentAlerts, tags } from "./schema";
 
 const bookColumns = {
   id: books.id,
@@ -38,7 +38,7 @@ export class DrizzleBookRepository implements BookRepository {
 
   findFor(userId: string, bookId: string) {
     return this.db
-      .select({ ...bookColumns, role: bookPeople.role, personId: bookPeople.id })
+      .select({ ...bookColumns, role: bookPeople.role, personId: bookPeople.id, budgetAlerts: bookPeople.budgetAlerts })
       .from(books)
       .innerJoin(bookPeople, eq(bookPeople.bookId, books.id))
       .where(and(eq(books.id, bookId), eq(bookPeople.userId, userId)))
@@ -55,9 +55,15 @@ export class DrizzleBookRepository implements BookRepository {
       .from(expenses)
       .where(eq(expenses.bookId, bookId));
 
+    const budgetsOfBook = this.db
+      .select({ id: budgets.targetId })
+      .from(budgets)
+      .where(eq(budgets.bookId, bookId));
+
     await this.db.batch([
       this.db.delete(expenseTags).where(inArray(expenseTags.expenseId, ofBook)),
       this.db.delete(expenses).where(eq(expenses.bookId, bookId)),
+      this.db.delete(sentAlerts).where(inArray(sentAlerts.targetId, budgetsOfBook)),
       this.db.delete(budgets).where(eq(budgets.bookId, bookId)),
       this.db.delete(categories).where(eq(categories.bookId, bookId)),
       this.db.delete(tags).where(eq(tags.bookId, bookId)),

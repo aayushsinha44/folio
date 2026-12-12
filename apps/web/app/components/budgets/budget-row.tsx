@@ -1,7 +1,7 @@
-import { type BudgetUse, type Currency, formatMoney } from "@folio/shared";
+import { budgetName, type BudgetUse, type Currency, formatMoney, isOver, marginOf } from "@folio/shared";
 import { Chip, Meter } from "@folio/ui";
 import { Link, useLocation } from "react-router";
-import { budgetColor, budgetName, isOver, marginOf } from "../../lib/budget";
+import { budgetColor } from "../../lib/budget";
 
 const kindNames = { overall: "Everything", category: "Category", person: "Person", tag: "Tag" };
 

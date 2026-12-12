@@ -130,7 +130,8 @@ test("someone who joined cannot be removed or invited again", async () => {
 });
 
 test("budgets can be set for the book, a category, a person or a tag, and removed", async () => {
-  const set = (body: object) => asha(`${book}/budgets`, { method: "PUT", body });
+  const set = (body: object) =>
+    asha(`${book}/budgets`, { method: "PUT", body: { alertAt: [80], ...body } });
   await set({ kind: "category", name: "GROCERY", amount: 100000 });
   await set({ kind: "tag", name: "brand new", amount: 20000 });
   await set({ kind: "overall", amount: 4000000 });

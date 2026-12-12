@@ -40,6 +40,19 @@ test("a new Google user gets an account, and cannot sign in with a password", as
   expect((await client.request("/api/auth/sign-in/email", { body })).status).toBe(401);
 });
 
+test("a new Google user is welcomed once, without having to confirm the address", async () => {
+  client.sent.length = 0;
+  fakeGoogle({ sub: "3", name: "Meera", email: "meera@example.com" });
+  await signInWithGoogle();
+  await signInWithGoogle();
+
+  expect(client.sent.map(({ to, subject }) => [to, subject])).toEqual([
+    ["meera@example.com", "Welcome to Folio"],
+  ]);
+  expect(client.sent[0]!.text).toContain("Create your first book");
+  expect(client.sent[0]!.text).not.toContain("verify-email");
+});
+
 test("Google does not open an account that someone made with a password", async () => {
   const body = { name: "Asha", email: "asha@example.com", password: "correct-horse" };
   await client.request("/api/auth/sign-up/email", { body });

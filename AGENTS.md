@@ -81,12 +81,15 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Store money as integers in the smallest unit (paise, cents).
 - A **budget** is a limit for each period of a book, on the whole book, a category, a person (what they paid) or a tag. They are managed in the book's Budgets tab. `budgets.target_id` is the id of what it limits, so each thing has at most one. A changed amount also applies to past periods.
 - What is spent is never stored: `packages/shared/src/budget.ts` works it out from the expenses. Going over a budget is shown, but never blocks adding an expense.
+- **Emails** are sent by Cloudflare Email Service from `hello@folio.aayushsinha.me`: a welcome, and budget alerts. Only people who confirmed their address get alerts. A Google login counts as confirmed.
+- **Budget alerts:** each budget has its own levels in percent (`budgets.alert_at`), and each person can turn alerts off for a book in its settings. One job (`daily-job.ts`) runs at 9:00 in India and looks at the period of the day before. `sent_alerts` makes sure each level is sent once for each period.
 - **Export and import:** expenses as CSV, and settings (name, currency, period, people, categories, tags, budgets) as JSON. The rules are in `packages/shared/src/transfer`. Importing only adds: expenses the book already has are skipped, and a file with any invalid row is not imported at all. Accounts, emails and invite links are never exported.
 - No expense splitting.
 
 ## Design
 
 - Use only the colour names in `packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value, and the device decides which is used. Check both.
+- Emails are React Email templates in `apps/api/src/adapters/email`. Build them from `EmailLayout`, and look at them with `pnpm moon run api:email-preview`. Email apps ignore CSS variables, so a colour changed in `theme.css` must be changed in `theme.ts` there too. Give every element its dark colour.
 - Build pages from `packages/ui`: `Card`, `Chip`, `Button`, `EmptyState`, `ConfirmButton`. Extend those before styling something by hand.
 - Creating and editing happens in a modal. Make it a route inside the page it opens over, using `ModalPage`, so it has its own address and the back button closes it.
 - Give every form field an icon and a `hint` in plain words that says what it means.

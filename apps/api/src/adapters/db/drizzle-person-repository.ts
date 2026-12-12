@@ -1,4 +1,4 @@
-import type { Person, User } from "@folio/shared";
+import type { EmailChoices, Person, User } from "@folio/shared";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { PersonRepository } from "../../application/ports/person-repository";
 import type { Db } from "./db";
@@ -72,6 +72,10 @@ export class DrizzlePersonRepository implements PersonRepository {
       .update(bookPeople)
       .set({ userId: user.id, name: user.name, inviteToken: null })
       .where(and(eq(bookPeople.id, personId), isNull(bookPeople.userId)));
+  }
+
+  async setEmailChoices(personId: string, choices: EmailChoices) {
+    await this.db.update(bookPeople).set(choices).where(eq(bookPeople.id, personId));
   }
 
   async remove(bookId: string, personId: string) {

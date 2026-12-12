@@ -1,9 +1,14 @@
-import { newPersonSchema } from "@folio/shared";
+import { emailChoicesSchema, newPersonSchema } from "@folio/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { BookEnv } from "./app-env";
 
 export const personRoutes = new Hono<BookEnv>()
+  // The signed-in person's own choices.
+  .put("/me/emails", zValidator("json", emailChoicesSchema), async (c) => {
+    await c.var.container.people.setEmailChoices(c.var.book.personId, c.req.valid("json"));
+    return c.body(null, 204);
+  })
   .post("/", zValidator("json", newPersonSchema), async (c) => {
     await c.var.container.people.add(c.var.book.id, [c.req.valid("json").name]);
     return c.body(null, 204);

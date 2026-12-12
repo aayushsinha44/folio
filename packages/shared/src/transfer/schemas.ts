@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { budgetKinds } from "../budget";
+import { budgetKinds, DEFAULT_ALERTS } from "../budget";
 import { currencies } from "../currency";
 import { periods } from "../period";
-import { amount, MAX_EXPENSE_NAME, text } from "../schemas";
+import { alertLevels, amount, MAX_EXPENSE_NAME, text } from "../schemas";
 
 export const MAX_IMPORTED_EXPENSES = 2000;
 
@@ -40,7 +40,12 @@ export const bookSettingsSchema = z.object({
   categories: names,
   tags: names,
   budgets: z
-    .array(z.object({ kind: z.enum(budgetKinds), name: z.string().trim().nullable(), amount }))
+    .array(z.object({
+        kind: z.enum(budgetKinds),
+        name: z.string().trim().nullable(),
+        amount,
+        alertAt: alertLevels.default(DEFAULT_ALERTS),
+      }))
     .max(500),
 });
 

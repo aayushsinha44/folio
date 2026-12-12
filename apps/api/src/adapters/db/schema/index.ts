@@ -5,6 +5,7 @@ export * from "./budgets";
 export * from "./categories";
 export * from "./expense-tags";
 export * from "./expenses";
+export * from "./sent-alerts";
 export * from "./sessions";
 export * from "./tags";
 export * from "./users";

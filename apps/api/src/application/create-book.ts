@@ -1,4 +1,4 @@
-import type { Book, NewBook, User } from "@folio/shared";
+import { type Book, DEFAULT_ALERTS, type NewBook, type User } from "@folio/shared";
 import type { BookRepository } from "./ports/book-repository";
 import type { BudgetRepository } from "./ports/budget-repository";
 
@@ -14,7 +14,7 @@ export class CreateBook {
 
     if (budget) {
       const { id } = book;
-      await this.budgets.save([{ targetId: id, kind: "overall", bookId: id, amount: budget }]);
+      await this.budgets.save([{ targetId: id, kind: "overall", bookId: id, amount: budget, alertAt: DEFAULT_ALERTS }]);
     }
     return book;
   }

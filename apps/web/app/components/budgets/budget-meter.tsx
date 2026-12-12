@@ -1,6 +1,6 @@
-import { type BudgetUse, type Currency, formatMoney } from "@folio/shared";
+import { budgetName, type BudgetUse, type Currency, formatMoney, isOver, marginOf } from "@folio/shared";
 import { Meter } from "@folio/ui";
-import { budgetColor, budgetName, isOver, marginOf } from "../../lib/budget";
+import { budgetColor } from "../../lib/budget";
 
 /** One budget in short: how much is spent, and what is left or over. */
 export function BudgetMeter({ use, currency }: { use: BudgetUse; currency: Currency }) {

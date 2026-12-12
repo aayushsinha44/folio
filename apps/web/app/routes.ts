@@ -6,6 +6,7 @@ export default [
   route("sign-in/google", "routes/auth/sign-in-google.ts"),
   route("sign-up", "routes/auth/sign-up.tsx"),
   route("sign-out", "routes/auth/sign-out.ts"),
+  route("api/auth/verify-email", "routes/auth/verify-email.ts"),
   route("api/auth/callback/google", "routes/auth/google-callback.ts"),
   layout("routes/app/layout.tsx", { id: "app" }, [
     // A route inside another page opens as a modal over it.

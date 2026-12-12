@@ -28,11 +28,21 @@ export const newBookSchema = z.object({
 /** The currency cannot change, because amounts are not converted. Budgets are saved on their own. */
 export const bookChangesSchema = newBookSchema.omit({ currency: true, budget: true });
 
+const level = z.int().min(1, "Enter a percentage above zero").max(1000, "Use 1000% or less");
+
+/** Percentages of a budget, each once and from low to high. */
+export const alertLevels = z
+  .array(level)
+  .max(10, "Use 10 alerts or fewer")
+  .transform((levels) => [...new Set(levels)].sort((a, b) => a - b));
+
+export const emailChoicesSchema = z.object({ budgetAlerts: z.boolean() });
+
 export const budgetSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("overall"), amount }),
-  z.object({ kind: z.literal("category"), name: text("Choose or create a category"), amount }),
-  z.object({ kind: z.literal("person"), personId: z.string().min(1, "Choose a person"), amount }),
-  z.object({ kind: z.literal("tag"), name: text("Choose or create a tag"), amount }),
+  z.object({ kind: z.literal("overall"), amount, alertAt: alertLevels }),
+  z.object({ kind: z.literal("category"), name: text("Choose or create a category"), amount, alertAt: alertLevels }),
+  z.object({ kind: z.literal("person"), personId: z.string().min(1, "Choose a person"), amount, alertAt: alertLevels }),
+  z.object({ kind: z.literal("tag"), name: text("Choose or create a tag"), amount, alertAt: alertLevels }),
 ]);
 
 export const newPersonSchema = z.object({ name: text("Enter the person's name") });
@@ -54,5 +64,6 @@ export const dateRangeSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>;
 export type NewBook = z.infer<typeof newBookSchema>;
 export type BookChanges = z.infer<typeof bookChangesSchema>;
+export type EmailChoices = z.infer<typeof emailChoicesSchema>;
 export type BudgetInput = z.infer<typeof budgetSchema>;
 export type ExpenseInput = z.infer<typeof expenseSchema>;

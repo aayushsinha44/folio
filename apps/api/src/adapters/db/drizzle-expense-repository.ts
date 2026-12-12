@@ -1,9 +1,9 @@
 import type { DateRange, Expense } from "@folio/shared";
-import { and, asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
 import type { ExpenseRecord, ExpenseRepository } from "../../application/ports/expense-repository";
 import type { Db } from "./db";
 import { insertMany } from "./insert-many";
-import { categories, expenses, expenseTags, tags } from "./schema";
+import { budgets, categories, expenses, expenseTags, tags } from "./schema";
 
 export class DrizzleExpenseRepository implements ExpenseRepository {
   constructor(private db: Db) {}
@@ -16,6 +16,11 @@ export class DrizzleExpenseRepository implements ExpenseRepository {
         to ? lte(expenses.date, to) : undefined,
       ),
     );
+  }
+
+  listBudgeted() {
+    const withBudgets = this.db.select({ id: budgets.bookId }).from(budgets);
+    return this.select(inArray(expenses.bookId, withBudgets));
   }
 
   async find(bookId: string, id: string) {
@@ -66,11 +71,12 @@ export class DrizzleExpenseRepository implements ExpenseRepository {
     return (await this.db.$count(expenses, eq(expenses.paidBy, personId))) > 0;
   }
 
-  private async select(where: SQL | undefined): Promise<Expense[]> {
+  private async select(where: SQL | undefined): Promise<(Expense & { bookId: string })[]> {
     const [rows, tagRows] = await Promise.all([
       this.db
         .select({
           id: expenses.id,
+          bookId: expenses.bookId,
           name: expenses.name,
           amount: expenses.amount,
           category: categories.name,

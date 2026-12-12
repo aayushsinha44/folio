@@ -11,6 +11,8 @@ export type ExpenseRecord = Omit<ExpenseInput, "category" | "tags"> & {
 export interface ExpenseRepository {
   /** Newest first. */
   list(bookId: string, range: DateRange): Promise<Expense[]>;
+  /** The expenses of every book that has budgets. */
+  listBudgeted(): Promise<(Expense & { bookId: string })[]>;
   find(bookId: string, id: string): Promise<Expense | undefined>;
   /** Adds the expense, or updates the one with the same id. */
   save(expense: ExpenseRecord): Promise<void>;

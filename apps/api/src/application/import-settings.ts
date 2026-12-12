@@ -33,9 +33,9 @@ export class ImportSettings {
       tag: (key: string) => tags.get(key),
     };
 
-    const budgets = settings.budgets.flatMap(({ kind, name, amount }) => {
+    const budgets = settings.budgets.flatMap(({ kind, name, amount, alertAt }) => {
       const targetId = targets[kind](name?.toLowerCase() ?? "");
-      return targetId ? [{ targetId, kind, bookId: book.id, amount }] : [];
+      return targetId ? [{ targetId, kind, bookId: book.id, amount, alertAt }] : [];
     });
 
     if (budgets.length > 0) await this.budgets.save(budgets);

@@ -10,7 +10,7 @@ export function insertMany<T extends SQLiteTable>(db: Db, table: T, rows: InferI
   const columns = Object.entries(getTableColumns(table));
   const values = rows.map((row) =>
     columns.map(([key, column]) => {
-      const value = (row as Record<string, unknown>)[key] ?? column.defaultFn?.() ?? null;
+      const value = (row as Record<string, unknown>)[key] ?? column.defaultFn?.() ?? column.default ?? null;
       return value === null ? null : column.mapToDriverValue(value);
     }),
   );
