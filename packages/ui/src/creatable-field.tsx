@@ -8,7 +8,7 @@ import {
   Label,
 } from "@headlessui/react";
 import { Plus, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { controlClass, type FieldText, hintClass, LabelText } from "./field";
 
 type Props = FieldText & {
@@ -18,6 +18,8 @@ type Props = FieldText & {
   /** Lets the user pick several. Each one is sent under the same name. */
   multiple?: boolean;
 };
+
+const isTouch = () => matchMedia("(pointer: coarse)").matches;
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
@@ -33,6 +35,7 @@ export function CreatableField({
 }: Props) {
   const [selected, setSelected] = useState(defaultValue);
   const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
 
   const typed = query.trim();
   const isTaken = (option: string) => multiple && selected.some((value) => same(value, option));
@@ -45,6 +48,8 @@ export function CreatableField({
     if (!value) return;
     setSelected(multiple ? [...selected, value] : [value]);
     setQuery("");
+    // Puts the keyboard of a phone away. Tapping the box brings it back.
+    if (isTouch()) input.current?.blur();
   };
 
   return (
@@ -58,13 +63,18 @@ export function CreatableField({
       <Combobox value={multiple ? null : (selected[0] ?? null)} onChange={choose} immediate>
         <div className="relative">
           <ComboboxInput
+            ref={input}
             className={controlClass}
             autoComplete="off"
             placeholder="Type to search or create"
             displayValue={(value: string | null) => value ?? ""}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg empty:hidden">
+          {/* Not modal, or the page could not be scrolled while the list is open. */}
+          <ComboboxOptions
+            modal={false}
+            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg empty:hidden"
+          >
             {matches.map((option) => (
               <Option key={option} value={option}>
                 {option}
