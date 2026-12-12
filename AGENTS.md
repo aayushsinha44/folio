@@ -81,6 +81,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Store money as integers in the smallest unit (paise, cents).
 - A **budget** is a limit for each period of a book, on the whole book, a category, a person (what they paid) or a tag. They are managed in the book's Budgets tab. `budgets.target_id` is the id of what it limits, so each thing has at most one. A changed amount also applies to past periods.
 - What is spent is never stored: `packages/shared/src/budget.ts` works it out from the expenses. Going over a budget is shown, but never blocks adding an expense.
+- **Export and import:** expenses as CSV, and settings (name, currency, period, people, categories, tags, budgets) as JSON. The rules are in `packages/shared/src/transfer`. Importing only adds: expenses the book already has are skipped, and a file with any invalid row is not imported at all. Accounts, emails and invite links are never exported.
 - No expense splitting.
 
 ## Design
@@ -105,5 +106,6 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 - No foreign keys: only our code writes to the database. Use unique constraints and indexes, and delete related rows in code.
 - Change the database only through Drizzle migrations, never by recreating it in Terraform. Committed migrations are never edited.
+- D1 allows 100 values in a statement. Use `insertMany` when the number of rows depends on the user.
 - D1 has no interactive transactions. Use Drizzle's `batch` for writes that belong together. Never use it for reads with joins: columns with the same name get mixed up. Use `Promise.all`.
 - moon skips `utility` tasks when `CI` is set. Deploy steps opt in with `moon exec --ignore-ci-checks`.

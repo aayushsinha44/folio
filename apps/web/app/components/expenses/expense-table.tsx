@@ -2,6 +2,7 @@ import { type BookDetails, type Expense, formatMoney, trackBudgets } from "@expe
 import { Card } from "@expense/ui";
 import { CalendarDays, Coins, ReceiptText, Shapes, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
+import { countExpenses } from "../../lib/count-expenses";
 import { ExpenseRow } from "./expense-row";
 
 function Heading({ icon, className = "", children }: { icon: ReactNode; className?: string; children: string }) {
@@ -50,7 +51,7 @@ export function ExpenseTable({ expenses, book }: { expenses: Expense[]; book: Bo
       </table>
       <p className="flex justify-between rounded-b-xl border-t border-line bg-subtle px-5 py-3 text-sm">
         <span className="text-muted">
-          {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}
+          {countExpenses(expenses.length)}
         </span>
         <span className="font-semibold tabular-nums">{formatMoney(total, book.currency)}</span>
       </p>

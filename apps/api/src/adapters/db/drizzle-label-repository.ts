@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import type { LabelKind, LabelRepository } from "../../application/ports/label-repository";
 import type { Db } from "./db";
+import { insertMany } from "./insert-many";
 import { categories, tags } from "./schema";
 
 const tables = { categories, tags };
@@ -20,10 +21,10 @@ export class DrizzleLabelRepository implements LabelRepository {
       .filter(([key]) => !ids.has(key))
       .map(([, name]) => ({ id: crypto.randomUUID(), bookId, name }));
 
-    if (created.length > 0) await this.db.insert(tables[kind]).values(created);
+    if (created.length > 0) await insertMany(this.db, tables[kind], created);
     for (const { id, name } of created) ids.set(name.toLowerCase(), id);
 
-    return [...wanted.keys()].map((key) => ids.get(key)!);
+    return new Map([...wanted.keys()].map((key) => [key, ids.get(key)!]));
   }
 
   private list(kind: LabelKind, bookId: string) {

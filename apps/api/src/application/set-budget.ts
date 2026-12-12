@@ -15,7 +15,7 @@ export class SetBudget {
 
   async execute(bookId: string, input: BudgetInput) {
     const targetId = await this.findTarget(bookId, input);
-    await this.budgets.save({ targetId, kind: input.kind, bookId, amount: input.amount });
+    await this.budgets.save([{ targetId, kind: input.kind, bookId, amount: input.amount }]);
   }
 
   private async findTarget(bookId: string, input: BudgetInput) {
@@ -27,7 +27,7 @@ export class SetBudget {
       throw new AppError("invalid", "Choose someone from this book.");
     }
 
-    const [id] = await this.labels.findOrCreate(labelKinds[input.kind], bookId, [input.name]);
-    return id!;
+    const ids = await this.labels.findOrCreate(labelKinds[input.kind], bookId, [input.name]);
+    return ids.get(input.name.toLowerCase())!;
   }
 }

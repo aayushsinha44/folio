@@ -2,9 +2,13 @@ import { z } from "zod";
 import { currencies } from "./currency";
 import { periods } from "./period";
 
-const text = (message: string) => z.string().trim().min(1, message).max(80, "Use 80 characters or fewer");
+/** Expense names can be longer, because imported ones often are. */
+export const MAX_EXPENSE_NAME = 200;
 
-const amount = z
+export const text = (message: string, max = 80) =>
+  z.string().trim().min(1, message).max(max, `Use ${max} characters or fewer`);
+
+export const amount = z
   .int("Enter an amount such as 250 or 99.50")
   .positive("Enter an amount above zero");
 
@@ -34,7 +38,7 @@ export const budgetSchema = z.discriminatedUnion("kind", [
 export const newPersonSchema = z.object({ name: text("Enter the person's name") });
 
 export const expenseSchema = z.object({
-  name: text("Enter what the expense was for"),
+  name: text("Enter what the expense was for", MAX_EXPENSE_NAME),
   amount,
   category: text("Choose or create a category"),
   tags: z.array(text("A tag cannot be empty")).max(10, "Use 10 tags or fewer"),

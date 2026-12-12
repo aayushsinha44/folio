@@ -1,7 +1,8 @@
 import { type Book, check, newBookSchema, toMinorUnits } from "@expense/shared";
+import { Link } from "react-router";
 import { BookForm } from "../../components/books/book-form";
 import { ModalPage } from "../../components/modal-page";
-import { callApi } from "../../lib/api.server";
+import { change } from "../../lib/api.server";
 import { redirectWithFlash } from "../../lib/flash.server";
 import { useUser } from "../../lib/user-context";
 import type { Route } from "./+types/new-book";
@@ -16,11 +17,9 @@ export async function action({ request }: Route.ActionArgs) {
   });
   if (!body) return { error };
 
-  const response = await callApi(request, "/api/books", { body });
-  if (!response.ok) return { error: "The book could not be created. Please try again." };
-
-  const { id, name } = await response.json<Book>();
-  return redirectWithFlash(`/books/${id}/expenses`, "🎉", `${name} is ready`);
+  const { data: book, error: failure } = await change<Book>(request, "/api/books", { body });
+  if (!book) return { error: failure };
+  return redirectWithFlash(`/books/${book.id}/expenses`, "🎉", `${book.name} is ready`);
 }
 
 export default function NewBook({ actionData }: Route.ComponentProps) {
@@ -31,6 +30,12 @@ export default function NewBook({ actionData }: Route.ComponentProps) {
       error={actionData?.error}
     >
       <BookForm defaults={{ currency: useUser().currency, period: "monthly" }} submitLabel="Create book" />
+      <p className="text-center text-sm text-muted">
+        Have a settings file?{" "}
+        <Link to="/home/restore" className="font-medium text-brand-ink hover:underline">
+          Restore a book
+        </Link>
+      </p>
     </ModalPage>
   );
 }

@@ -2,6 +2,7 @@ import type { Person, User } from "@expense/shared";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { PersonRepository } from "../../application/ports/person-repository";
 import type { Db } from "./db";
+import { insertMany } from "./insert-many";
 import { bookPeople, books, users } from "./schema";
 
 /** Only people who have not joined can be invited or removed. */
@@ -38,10 +39,14 @@ export class DrizzlePersonRepository implements PersonRepository {
     }));
   }
 
-  async add(bookId: string, name: string) {
-    await this.db
-      .insert(bookPeople)
-      .values({ id: crypto.randomUUID(), bookId, name, role: "member" });
+  async add(bookId: string, names: string[]) {
+    const people = names.map((name) => ({
+      id: crypto.randomUUID(),
+      bookId,
+      name,
+      role: "member" as const,
+    }));
+    await insertMany(this.db, bookPeople, people);
   }
 
   async setInvite(bookId: string, personId: string, inviteToken: string | null) {

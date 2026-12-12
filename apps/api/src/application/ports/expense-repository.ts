@@ -14,6 +14,8 @@ export interface ExpenseRepository {
   find(bookId: string, id: string): Promise<Expense | undefined>;
   /** Adds the expense, or updates the one with the same id. */
   save(expense: ExpenseRecord): Promise<void>;
+  /** Adds many new expenses at once, given newest first. */
+  addMany(expenses: ExpenseRecord[]): Promise<void>;
   remove(bookId: string, id: string): Promise<void>;
   isPayer(personId: string): Promise<boolean>;
 }

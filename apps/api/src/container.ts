@@ -11,6 +11,8 @@ import { DeleteBook } from "./application/delete-book";
 import { GetBookDetails } from "./application/get-book-details";
 import { GetInvite } from "./application/get-invite";
 import { GetReport } from "./application/get-report";
+import { ImportExpenses } from "./application/import-expenses";
+import { ImportSettings } from "./application/import-settings";
 import { JoinBook } from "./application/join-book";
 import { RemovePerson } from "./application/remove-person";
 import { SaveExpense } from "./application/save-expense";
@@ -51,6 +53,8 @@ export async function createContainer(env: Env, origin: string) {
     getBookDetails: new GetBookDetails(people, labels, budgets),
     getInvite,
     getReport: new GetReport(expenses),
+    importExpenses: new ImportExpenses(people, expenses, labels),
+    importSettings: new ImportSettings(books, people, labels, budgets),
     joinBook: new JoinBook(getInvite, people, books),
     removePerson: new RemovePerson(people, expenses, budgets),
     saveExpense: new SaveExpense(people, expenses, labels),

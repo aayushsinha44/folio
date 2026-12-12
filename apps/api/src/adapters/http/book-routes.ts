@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import type { AppEnv, BookEnv } from "./app-env";
 import { budgetRoutes } from "./budget-routes";
 import { expenseRoutes } from "./expense-routes";
+import { importRoutes } from "./import-routes";
 import { personRoutes } from "./person-routes";
 import { requireMember } from "./require-member";
 
@@ -23,6 +24,7 @@ const oneBook = new Hono<BookEnv>()
   )
   .route("/budgets", budgetRoutes)
   .route("/expenses", expenseRoutes)
+  .route("/import", importRoutes)
   .route("/people", personRoutes);
 
 export const bookRoutes = new Hono<AppEnv>()

@@ -1,6 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { BudgetRecord, BudgetRepository } from "../../application/ports/budget-repository";
 import type { Db } from "./db";
+import { insertMany } from "./insert-many";
 import { bookPeople, budgets, categories, tags, users } from "./schema";
 
 export class DrizzleBudgetRepository implements BudgetRepository {
@@ -20,11 +21,11 @@ export class DrizzleBudgetRepository implements BudgetRepository {
       .orderBy(sql`${budgets.kind} = 'overall' desc`, asc(budgets.kind), asc(name));
   }
 
-  async save(budget: BudgetRecord) {
-    await this.db
-      .insert(budgets)
-      .values(budget)
-      .onConflictDoUpdate({ target: budgets.targetId, set: { amount: budget.amount } });
+  async save(records: BudgetRecord[]) {
+    await insertMany(this.db, budgets, records).onConflictDoUpdate({
+      target: budgets.targetId,
+      set: { amount: sql`excluded.amount` },
+    });
   }
 
   async remove(bookId: string, targetId: string) {

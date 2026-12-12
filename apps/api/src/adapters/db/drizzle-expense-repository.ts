@@ -2,6 +2,7 @@ import type { DateRange, Expense } from "@expense/shared";
 import { and, asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
 import type { ExpenseRecord, ExpenseRepository } from "../../application/ports/expense-repository";
 import type { Db } from "./db";
+import { insertMany } from "./insert-many";
 import { categories, expenses, expenseTags, tags } from "./schema";
 
 export class DrizzleExpenseRepository implements ExpenseRepository {
@@ -32,6 +33,21 @@ export class DrizzleExpenseRepository implements ExpenseRepository {
         .onConflictDoUpdate({ target: expenses.id, set: changes }),
       this.db.delete(expenseTags).where(eq(expenseTags.expenseId, id)),
       ...tagIds.map((tagId) => this.db.insert(expenseTags).values({ expenseId: id, tagId })),
+    ]);
+  }
+
+  async addMany(records: ExpenseRecord[]) {
+    const links = records.flatMap(({ id, tagIds }) =>
+      tagIds.map((tagId) => ({ expenseId: id, tagId })),
+    );
+
+    // Expenses of the same day are listed by when they were added, so this keeps their order.
+    const now = Date.now();
+    const rows = records.map((record, index) => ({ ...record, createdAt: new Date(now - index) }));
+
+    await this.db.batch([
+      insertMany(this.db, expenses, rows),
+      insertMany(this.db, expenseTags, links),
     ]);
   }
 

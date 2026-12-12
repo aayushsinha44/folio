@@ -28,7 +28,15 @@ export async function load<T>(request: Request, path: string, options?: Options)
   return response.json<T>();
 }
 
-/** Makes a change. A failure returns a message to show next to the form. */
+/** Makes a change and returns the answer, or a message to show next to the form. */
+export async function change<T>(request: Request, path: string, options: Options) {
+  const response = await callApi(request, path, options);
+  return response.ok
+    ? { data: await response.json<T>(), error: undefined }
+    : { data: undefined, error: await messageFrom(response) };
+}
+
+/** Makes a change that has no answer. A failure returns a message to show next to the form. */
 export async function send(request: Request, path: string, options: Options) {
   const response = await callApi(request, path, options);
   return response.ok ? undefined : { error: await messageFrom(response) };

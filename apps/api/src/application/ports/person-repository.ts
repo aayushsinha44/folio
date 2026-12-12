@@ -4,8 +4,8 @@ export type Invite = { personId: string; bookId: string; bookName: string; name:
 
 export interface PersonRepository {
   list(bookId: string): Promise<Person[]>;
-  /** Adds someone who has no access to the book. */
-  add(bookId: string, name: string): Promise<void>;
+  /** Adds people who have no access to the book. */
+  add(bookId: string, names: string[]): Promise<void>;
   /** Lets someone join with this token, or no longer, if it is null. */
   setInvite(bookId: string, personId: string, token: string | null): Promise<void>;
   findInvite(token: string): Promise<Invite | undefined>;

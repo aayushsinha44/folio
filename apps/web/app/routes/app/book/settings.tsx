@@ -1,9 +1,10 @@
 import { bookChangesSchema, check } from "@expense/shared";
 import { Card, ConfirmButton } from "@expense/ui";
 import { Trash2 } from "lucide-react";
-import { Form } from "react-router";
+import { Form, Outlet } from "react-router";
 import { BookForm } from "../../../components/books/book-form";
 import { FormPage } from "../../../components/form-page";
+import { TransferCard } from "../../../components/transfer/transfer-card";
 import { send } from "../../../lib/api.server";
 import { useBook } from "../../../lib/book";
 import { redirectWithFlash } from "../../../lib/flash.server";
@@ -33,7 +34,9 @@ export default function Settings({ actionData }: Route.ComponentProps) {
       >
         <BookForm defaults={book} submitLabel="Save changes" />
       </FormPage>
+      <TransferCard />
       {book.role === "admin" && <DeleteBook name={book.name} />}
+      <Outlet />
     </div>
   );
 }

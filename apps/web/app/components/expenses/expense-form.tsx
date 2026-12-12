@@ -1,4 +1,4 @@
-import type { BookDetails, Expense } from "@expense/shared";
+import { type BookDetails, type Expense, MAX_EXPENSE_NAME } from "@expense/shared";
 import { CreatableField, SelectField, TextField } from "@expense/ui";
 import { CalendarDays, Hash, ReceiptText, Shapes, UserRound } from "lucide-react";
 import { Form } from "react-router";
@@ -19,7 +19,7 @@ export function ExpenseForm({ book, defaults, submitLabel }: Props) {
         name="name"
         placeholder="Vegetables"
         defaultValue={defaults.name}
-        maxLength={80}
+        maxLength={MAX_EXPENSE_NAME}
         data-autofocus
         required
       />

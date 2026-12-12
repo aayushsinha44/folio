@@ -5,7 +5,7 @@ import type { BookEnv } from "./app-env";
 
 export const personRoutes = new Hono<BookEnv>()
   .post("/", zValidator("json", newPersonSchema), async (c) => {
-    await c.var.container.people.add(c.var.book.id, c.req.valid("json").name);
+    await c.var.container.people.add(c.var.book.id, [c.req.valid("json").name]);
     return c.body(null, 204);
   })
   .delete("/:personId", async (c) => {

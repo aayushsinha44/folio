@@ -24,8 +24,10 @@ export class SaveExpense {
       throw new AppError("invalid", "Choose someone from this book as the person who paid.");
     }
 
-    const [categoryId = ""] = await this.labels.findOrCreate("categories", bookId, [category]);
-    const tagIds = await this.labels.findOrCreate("tags", bookId, tags);
+    const [categoryId = ""] = (
+      await this.labels.findOrCreate("categories", bookId, [category])
+    ).values();
+    const tagIds = [...(await this.labels.findOrCreate("tags", bookId, tags)).values()];
     const id = expenseId ?? crypto.randomUUID();
 
     await this.expenses.save({ ...input, id, bookId, createdBy: userId, categoryId, tagIds });

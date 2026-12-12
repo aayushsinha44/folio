@@ -14,7 +14,7 @@ export class CreateBook {
 
     if (budget) {
       const { id } = book;
-      await this.budgets.save({ targetId: id, kind: "overall", bookId: id, amount: budget });
+      await this.budgets.save([{ targetId: id, kind: "overall", bookId: id, amount: budget }]);
     }
     return book;
   }
