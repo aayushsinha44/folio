@@ -1,27 +1,30 @@
 import { ConfirmButton } from "@expense/ui";
 import { Trash2 } from "lucide-react";
-import { Form, Navigate, redirect } from "react-router";
+import { Form, Navigate } from "react-router";
 import { ExpenseForm } from "../../../components/expenses/expense-form";
 import { ModalPage } from "../../../components/modal-page";
 import { send } from "../../../lib/api.server";
 import { useBook, useExpenses } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form.server";
+import { redirectWithFlash } from "../../../lib/flash.server";
 import type { Route } from "./+types/edit-expense";
 
 const pathOf = ({ bookId, expenseId }: Route.ActionArgs["params"]) =>
   `/api/books/${bookId}/expenses/${expenseId}`;
 
 export async function action({ request, params }: Route.ActionArgs) {
+  const list = `/books/${params.bookId}/expenses`;
+
   if (request.method === "DELETE") {
     const failure = await send(request, pathOf(params), { method: "DELETE" });
-    return failure ?? redirect(`/books/${params.bookId}/expenses${new URL(request.url).search}`);
+    return failure ?? redirectWithFlash(`${list}${new URL(request.url).search}`, "👍", "Expense deleted");
   }
 
   const { data: body, error } = await readExpense(request);
   if (!body) return { error };
 
   const failure = await send(request, pathOf(params), { method: "PUT", body });
-  return failure ?? redirect(`/books/${params.bookId}/expenses?date=${body.date}`);
+  return failure ?? redirectWithFlash(`${list}?date=${body.date}`, "✨", `${body.name} updated`);
 }
 
 export default function EditExpense({ params, actionData }: Route.ComponentProps) {

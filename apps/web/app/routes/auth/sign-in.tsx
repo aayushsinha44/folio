@@ -1,3 +1,4 @@
+import { Emoji } from "@expense/ui";
 import { Link, useSearchParams } from "react-router";
 import { AuthForm } from "../../components/auth/auth-form";
 import { AuthPage } from "../../components/auth/auth-page";
@@ -21,7 +22,11 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
 
   return (
     <AuthPage
-      title="Welcome back"
+      title={
+        <>
+          Welcome back <Emoji wave>👋</Emoji>
+        </>
+      }
       subtitle="Sign in to see your expenses."
       error={actionData?.error ?? googleError(params.get("error"))}
       footer={

@@ -1,6 +1,6 @@
 import { budgetSchema, check, toMinorUnits } from "@expense/shared";
-import { redirect } from "react-router";
 import { send } from "./api.server";
+import { redirectWithFlash } from "./flash.server";
 
 /** Saves the budget form, for a new budget or an existing one. */
 export async function saveBudget(request: Request, bookId: string) {
@@ -14,5 +14,5 @@ export async function saveBudget(request: Request, bookId: string) {
   if (!body) return { error };
 
   const failure = await send(request, `/api/books/${bookId}/budgets`, { method: "PUT", body });
-  return failure ?? redirect(`/books/${bookId}/budgets${new URL(request.url).search}`);
+  return failure ?? redirectWithFlash(`/books/${bookId}/budgets${new URL(request.url).search}`, "🎯", "Budget saved");
 }

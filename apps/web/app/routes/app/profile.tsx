@@ -1,10 +1,10 @@
 import { check, profileSchema, type SignInMethod } from "@expense/shared";
-import { redirect } from "react-router";
 import { FormPage } from "../../components/form-page";
 import { PasswordForm } from "../../components/profile/password-form";
 import { ProfileForm } from "../../components/profile/profile-form";
 import { load, send } from "../../lib/api.server";
 import { authenticate } from "../../lib/auth.server";
+import { redirectWithFlash } from "../../lib/flash.server";
 import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/profile";
 
@@ -31,7 +31,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   const { data: body, error } = check(profileSchema, values);
   if (!body) return { error };
-  return (await send(request, "/api/me", { method: "PUT", body })) ?? redirect("/home");
+  return (await send(request, "/api/me", { method: "PUT", body })) ?? redirectWithFlash("/home", "✨", "Your profile is saved");
 }
 
 export default function Profile({ loaderData, actionData }: Route.ComponentProps) {

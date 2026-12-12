@@ -1,8 +1,9 @@
 import type { InvitePreview } from "@expense/shared";
-import { Form, redirect } from "react-router";
+import { Form } from "react-router";
 import { FormPage } from "../../components/form-page";
 import { SubmitButton } from "../../components/submit-button";
 import { load, send } from "../../lib/api.server";
+import { redirectWithFlash } from "../../lib/flash.server";
 import { useUser } from "../../lib/user-context";
 import type { Route } from "./+types/join";
 
@@ -13,7 +14,7 @@ export const loader = ({ request, params }: Route.LoaderArgs) =>
 
 export async function action({ request, params }: Route.ActionArgs) {
   const path = `/api/invites/${params.token}/join`;
-  return (await send(request, path, { method: "POST" })) ?? redirect("/home");
+  return (await send(request, path, { method: "POST" })) ?? redirectWithFlash("/home", "🎉", "You joined the book");
 }
 
 export default function Join({ loaderData, actionData }: Route.ComponentProps) {

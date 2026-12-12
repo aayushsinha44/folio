@@ -4,6 +4,7 @@ import { PeopleList } from "../../../components/people/people-list";
 import { PersonForm } from "../../../components/people/person-form";
 import { send } from "../../../lib/api.server";
 import { useBook } from "../../../lib/book";
+import { redirectWithFlash } from "../../../lib/flash.server";
 import type { Route } from "./+types/people";
 
 export const loader = ({ request }: Route.LoaderArgs) => new URL(request.url).origin;
@@ -20,7 +21,10 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   const { data: body, error } = check(newPersonSchema, values);
-  return body ? send(request, people, { body }) : { error };
+  if (!body) return { error };
+
+  const failure = await send(request, people, { body });
+  return failure ?? redirectWithFlash(`/books/${params.bookId}/people`, "🙌", `${body.name} added`);
 }
 
 export default function People({ loaderData: origin, actionData }: Route.ComponentProps) {

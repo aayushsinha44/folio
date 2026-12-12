@@ -4,7 +4,7 @@ import { Logo } from "../logo";
 import { GoogleButton } from "./google-button";
 
 type Props = {
-  title: string;
+  title: ReactNode;
   subtitle: string;
   error?: string;
   footer: ReactNode;

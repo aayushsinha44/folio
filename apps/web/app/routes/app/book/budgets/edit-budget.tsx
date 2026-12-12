@@ -1,12 +1,13 @@
 import { ConfirmButton } from "@expense/ui";
 import { Trash2 } from "lucide-react";
-import { Form, Navigate, redirect } from "react-router";
+import { Form, Navigate } from "react-router";
 import { BudgetForm } from "../../../../components/budgets/budget-form";
 import { ModalPage } from "../../../../components/modal-page";
 import { send } from "../../../../lib/api.server";
 import { useBook } from "../../../../lib/book";
 import { budgetName } from "../../../../lib/budget";
 import { saveBudget } from "../../../../lib/budget-form.server";
+import { redirectWithFlash } from "../../../../lib/flash.server";
 import type { Route } from "./+types/edit-budget";
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -14,7 +15,11 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const path = `/api/books/${params.bookId}/budgets/${params.targetId}`;
   return (
-    (await send(request, path, { method: "DELETE" })) ?? redirect(`/books/${params.bookId}/budgets${new URL(request.url).search}`)
+    (await send(request, path, { method: "DELETE" })) ?? redirectWithFlash(
+      `/books/${params.bookId}/budgets${new URL(request.url).search}`,
+      "👍",
+      "Budget removed",
+    )
   );
 }
 

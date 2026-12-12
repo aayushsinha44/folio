@@ -36,6 +36,26 @@
     }
   }
 
+  --animate-wave: wave 1.4s ease-in-out 300ms;
+  @keyframes wave {
+    20%,
+    60% {
+      transform: rotate(16deg);
+    }
+    40%,
+    80% {
+      transform: rotate(-8deg);
+    }
+  }
+
+  --animate-pop: pop 350ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  @keyframes pop {
+    from {
+      transform: translateY(-1rem) scale(0.9);
+      opacity: 0;
+    }
+  }
+
   /* Charts. The order keeps neighbours distinct for colour-blind readers, so do not change it. */
   --color-series-1: light-dark(#257de0, #338ced);
   --color-series-2: light-dark(#f47230, #e76624);

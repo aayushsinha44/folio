@@ -1,5 +1,5 @@
 import type { BudgetUse, Currency } from "@expense/shared";
-import { Card, Chip } from "@expense/ui";
+import { Card, Chip, Emoji } from "@expense/ui";
 import { isOver } from "../../lib/budget";
 import { BudgetRow } from "./budget-row";
 
@@ -18,7 +18,7 @@ export function BudgetTable({ title, uses, currency }: Props) {
             {over} of {uses.length} over budget
           </Chip>
         ) : (
-          <Chip tone="brand">All within budget</Chip>
+          <Chip tone="brand">All within budget <Emoji>🎉</Emoji></Chip>
         )}
       </div>
       <ul className="divide-y divide-line">

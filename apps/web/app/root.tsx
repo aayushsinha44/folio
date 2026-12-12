@@ -9,6 +9,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { FlashMessage } from "./components/flash-message";
 import { ProgressBar } from "./components/progress-bar";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -43,6 +44,7 @@ export default function App() {
   return (
     <>
       <ProgressBar />
+      <FlashMessage />
       <Outlet />
     </>
   );

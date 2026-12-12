@@ -1,23 +1,24 @@
 import { bookChangesSchema, check } from "@expense/shared";
 import { Card, ConfirmButton } from "@expense/ui";
 import { Trash2 } from "lucide-react";
-import { Form, redirect } from "react-router";
+import { Form } from "react-router";
 import { BookForm } from "../../../components/books/book-form";
 import { FormPage } from "../../../components/form-page";
 import { send } from "../../../lib/api.server";
 import { useBook } from "../../../lib/book";
+import { redirectWithFlash } from "../../../lib/flash.server";
 import type { Route } from "./+types/settings";
 
 export async function action({ request, params }: Route.ActionArgs) {
   const path = `/api/books/${params.bookId}`;
 
   if (request.method === "DELETE") {
-    return (await send(request, path, { method: "DELETE" })) ?? redirect("/home");
+    return (await send(request, path, { method: "DELETE" })) ?? redirectWithFlash("/home", "👍", "Book deleted");
   }
 
   const { data: body, error } = check(bookChangesSchema, Object.fromEntries(await request.formData()));
   if (!body) return { error };
-  return (await send(request, path, { method: "PUT", body })) ?? redirect(`/books/${params.bookId}/expenses`);
+  return (await send(request, path, { method: "PUT", body })) ?? redirectWithFlash(`/books/${params.bookId}/expenses`, "✨", "Book settings saved");
 }
 
 export default function Settings({ actionData }: Route.ComponentProps) {

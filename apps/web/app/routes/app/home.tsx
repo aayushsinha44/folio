@@ -1,5 +1,5 @@
 import type { Book } from "@expense/shared";
-import { buttonClass, EmptyState } from "@expense/ui";
+import { buttonClass, Emoji, EmptyState } from "@expense/ui";
 import { BookOpen, Plus } from "lucide-react";
 import { Link, Outlet, redirect } from "react-router";
 import { BookList } from "../../components/books/book-list";
@@ -35,7 +35,9 @@ export default function Home({ loaderData: { books, firstName } }: Route.Compone
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Hi {firstName}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Hi {firstName} <Emoji wave>👋</Emoji>
+          </h1>
           <p className="text-muted">Here are your books.</p>
         </div>
         {books.length > 0 && newBook}
