@@ -45,7 +45,8 @@ Keep this file short and current: when the owner states a lasting preference or 
 - Node version comes from `.nvmrc` (latest LTS).
 - Terraform creates Cloudflare resources. Wrangler deploys Worker code. Keep names in `main.tf` and `wrangler.jsonc` the same.
 - Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives.
-- Publishing the app is off until login works. The owner turns it on with the `DEPLOY_ENABLED` repository variable.
+- The app is public for testing and has no login yet: use dummy data only. Setting the `DEPLOY_ENABLED` repository variable to anything but `true` stops deploys.
+- Wrangler owns Worker settings such as the public address and logs, so Terraform ignores them.
 - `@cloudflare/vite-plugin` stays on v1 for now: v2 was released in December 2026 and replaces `wrangler.jsonc` with a new format.
 
 ## Secrets

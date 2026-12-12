@@ -38,6 +38,12 @@ resource "cloudflare_worker" "main" {
 
   account_id = var.account_id
   name       = each.key
+
+  # Wrangler manages these. Without this, each apply would reset them to the
+  # provider's defaults, which turns off the public address and logs.
+  lifecycle {
+    ignore_changes = [logpush, observability, previews_base_config, subdomain, tags, tail_consumers]
+  }
 }
 
 # Wrangler finds this database by name, see apps/api/wrangler.jsonc.
