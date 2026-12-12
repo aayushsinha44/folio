@@ -9,9 +9,11 @@ import { DrizzlePersonRepository } from "./adapters/db/drizzle-person-repository
 import { DrizzleUserRepository } from "./adapters/db/drizzle-user-repository";
 import { budgetAlertEmail } from "./adapters/email/budget-alert";
 import { CloudflareEmailSender } from "./adapters/email/cloudflare-email-sender";
+import { inviteEmail } from "./adapters/email/invite";
 import { welcomeEmail } from "./adapters/email/welcome";
 import { CreateBook } from "./application/create-book";
 import { DeleteBook } from "./application/delete-book";
+import { EmailInvite } from "./application/email-invite";
 import { GetBookDetails } from "./application/get-book-details";
 import { GetInvite } from "./application/get-invite";
 import { GetReport } from "./application/get-report";
@@ -61,6 +63,9 @@ export async function createContainer(env: Env, origin: string) {
     users: new DrizzleUserRepository(db),
     createBook: new CreateBook(books, budgets),
     deleteBook: new DeleteBook(books),
+    emailInvite: new EmailInvite(people, emails, (content) =>
+      inviteEmail({ appUrl: origin, ...content }),
+    ),
     getBookDetails: new GetBookDetails(people, labels, budgets),
     getInvite,
     getReport: new GetReport(expenses),

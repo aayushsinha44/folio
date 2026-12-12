@@ -1,50 +1,18 @@
-import { type ByPerson, formatMoney } from "@folio/shared";
-import { BarList, Card, Chip } from "@folio/ui";
-import { colorsOf, partsFor } from "../../lib/series";
+import { BarList, Card } from "@folio/ui";
+import { partsFor } from "../../lib/series";
+import { PersonSummary } from "../reports/person-summary";
+import { byPerson, categories, format, people, total } from "./sample";
 
-const people = [
-  { id: "asha", name: "Asha" },
-  { id: "ravi", name: "Ravi" },
-];
+const bars = categories.map((category) => ({ ...category, parts: partsFor(people, category.byPerson) }));
 
-const groups: { name: string; byPerson: ByPerson }[] = [
-  { name: "Rent", byPerson: { asha: 2500000 } },
-  { name: "Grocery", byPerson: { asha: 620000, ravi: 480000 } },
-  { name: "Eating out", byPerson: { asha: 210000, ravi: 390000 } },
-  { name: "Travel", byPerson: { ravi: 340000 } },
-];
-
-const bars = groups.map(({ name, byPerson }) => {
-  const parts = partsFor(people, byPerson);
-  return { name, parts, total: parts.reduce((sum, { value }) => sum + value, 0) };
-});
-
-const colors = colorsOf(people);
-const format = (amount: number) => formatMoney(amount, "INR");
-
-/** The app's real report, filled with made-up numbers. */
 export function SampleReport() {
   return (
-    <Card>
-      <div className="space-y-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm text-muted">Spent this month</p>
-            <p className="text-3xl font-semibold tracking-tight">
-              {format(bars.reduce((sum, { total }) => sum + total, 0))}
-            </p>
-          </div>
-          <Chip>Example</Chip>
-        </div>
+    <div className="space-y-4">
+      <PersonSummary total={total} parts={partsFor(people, byPerson)} format={format} />
+      <Card>
+        <h3 className="mb-5 font-semibold">By category</h3>
         <BarList bars={bars} format={format} />
-        <div className="flex gap-2">
-          {people.map(({ id, name }) => (
-            <Chip key={id} dot={colors.get(id)}>
-              {name}
-            </Chip>
-          ))}
-        </div>
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 }

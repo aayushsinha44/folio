@@ -47,6 +47,10 @@ export const budgetSchema = z.discriminatedUnion("kind", [
 
 export const newPersonSchema = z.object({ name: text("Enter the person's name") });
 
+export const inviteEmailSchema = z.object({
+  email: z.string().trim().pipe(z.email("Enter an email address")),
+});
+
 export const expenseSchema = z.object({
   name: text("Enter what the expense was for", MAX_EXPENSE_NAME),
   amount,

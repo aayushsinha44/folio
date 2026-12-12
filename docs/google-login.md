@@ -42,7 +42,7 @@ Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publ
 
 ## 5. Add them to the secret store
 
-In the Cloudflare dashboard, open **Secrets Store** and edit these secrets, which Terraform created with placeholder values:
+In the Cloudflare dashboard, open **Secrets Store** and create or edit these secrets:
 
 | Name | Value |
 |---|---|

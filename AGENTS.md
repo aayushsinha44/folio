@@ -61,7 +61,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Secrets
 
-- The app's secrets live in Cloudflare Secrets Store. `apps/infra/secrets.tf` lists their names with a placeholder value, and the owner sets the real values in the Cloudflare dashboard.
+- The app's secrets live in Cloudflare Secrets Store. The owner creates them in the Cloudflare dashboard. Terraform does not manage them, because it fails when one is deleted and added again by hand.
 - The Cloudflare account is shared with other projects. Start every resource name with `folio-` and every secret name with `FOLIO_`. The binding in code has no prefix: `FOLIO_GOOGLE_CLIENT_ID` is `env.GOOGLE_CLIENT_ID`.
 - Never put a real value in Terraform, whose state would hold it in plain text, or in this public repository.
 - `apps/api/wrangler.jsonc` maps each secret to the API Worker under `secrets_store_secrets`. Wrangler owns this mapping because each deploy replaces the Worker's bindings. Read one with `await env.NAME.get()`.
@@ -77,6 +77,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - A book's currency cannot change, because amounts are not converted.
 - Categories and tags belong to a book and are created by using a new name. Upper and lower case count as the same.
 - Everyone expenses can be recorded for is a row in `book_people`, and `expenses.paid_by` is that row's id. `user_id` is set once they join, `invite_token` while their link is on, and neither for someone who is only tracked. Only people who joined can open the book.
+- People are invited with a link, which they can also be sent by email. The address is not saved. Only someone who confirmed their own address can email invites, at most 5 a minute.
 - An invite link works once, and can be turned off. Joining replaces the name that was typed with the user's own.
 - Store money as integers in the smallest unit (paise, cents).
 - A **budget** is a limit for each period of a book, on the whole book, a category, a person (what they paid) or a tag. They are managed in the book's Budgets tab. `budgets.target_id` is the id of what it limits, so each thing has at most one. A changed amount also applies to past periods.
@@ -88,7 +89,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Design
 
-- Use only the colour names in `packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value, and the device decides which is used. Check both.
+- Use only the colour names in `packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value. The device decides which is used, unless the person chose one in the menu under their avatar (`lib/theme.ts`). Check both.
 - Emails are React Email templates in `apps/api/src/adapters/email`. Build them from `EmailLayout`, and look at them with `pnpm moon run api:email-preview`. Email apps ignore CSS variables, so a colour changed in `theme.css` must be changed in `theme.ts` there too. Give every element its dark colour.
 - Build pages from `packages/ui`: `Card`, `Chip`, `Button`, `EmptyState`, `ConfirmButton`. Extend those before styling something by hand.
 - Creating and editing happens in a modal. Make it a route inside the page it opens over, using `ModalPage`, so it has its own address and the back button closes it.

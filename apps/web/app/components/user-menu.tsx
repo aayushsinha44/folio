@@ -2,6 +2,7 @@ import type { User } from "@folio/shared";
 import { Avatar, Menu, MenuAction } from "@folio/ui";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { Link, useSubmit } from "react-router";
+import { ThemePicker } from "./theme-picker";
 
 export function UserMenu({ user }: { user: User }) {
   const submit = useSubmit();
@@ -22,6 +23,7 @@ export function UserMenu({ user }: { user: User }) {
 
   return (
     <Menu label="Your account" trigger={trigger} header={header}>
+      <ThemePicker />
       <MenuAction>
         {(className) => (
           <Link to="/profile" className={className}>

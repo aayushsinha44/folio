@@ -12,6 +12,8 @@ import {
 import { FlashMessage } from "./components/flash-message";
 import { ProgressBar } from "./components/progress-bar";
 import { APP_NAME } from "./lib/app-name";
+import { useTheme } from "./lib/theme";
+import { readTheme } from "./lib/theme.server";
 import type { Route } from "./+types/root";
 import "./app.css";
 
@@ -21,9 +23,13 @@ export const links: LinksFunction = () => [
   { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
 ];
 
+export const loader = async ({ request }: Route.LoaderArgs) => ({ theme: await readTheme(request) });
+
 export function Layout({ children }: { children: ReactNode }) {
+  const { theme } = useTheme();
+
   return (
-    <html lang="en">
+    <html lang="en" style={{ colorScheme: theme === "auto" ? undefined : theme }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

@@ -1,10 +1,10 @@
 import type { Person } from "@folio/shared";
-import { ConfirmButton, CopyButton } from "@folio/ui";
+import { buttonClass, ConfirmButton, CopyButton } from "@folio/ui";
 import { Link2Off, Mail, Trash2 } from "lucide-react";
-import { Form } from "react-router";
+import { Form, Link } from "react-router";
 import { SubmitButton } from "../submit-button";
 
-/** For someone who has not joined: invite them, share or turn off their link, or remove them. */
+/** For someone who has not joined: invite them, share, email or turn off their link, or remove them. */
 export function PersonActions({ person, origin }: { person: Person; origin: string }) {
   const { id, name, inviteToken } = person;
   const personId = <input type="hidden" name="personId" value={id} />;
@@ -12,9 +12,17 @@ export function PersonActions({ person, origin }: { person: Person; origin: stri
   return (
     <div className="flex flex-wrap items-center gap-2">
       {inviteToken && <CopyButton text={`${origin}/join/${inviteToken}`}>Copy link</CopyButton>}
-      <Form method="put">
-        {personId}
-        {inviteToken ? (
+      <Link
+        to={`${id}/invite`}
+        prefetch="render"
+        className={buttonClass({ variant: "secondary", size: "small" })}
+      >
+        <Mail className="size-4" />
+        {inviteToken ? "Email link" : "Invite"}
+      </Link>
+      {inviteToken && (
+        <Form method="put">
+          {personId}
           <SubmitButton
             icon={<Link2Off className="size-4" />}
             variant="quiet"
@@ -24,18 +32,8 @@ export function PersonActions({ person, origin }: { person: Person; origin: stri
           >
             Turn off link
           </SubmitButton>
-        ) : (
-          <SubmitButton
-            icon={<Mail className="size-4" />}
-            variant="secondary"
-            size="small"
-            name="invite"
-            value="on"
-          >
-            Invite
-          </SubmitButton>
-        )}
-      </Form>
+        </Form>
+      )}
       <ConfirmButton
         label="Remove"
         icon={<Trash2 className="size-4" />}

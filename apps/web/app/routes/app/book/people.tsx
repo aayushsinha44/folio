@@ -1,13 +1,17 @@
 import { check, newPersonSchema } from "@folio/shared";
 import { Alert, Card } from "@folio/ui";
+import { Outlet } from "react-router";
 import { PeopleList } from "../../../components/people/people-list";
 import { PersonForm } from "../../../components/people/person-form";
 import { send } from "../../../lib/api.server";
 import { useBook } from "../../../lib/book";
 import { redirectWithFlash } from "../../../lib/flash.server";
+import { keepUnderModal } from "../../../lib/pages";
 import type { Route } from "./+types/people";
 
 export const loader = ({ request }: Route.LoaderArgs) => new URL(request.url).origin;
+
+export const shouldRevalidate = keepUnderModal;
 
 /** POST adds a person, PUT turns their invite link on or off, DELETE removes them. */
 export async function action({ request, params }: Route.ActionArgs) {
@@ -37,6 +41,7 @@ export default function People({ loaderData: origin, actionData }: Route.Compone
       <Card>
         <PersonForm key={people.length} />
       </Card>
+      <Outlet />
     </div>
   );
 }

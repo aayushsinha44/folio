@@ -8,7 +8,7 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 1. Create a separate account for this project, such as `folio`. This keeps it isolated from your other projects. Switch to it. A shared account also works: everything this project creates is named `folio-` or `FOLIO_`.
 2. Open **R2** and activate it. It may ask for a payment method.
-3. Open **Secrets Store** once and create a store if there is none. Terraform adds the app's secrets to it.
+3. Open **Secrets Store** and create a store if there is none. Put its ID in `apps/api/wrangler.jsonc`.
 4. Copy the **account ID**.
 
 ## 2. Create an API token
@@ -46,7 +46,7 @@ The **deploy** job then migrates the database and publishes both Workers.
 
 ## 5. Set the secrets
 
-Terraform creates each secret with a placeholder value. In the Cloudflare dashboard, open **Secrets Store** and set the real ones:
+In the Cloudflare dashboard, open **Secrets Store** and create these secrets, with the scope `workers`. Deploying fails until they exist:
 
 - `FOLIO_BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
 - `FOLIO_GOOGLE_CLIENT_ID` and `FOLIO_GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).

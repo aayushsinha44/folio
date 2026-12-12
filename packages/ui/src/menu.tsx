@@ -32,3 +32,35 @@ const itemClass =
 export function MenuAction({ children }: { children: (className: string) => ReactElement }) {
   return <MenuItem>{children(itemClass)}</MenuItem>;
 }
+
+type ChoicesProps<T extends string> = {
+  label: string;
+  options: readonly { value: T; label: string; icon: ReactNode }[];
+  value: T;
+  onChange: (value: T) => void;
+};
+
+/** A few options side by side, with one in use. The menu stays open, so the change can be seen. */
+export function MenuChoices<T extends string>({ label, options, value, onChange }: ChoicesProps<T>) {
+  return (
+    <div role="group" aria-label={label} className="my-1.5 grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-subtle p-1">
+      {options.map((option) => (
+        <MenuItem key={option.value}>
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked={option.value === value}
+            onClick={(event) => {
+              event.preventDefault();
+              onChange(option.value);
+            }}
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium text-muted data-focus:text-ink aria-checked:bg-surface aria-checked:text-ink aria-checked:shadow-sm [&>svg]:size-4"
+          >
+            {option.icon}
+            {option.label}
+          </button>
+        </MenuItem>
+      ))}
+    </div>
+  );
+}

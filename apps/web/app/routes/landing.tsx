@@ -1,17 +1,18 @@
 import { buttonClass } from "@folio/ui";
 import { Link, redirect } from "react-router";
-import { Benefits } from "../components/landing/benefits";
-import { Hero } from "../components/landing/hero";
+import { Extras } from "../components/landing/extras";
+import { Features } from "../components/landing/features";
+import { Hero, SignUpLink } from "../components/landing/hero";
 import { SiteHeader } from "../components/site-header";
 import { getUser } from "../lib/auth.server";
 import { APP_NAME } from "../lib/app-name";
 import type { Route } from "./+types/landing";
 
 export const meta: Route.MetaFunction = () => [
-  { title: `${APP_NAME}: know where your money goes` },
+  { title: `${APP_NAME}: shared expenses, budgets and reports` },
   {
     name: "description",
-    content: "Track what you spend, see where your money goes, and make better decisions with it.",
+    content: "Track expenses with the people you share them with, see where the money goes, set budgets, and get an email before you overspend.",
   },
 ];
 
@@ -28,9 +29,17 @@ export default function Landing() {
           Sign in
         </Link>
       </SiteHeader>
-      <main className="mx-auto max-w-5xl space-y-20 px-4 py-14 sm:px-6 sm:py-24">
+      <main className="mx-auto max-w-5xl space-y-24 px-4 py-14 sm:px-6 sm:py-24">
         <Hero />
-        <Benefits />
+        <Features />
+        <Extras />
+        <section className="flex flex-col items-center gap-5 rounded-2xl bg-brand-soft px-6 py-12 text-center">
+          <h2 className="text-2xl font-semibold tracking-tight text-balance">
+            Start with this month's expenses
+          </h2>
+          <p className="text-muted">Create a book, add what you spent today, and go from there.</p>
+          <SignUpLink />
+        </section>
       </main>
     </>
   );

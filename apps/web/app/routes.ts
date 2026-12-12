@@ -2,6 +2,7 @@ import { index, layout, type RouteConfig, route } from "@react-router/dev/routes
 
 export default [
   index("routes/landing.tsx"),
+  route("theme", "routes/theme.ts"),
   route("sign-in", "routes/auth/sign-in.tsx"),
   route("sign-in/google", "routes/auth/sign-in-google.ts"),
   route("sign-up", "routes/auth/sign-up.tsx"),
@@ -27,7 +28,9 @@ export default [
         route("new", "routes/app/book/budgets/new-budget.tsx"),
         route(":targetId", "routes/app/book/budgets/edit-budget.tsx"),
       ]),
-      route("people", "routes/app/book/people.tsx"),
+      route("people", "routes/app/book/people.tsx", [
+        route(":personId/invite", "routes/app/book/invite-person.tsx"),
+      ]),
       route("settings", "routes/app/book/settings.tsx", [
         route("import/expenses", "routes/app/book/transfer/import-expenses.tsx"),
         route("import/settings", "routes/app/book/transfer/import-settings.tsx"),

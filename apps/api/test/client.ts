@@ -16,6 +16,7 @@ export async function createClient() {
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
     EMAIL: { send },
+    EMAIL_LIMIT: { limit: async () => ({ success: true }) },
   } as unknown as Env;
 
   for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {

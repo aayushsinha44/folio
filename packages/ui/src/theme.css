@@ -2,7 +2,7 @@
 
 /*
  * Every colour in the app. Use these names, never Tailwind's own colours.
- * The first value is for light mode, the second for dark. The device decides which.
+ * The first value is for light mode, the second for dark. The device decides which, unless `color-scheme` is set on <html>.
  * When changing the brand colour, also change the web manifest, icons and root.tsx.
  */
 @theme static {
