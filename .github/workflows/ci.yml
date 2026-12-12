@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm moon ci
+
+  # Deploy tasks are marked as skipped in CI so `moon ci` never runs them; --ignore-ci-checks opts in here.
+  deploy:
+    needs: check
+    # Skipped until the CLOUDFLARE_ACCOUNT_ID repository variable is set.
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    # One deploy at a time.
+    concurrency: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate database and deploy both Workers
+        run: pnpm moon exec web:deploy --ignore-ci-checks

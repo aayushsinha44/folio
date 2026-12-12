@@ -1,0 +1,7 @@
+language: "terraform"
+layer: "application"
+
+tasks:
+  validate:
+    script: "terraform fmt -check && terraform init -input=false && terraform validate"
+    inputs: ["*.tf", ".terraform.lock.hcl"]

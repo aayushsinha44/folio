@@ -1,0 +1,12 @@
+# Inherited by every TypeScript project.
+inheritedBy:
+  toolchains: ["javascript"]
+
+# Every project compiles the shared source, so a change there must rerun its tasks.
+implicitInputs:
+  - "/tsconfig.base.json"
+  - "/packages/shared/src/**/*"
+
+tasks:
+  typecheck:
+    command: "tsc"

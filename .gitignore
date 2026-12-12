@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.wrangler/
+.react-router/
+worker-configuration.d.ts
+.env*
+.dev.vars*
+!.dev.vars.example
+.moon/cache/
+.terraform/
+*.tfstate*
+*.tfvars
+.DS_Store

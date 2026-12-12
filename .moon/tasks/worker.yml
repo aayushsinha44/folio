@@ -1,0 +1,15 @@
+# Inherited by every Cloudflare Worker: TypeScript projects in the application layer.
+inheritedBy:
+  toolchains: ["javascript"]
+  layers: ["application"]
+
+tasks:
+  typegen:
+    command: "wrangler types"
+    inputs: ["wrangler.jsonc"]
+    outputs: ["worker-configuration.d.ts"]
+  typecheck:
+    deps: ["~:typegen"]
+  deploy:
+    command: "wrangler deploy"
+    preset: "utility"
