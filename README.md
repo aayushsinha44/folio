@@ -6,7 +6,7 @@ Manage shared expenses in books (Home, Office, ...). TypeScript on Cloudflare Wo
 |---|---|
 | `apps/api` | API Worker: Hono, Drizzle, D1 |
 | `apps/web` | Web Worker: React Router (SSR), installable as an app |
-| `apps/infra` | Terraform: Workers, D1 database |
+| `apps/infra` | Terraform: Workers, D1 database, secret store |
 | `packages/shared` | Schemas and types used by the API and web |
 | `packages/ui` | Reusable React components |
 
@@ -40,7 +40,7 @@ pnpm installs packages, [moon](https://moonrepo.dev) runs tasks. Tasks shared by
 
 ## Deployment
 
-Do [docs/initial-setup.md](docs/initial-setup.md) once. GitHub Actions does the rest: it checks every pull request, and on `main` it then:
+Do [docs/cloudflare-setup.md](docs/cloudflare-setup.md) and [docs/google-login.md](docs/google-login.md) once. GitHub Actions does the rest: it checks every pull request, and on `main` it then:
 
 1. Creates the R2 bucket for Terraform state, if it is missing
 2. Applies Terraform, which creates the Workers and the database

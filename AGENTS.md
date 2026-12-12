@@ -47,7 +47,8 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 ## Stack decisions
 
 - Hono, Drizzle, D1, React Router (SSR), Tailwind.
-- Login: Better Auth with Google. Not built yet.
+- Login: Better Auth with Google. Not built yet. Sessions live in D1 (7 days), with a 5-minute JWT in an `HttpOnly` cookie (`cookieCache`, `jwt` strategy).
+- The JWT says only who the user is. Check access to books in the database on every request.
 - pnpm installs packages, moon runs tasks. Put tasks shared by several projects in `.moon/tasks`. No `package.json` scripts.
 - Node version comes from `.nvmrc` (latest LTS).
 - Terraform creates Cloudflare resources. Wrangler deploys Worker code. Keep names in `main.tf` and `wrangler.jsonc` the same.
@@ -58,9 +59,11 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Secrets
 
-- Never in git or Terraform, whose state can hold them in plain text.
-- Local: `apps/api/.dev.vars`.
-- Not decided yet: where production secrets and config live, and how they reach the API Worker. Ask before building this.
+- The app's secrets live in Cloudflare Secrets Store. `apps/infra/secrets.tf` lists their names with a placeholder value, and the owner sets the real values in the Cloudflare dashboard.
+- Never put a real value in Terraform, whose state would hold it in plain text, or in this public repository.
+- `apps/api/wrangler.jsonc` maps each secret to the API Worker under `secrets_store_secrets`. Wrangler owns this mapping because each deploy replaces the Worker's bindings. Read one with `await env.NAME.get()`.
+- Config that is not sensitive goes under `vars` in `wrangler.jsonc`.
+- This repository's GitHub secrets hold only what its CI needs to deploy.
 
 ## Product decisions
 

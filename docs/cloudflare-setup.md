@@ -1,4 +1,4 @@
-# Initial setup
+# Cloudflare setup
 
 Do this once. After that, GitHub Actions creates and updates all the infrastructure.
 
@@ -13,17 +13,18 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 ## 2. Create an API token
 
-Create an API token limited to this account. It needs all three permissions:
+Create an API token limited to this account. It needs all four permissions:
 
 | Permission | Access |
 |---|---|
 | Workers Scripts | Edit |
 | D1 | Edit |
 | Workers R2 Storage | Edit |
+| Secrets Store | Edit |
 
 Cloudflare shows the token, an S3 access key ID and an S3 secret access key. Copy all three now, because they are shown only once. You do not need the S3 endpoint: it is built from the account ID.
 
-A token created from the R2 page may cover only R2. Check that it also has the other two permissions.
+A token created from the R2 page may cover only R2. Check that it also has the others.
 
 ## 3. Add them to GitHub
 
@@ -38,6 +39,20 @@ In the repository, under **Settings → Secrets and variables → Actions**:
 
 ## 4. Run it
 
-Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers and the database. Running it again is safe: it only applies what changed.
+Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers, the database and the secret store. Running it again is safe: it only applies what changed.
 
 The **deploy** job then migrates the database and publishes both Workers.
+
+## 5. Set the secrets
+
+Terraform creates each secret with a placeholder value. In the Cloudflare dashboard, open **Secrets Store** and set the real ones:
+
+- `BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).
+
+Cloudflare never shows a value again after you save it, so keep a copy in your password manager.
+
+## If something goes wrong
+
+- **`Please enable R2` (code 10042):** R2 is not active in this account. See step 1.
+- **`tls: handshake failure` from R2:** R2 was only just activated and its address is not ready yet. Wait a few minutes and re-run the job.
