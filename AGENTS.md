@@ -14,8 +14,14 @@ Keep this file short and current: when the owner states a lasting preference or 
 
 ## Code
 
-- Keep code very simple, concise and to the point. Add nothing until it is needed.
-- Keep code modular. Build small components and reuse them.
+Non-negotiable: code is simple, concise, modular, layered and DRY, with no big files.
+
+- **Simple and concise:** write the least code that solves the problem. Add nothing until it is needed, and remove what is no longer used.
+- **Small files:** one purpose per file. Split a file when it takes on a second one.
+- **Layered:** build on common layers and import them, so a change in the common layer reaches everything that uses it.
+- **DRY:** look for existing code before writing new code. Follow the pattern already used for the same problem.
+- **Libraries:** code used by more than one project, and reusable UI components, go in a package under `packages/`.
+- **Tooling:** run tasks through moon and prefer its toolchains and shared tasks over custom scripts.
 - TypeScript everywhere. Use current stable versions, and note the reason when pinning an older one.
 - Add a dependency, tool or config file only if it earns its place. No Docker: everything runs as local processes.
 
@@ -29,13 +35,14 @@ Keep this file short and current: when the owner states a lasting preference or 
 
 ## Web
 
-- Routes load data and compose components from `app/components`.
+- Routes load data and compose components. Generic components live in `packages/ui`, app-specific ones in `apps/web/app/components`.
 - Only server code (`*.server.ts`, loaders, actions) calls the API, through the service binding.
 - Installable as an app on phones. Online only: no offline storage or sync.
 
-## Shared
+## Packages
 
-- Schemas and types used by both sides live in `packages/shared`. Validate input with them.
+- `packages/shared`: schemas and types used by both the API and web. Validate input with them.
+- `packages/ui`: generic React components with no knowledge of the app.
 
 ## Stack decisions
 
@@ -65,5 +72,6 @@ Keep this file short and current: when the owner states a lasting preference or 
 
 ## Gotchas
 
+- Change the database only through Drizzle migrations, never by recreating it in Terraform. Committed migrations are never edited.
 - D1 has no interactive transactions. Use Drizzle's `batch`.
 - moon skips `utility` tasks when `CI` is set. Deploy steps opt in with `moon exec --ignore-ci-checks`.

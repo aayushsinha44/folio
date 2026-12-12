@@ -2,10 +2,10 @@
 inheritedBy:
   toolchains: ["javascript"]
 
-# Every project compiles the shared source, so a change there must rerun its tasks.
+# Projects compile the source of our packages, so a change there must rerun their tasks.
 implicitInputs:
-  - "/tsconfig.base.json"
-  - "/packages/shared/src/**/*"
+  - "/tsconfig.*.json"
+  - "/packages/*/src/**/*"
 
 tasks:
   typecheck:

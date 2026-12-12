@@ -1,4 +1,4 @@
-import type { Book, NewBook } from "@expense/shared";
+import type { Health } from "@expense/shared";
 import { env } from "cloudflare:workers";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -8,15 +8,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json<T>();
 }
 
-const post = <T>(path: string, body: unknown) =>
-  request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-
 export const api = {
-  hello: () => request<{ message: string }>("/hello"),
-  listBooks: () => request<Book[]>("/books"),
-  createBook: (book: NewBook) => post<Book>("/books", book),
+  health: () => request<Health>("/health"),
 };

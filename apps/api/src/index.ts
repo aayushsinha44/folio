@@ -1,17 +1,8 @@
+import type { Health } from "@expense/shared";
 import { Hono } from "hono";
-import type { AppEnv } from "./adapters/http/app-env";
-import { bookRoutes } from "./adapters/http/book-routes";
-import { createContainer } from "./container";
 
-const app = new Hono<AppEnv>();
+const app = new Hono<{ Bindings: Env }>();
 
-app.use(async (c, next) => {
-  c.set("container", createContainer(c.env));
-  await next();
-});
-
-app.get("/health", (c) => c.json({ status: "ok" }));
-app.get("/hello", (c) => c.json({ message: "Hello from the API" }));
-app.route("/books", bookRoutes);
+app.get("/health", (c) => c.json<Health>({ status: "ok" }));
 
 export default app;
