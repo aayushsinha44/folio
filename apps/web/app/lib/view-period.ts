@@ -8,5 +8,5 @@ export function viewPeriod(request: Request, context: Readonly<RouterContextProv
   const date = Number.isNaN(Date.parse(asked)) ? todayIn(context.get(timezoneContext)) : asked;
   const view = periodAt(book.period, date);
 
-  return { view, query: new URLSearchParams(view.range).toString() };
+  return { view, query: new URLSearchParams(view.range) };
 }

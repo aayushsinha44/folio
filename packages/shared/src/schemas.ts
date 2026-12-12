@@ -65,9 +65,19 @@ export const dateRangeSchema = z.object({
   to: z.iso.date().optional(),
 });
 
+/** `paidBy` is a person's id. `after` is the id of the last expense on the page before. */
+export const expenseQuerySchema = dateRangeSchema.extend({
+  paidBy: z.string().optional(),
+  category: z.string().optional(),
+  tag: z.string().optional(),
+  after: z.string().optional(),
+});
+
 export type Profile = z.infer<typeof profileSchema>;
 export type NewBook = z.infer<typeof newBookSchema>;
 export type BookChanges = z.infer<typeof bookChangesSchema>;
 export type EmailChoices = z.infer<typeof emailChoicesSchema>;
 export type BudgetInput = z.infer<typeof budgetSchema>;
+export type ExpenseQuery = z.infer<typeof expenseQuerySchema>;
+export type ExpenseFilter = Omit<ExpenseQuery, "after">;
 export type ExpenseInput = z.infer<typeof expenseSchema>;

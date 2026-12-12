@@ -19,22 +19,15 @@ export class SendBudgetAlerts {
     const books = await this.alerts.books();
     if (books.length === 0) return;
 
-    const [sent, expenses] = await Promise.all([this.alerts.sent(), this.expenses.listBudgeted()]);
-    const ofBook = Map.groupBy(expenses, ({ bookId }) => bookId);
-
-    for (const book of books) await this.check(book, ofBook.get(book.id) ?? [], date, sent);
+    const sent = await this.alerts.sent();
+    for (const book of books) await this.check(book, date, sent);
   }
 
-  private async check(
-    book: AlertBook,
-    expenses: Awaited<ReturnType<ExpenseRepository["listBudgeted"]>>,
-    date: string,
-    sent: SentAlert[],
-  ) {
+  private async check(book: AlertBook, date: string, sent: SentAlert[]) {
     const { label, range } = periodAt(book.period, date);
-    const { from = "", to = "9999" } = range;
-    const inPeriod = expenses.filter((expense) => expense.date >= from && expense.date <= to);
-    const due = dueAlerts(measureBudgets(book.budgets, inPeriod), from, sent);
+    const { from = "" } = range;
+    const { totals } = await this.expenses.spending(book.id, range);
+    const due = dueAlerts(measureBudgets(book.budgets, totals), from, sent);
     if (due.length === 0) return;
 
     const uses = due.map(({ use }) => use);

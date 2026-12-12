@@ -1,4 +1,4 @@
-import type { DateRange, Expense, ExpenseInput } from "@folio/shared";
+import type { DateRange, Expense, ExpenseFilter, ExpenseInput, Spending } from "@folio/shared";
 
 export type ExpenseRecord = Omit<ExpenseInput, "category" | "tags"> & {
   id: string;
@@ -11,8 +11,10 @@ export type ExpenseRecord = Omit<ExpenseInput, "category" | "tags"> & {
 export interface ExpenseRepository {
   /** Newest first. */
   list(bookId: string, range: DateRange): Promise<Expense[]>;
-  /** The expenses of every book that has budgets. */
-  listBudgeted(): Promise<(Expense & { bookId: string })[]>;
+  /** The ones that match, in parts. Continues after the expense with the id `after`. */
+  page(bookId: string, filter: ExpenseFilter, size: number, after?: string): Promise<Expense[]>;
+  /** Totals of the ones that match, or only of what comes after the expense with the id `after`. */
+  spending(bookId: string, filter: ExpenseFilter, after?: string): Promise<Spending>;
   find(bookId: string, id: string): Promise<Expense | undefined>;
   /** Adds the expense, or updates the one with the same id. */
   save(expense: ExpenseRecord): Promise<void>;
