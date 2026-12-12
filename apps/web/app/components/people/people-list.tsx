@@ -1,5 +1,5 @@
-import type { Person } from "@expense/shared";
-import { Avatar, Card, Chip } from "@expense/ui";
+import type { Person } from "@folio/shared";
+import { Avatar, Card, Chip } from "@folio/ui";
 import { PersonActions } from "./person-actions";
 
 const access: Record<Person["access"], { label: string; meaning: string; tone: "brand" | "neutral" }> = {

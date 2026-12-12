@@ -1,4 +1,4 @@
-import type { ImportResult } from "@expense/shared";
+import type { ImportResult } from "@folio/shared";
 import { ModalPage } from "../../../../components/modal-page";
 import { ExpenseImportForm } from "../../../../components/transfer/expense-import-form";
 import { change } from "../../../../lib/api.server";

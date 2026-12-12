@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@expense/ui";
+import { Card, Skeleton } from "@folio/ui";
 
 const ROWS = [1, 2, 3, 4];
 

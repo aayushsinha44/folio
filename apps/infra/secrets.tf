@@ -7,13 +7,13 @@ locals {
   secrets_store_id = one(data.cloudflare_secrets_stores.all.result).id
 }
 
-# The store is shared with other projects, so every name starts with EXPENSE_.
+# The store is shared with other projects, so every name starts with FOLIO_.
 # To add a secret, add its name here, then set its value in the Cloudflare dashboard.
 resource "cloudflare_secrets_store_secret" "main" {
   for_each = toset([
-    "EXPENSE_BETTER_AUTH_SECRET",
-    "EXPENSE_GOOGLE_CLIENT_ID",
-    "EXPENSE_GOOGLE_CLIENT_SECRET",
+    "FOLIO_BETTER_AUTH_SECRET",
+    "FOLIO_GOOGLE_CLIENT_ID",
+    "FOLIO_GOOGLE_CLIENT_SECRET",
   ])
 
   account_id = var.account_id

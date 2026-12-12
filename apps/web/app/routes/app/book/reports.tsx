@@ -1,5 +1,5 @@
-import { formatMoney, type Report } from "@expense/shared";
-import { EmptyState } from "@expense/ui";
+import { formatMoney, type Report } from "@folio/shared";
+import { EmptyState } from "@folio/ui";
 import { ChartColumn } from "lucide-react";
 import { PeriodNav } from "../../../components/books/period-nav";
 import { GroupReport } from "../../../components/reports/group-report";

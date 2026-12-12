@@ -1,5 +1,5 @@
 {
-  "name": "@expense/shared",
+  "name": "@folio/shared",
   "private": true,
   "type": "module",
   "sideEffects": false,

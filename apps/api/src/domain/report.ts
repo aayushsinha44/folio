@@ -1,4 +1,4 @@
-import type { ByPerson, Expense, Report, ReportGroup } from "@expense/shared";
+import type { ByPerson, Expense, Report, ReportGroup } from "@folio/shared";
 
 const add = (totals: ByPerson, { paidBy, amount }: Expense) => {
   totals[paidBy] = (totals[paidBy] ?? 0) + amount;

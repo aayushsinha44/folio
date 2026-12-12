@@ -1,5 +1,5 @@
-import type { Person, ReportGroup } from "@expense/shared";
-import { BarList, Card } from "@expense/ui";
+import type { Person, ReportGroup } from "@folio/shared";
+import { BarList, Card } from "@folio/ui";
 import { partsFor } from "../../lib/series";
 import { GroupTable } from "./group-table";
 

@@ -1,4 +1,4 @@
-import type { Person, ReportGroup } from "@expense/shared";
+import type { Person, ReportGroup } from "@folio/shared";
 
 type Props = { groups: ReportGroup[]; people: Person[]; format: (value: number) => string };
 

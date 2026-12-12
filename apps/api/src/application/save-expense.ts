@@ -1,4 +1,4 @@
-import type { ExpenseInput } from "@expense/shared";
+import type { ExpenseInput } from "@folio/shared";
 import { AppError } from "../domain/app-error";
 import type { ExpenseRepository } from "./ports/expense-repository";
 import type { LabelRepository } from "./ports/label-repository";

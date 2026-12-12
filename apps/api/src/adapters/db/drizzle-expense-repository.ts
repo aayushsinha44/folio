@@ -1,4 +1,4 @@
-import type { DateRange, Expense } from "@expense/shared";
+import type { DateRange, Expense } from "@folio/shared";
 import { and, asc, desc, eq, gte, lte, type SQL } from "drizzle-orm";
 import type { ExpenseRecord, ExpenseRepository } from "../../application/ports/expense-repository";
 import type { Db } from "./db";

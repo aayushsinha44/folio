@@ -1,10 +1,10 @@
 {
-  "name": "@expense/web",
+  "name": "@folio/web",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@expense/shared": "workspace:*",
-    "@expense/ui": "workspace:*",
+    "@folio/shared": "workspace:*",
+    "@folio/ui": "workspace:*",
     "lucide-react": "^1.90.0",
     "papaparse": "^5.7.1",
     "react": "^19.3.1",

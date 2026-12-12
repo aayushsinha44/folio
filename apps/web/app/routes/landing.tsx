@@ -1,13 +1,14 @@
-import { buttonClass } from "@expense/ui";
+import { buttonClass } from "@folio/ui";
 import { Link, redirect } from "react-router";
 import { Benefits } from "../components/landing/benefits";
 import { Hero } from "../components/landing/hero";
 import { SiteHeader } from "../components/site-header";
 import { getUser } from "../lib/auth.server";
+import { APP_NAME } from "../lib/app-name";
 import type { Route } from "./+types/landing";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Expenses: know where your money goes" },
+  { title: `${APP_NAME}: know where your money goes` },
   {
     name: "description",
     content: "Track what you spend, see where your money goes, and make better decisions with it.",

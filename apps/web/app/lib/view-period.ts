@@ -1,4 +1,4 @@
-import { type BookDetails, periodAt } from "@expense/shared";
+import { type BookDetails, periodAt } from "@folio/shared";
 import type { RouterContextProvider } from "react-router";
 import { timezoneContext, todayIn } from "./timezone";
 

@@ -11,7 +11,7 @@ terraform {
   # State lives in Cloudflare R2, which speaks the S3 API. The create-state-bucket
   # task creates the bucket. Endpoint and keys come from AWS_* variables set in CI.
   backend "s3" {
-    bucket                      = "expense-terraform-state"
+    bucket                      = "folio-terraform-state"
     key                         = "terraform.tfstate"
     region                      = "auto"
     use_path_style              = true
@@ -34,7 +34,7 @@ variable "account_id" {
 # Terraform creates the Workers. Wrangler deploys their code and settings,
 # and matches them by name, see "name" in each wrangler.jsonc.
 resource "cloudflare_worker" "main" {
-  for_each = toset(["expense-api", "expense-web"])
+  for_each = toset(["folio-api", "folio-web"])
 
   account_id = var.account_id
   name       = each.key
@@ -49,7 +49,7 @@ resource "cloudflare_worker" "main" {
 # Wrangler finds this database by name, see apps/api/wrangler.jsonc.
 resource "cloudflare_d1_database" "main" {
   account_id            = var.account_id
-  name                  = "expense-db"
+  name                  = "folio-db"
   primary_location_hint = "apac"
 
   read_replication = {

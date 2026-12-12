@@ -1,4 +1,4 @@
-import type { Book, BookChanges, User } from "@expense/shared";
+import type { Book, BookChanges, User } from "@folio/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { BookRepository } from "../../application/ports/book-repository";
 import type { Db } from "./db";

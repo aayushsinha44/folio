@@ -1,4 +1,4 @@
-import { profileSchema } from "@expense/shared";
+import { profileSchema } from "@folio/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { AppEnv } from "./app-env";

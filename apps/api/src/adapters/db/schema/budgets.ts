@@ -1,4 +1,4 @@
-import { budgetKinds } from "@expense/shared";
+import { budgetKinds } from "@folio/shared";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { timestamps } from "./columns";
 

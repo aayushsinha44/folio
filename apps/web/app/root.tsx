@@ -11,6 +11,7 @@ import {
 } from "react-router";
 import { FlashMessage } from "./components/flash-message";
 import { ProgressBar } from "./components/progress-bar";
+import { APP_NAME } from "./lib/app-name";
 import type { Route } from "./+types/root";
 import "./app.css";
 
@@ -27,7 +28,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#4f46e5" />
-        <meta name="apple-mobile-web-app-title" content="Expenses" />
+        <meta name="apple-mobile-web-app-title" content={APP_NAME} />
         <Meta />
         <Links />
       </head>

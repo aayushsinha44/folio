@@ -1,5 +1,5 @@
-import type { ByPerson, Person } from "@expense/shared";
-import type { Part } from "@expense/ui";
+import type { ByPerson, Person } from "@folio/shared";
+import type { Part } from "@folio/ui";
 
 const COLORS = 8;
 

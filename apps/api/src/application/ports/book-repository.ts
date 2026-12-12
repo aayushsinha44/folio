@@ -1,4 +1,4 @@
-import type { Book, BookChanges, Role, User } from "@expense/shared";
+import type { Book, BookChanges, Role, User } from "@folio/shared";
 
 /** A book as one of its members sees it. */
 export type MemberBook = Book & { role: Role; personId: string };

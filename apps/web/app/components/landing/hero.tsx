@@ -1,6 +1,7 @@
-import { buttonClass } from "@expense/ui";
+import { buttonClass } from "@folio/ui";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
+import { APP_NAME } from "../../lib/app-name";
 import { SampleReport } from "./sample-report";
 
 export function Hero() {
@@ -11,7 +12,7 @@ export function Hero() {
           Know where your money goes
         </h1>
         <p className="max-w-lg text-lg text-pretty text-muted">
-          Expenses helps you track what you spend, understand it, and make better decisions about what
+          {APP_NAME} helps you track what you spend, understand it, and make better decisions about what
           comes next.
         </p>
         <Link to="/sign-up" className={buttonClass()}>

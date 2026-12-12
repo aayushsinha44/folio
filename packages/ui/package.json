@@ -1,5 +1,5 @@
 {
-  "name": "@expense/ui",
+  "name": "@folio/ui",
   "private": true,
   "type": "module",
   "sideEffects": [

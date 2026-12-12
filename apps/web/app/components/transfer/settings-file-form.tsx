@@ -1,5 +1,5 @@
-import type { BookSettings } from "@expense/shared";
-import { Alert, FileField } from "@expense/ui";
+import type { BookSettings } from "@folio/shared";
+import { Alert, FileField } from "@folio/ui";
 import { FileJson } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useSubmit } from "react-router";

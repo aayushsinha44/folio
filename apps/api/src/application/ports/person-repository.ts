@@ -1,4 +1,4 @@
-import type { Person, User } from "@expense/shared";
+import type { Person, User } from "@folio/shared";
 
 export type Invite = { personId: string; bookId: string; bookName: string; name: string };
 

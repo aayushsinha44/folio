@@ -1,4 +1,4 @@
-import { Spinner } from "@expense/ui";
+import { Spinner } from "@folio/ui";
 import { ChartColumn, ReceiptText, Settings, Target, Users } from "lucide-react";
 import { NavLink, useNavigation } from "react-router";
 

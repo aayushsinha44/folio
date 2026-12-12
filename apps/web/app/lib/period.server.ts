@@ -1,4 +1,4 @@
-import type { Expense } from "@expense/shared";
+import type { Expense } from "@folio/shared";
 import type { RouterContextProvider } from "react-router";
 import { load } from "./api.server";
 import { bookContext } from "./book";

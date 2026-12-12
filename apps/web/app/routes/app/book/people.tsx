@@ -1,5 +1,5 @@
-import { check, newPersonSchema } from "@expense/shared";
-import { Alert, Card } from "@expense/ui";
+import { check, newPersonSchema } from "@folio/shared";
+import { Alert, Card } from "@folio/ui";
 import { PeopleList } from "../../../components/people/people-list";
 import { PersonForm } from "../../../components/people/person-form";
 import { send } from "../../../lib/api.server";

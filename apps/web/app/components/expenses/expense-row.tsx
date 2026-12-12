@@ -1,5 +1,5 @@
-import { type BookDetails, type BudgetUse, type Expense, formatMoney } from "@expense/shared";
-import { Chip } from "@expense/ui";
+import { type BookDetails, type BudgetUse, type Expense, formatMoney } from "@folio/shared";
+import { Chip } from "@folio/ui";
 import { Link, useLocation } from "react-router";
 import { budgetColor, describeUse } from "../../lib/budget";
 import { colorsOf } from "../../lib/series";

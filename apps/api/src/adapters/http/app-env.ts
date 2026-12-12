@@ -1,4 +1,4 @@
-import type { User } from "@expense/shared";
+import type { User } from "@folio/shared";
 import type { MemberBook } from "../../application/ports/book-repository";
 import type { Container } from "../../container";
 

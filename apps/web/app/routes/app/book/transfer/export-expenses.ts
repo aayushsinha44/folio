@@ -1,4 +1,4 @@
-import { type Expense, toRows } from "@expense/shared";
+import { type Expense, toRows } from "@folio/shared";
 import { load } from "../../../../lib/api.server";
 import { bookContext } from "../../../../lib/book";
 import { timezoneContext, todayIn } from "../../../../lib/timezone";

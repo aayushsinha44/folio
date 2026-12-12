@@ -1,5 +1,5 @@
-import type { User } from "@expense/shared";
-import { Avatar, Menu, MenuAction } from "@expense/ui";
+import type { User } from "@folio/shared";
+import { Avatar, Menu, MenuAction } from "@folio/ui";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { Link, useSubmit } from "react-router";
 

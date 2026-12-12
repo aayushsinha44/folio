@@ -1,4 +1,4 @@
-import { currencies, type Currency, type Period } from "@expense/shared";
+import { currencies, type Currency, type Period } from "@folio/shared";
 
 export const periodNames: Record<Period, string> = {
   monthly: "Monthly",

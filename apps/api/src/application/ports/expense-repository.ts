@@ -1,4 +1,4 @@
-import type { DateRange, Expense, ExpenseInput } from "@expense/shared";
+import type { DateRange, Expense, ExpenseInput } from "@folio/shared";
 
 export type ExpenseRecord = Omit<ExpenseInput, "category" | "tags"> & {
   id: string;

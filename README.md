@@ -1,4 +1,4 @@
-# Expense tracking
+# Folio
 
 Manage shared expenses in books (Home, Office, ...). TypeScript on Cloudflare Workers.
 

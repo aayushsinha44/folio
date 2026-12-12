@@ -1,4 +1,4 @@
-import { currencies } from "@expense/shared";
+import { currencies } from "@folio/shared";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { timestamps } from "./columns";
 

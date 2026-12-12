@@ -1,4 +1,4 @@
-import type { Currency } from "@expense/shared";
+import type { Currency } from "@folio/shared";
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./app-env";
 

@@ -1,4 +1,4 @@
-import { roles } from "@expense/shared";
+import { roles } from "@folio/shared";
 import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { timestamps } from "./columns";
 

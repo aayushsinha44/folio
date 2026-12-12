@@ -1,4 +1,4 @@
-import type { User } from "@expense/shared";
+import type { User } from "@folio/shared";
 import { redirect } from "react-router";
 import { callApi } from "./api.server";
 

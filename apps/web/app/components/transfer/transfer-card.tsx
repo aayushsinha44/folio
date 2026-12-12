@@ -1,4 +1,4 @@
-import { buttonClass, Card } from "@expense/ui";
+import { buttonClass, Card } from "@folio/ui";
 import { Download, Upload } from "lucide-react";
 import { Link } from "react-router";
 import { useBook } from "../../lib/book";

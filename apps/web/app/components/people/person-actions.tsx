@@ -1,5 +1,5 @@
-import type { Person } from "@expense/shared";
-import { ConfirmButton, CopyButton } from "@expense/ui";
+import type { Person } from "@folio/shared";
+import { ConfirmButton, CopyButton } from "@folio/ui";
 import { Link2Off, Mail, Trash2 } from "lucide-react";
 import { Form } from "react-router";
 import { SubmitButton } from "../submit-button";

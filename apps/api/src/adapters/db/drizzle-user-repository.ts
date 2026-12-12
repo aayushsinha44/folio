@@ -1,4 +1,4 @@
-import type { Profile } from "@expense/shared";
+import type { Profile } from "@folio/shared";
 import { eq } from "drizzle-orm";
 import type { UserRepository } from "../../application/ports/user-repository";
 import type { Db } from "./db";

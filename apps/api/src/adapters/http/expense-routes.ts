@@ -1,4 +1,4 @@
-import { dateRangeSchema, expenseSchema } from "@expense/shared";
+import { dateRangeSchema, expenseSchema } from "@folio/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { AppError } from "../../domain/app-error";

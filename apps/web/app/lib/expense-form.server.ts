@@ -1,4 +1,4 @@
-import { check, expenseSchema, toMinorUnits } from "@expense/shared";
+import { check, expenseSchema, toMinorUnits } from "@folio/shared";
 
 export async function readExpense(request: Request) {
   const form = await request.formData();

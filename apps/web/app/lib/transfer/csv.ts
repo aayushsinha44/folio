@@ -1,4 +1,4 @@
-import type { Row } from "@expense/shared";
+import type { Row } from "@folio/shared";
 
 const columns = ["Date", "Name", "Amount", "Category", "Tags", "Paid by"];
 

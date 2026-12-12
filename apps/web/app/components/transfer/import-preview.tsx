@@ -1,4 +1,4 @@
-import { type BookDetails, formatMoney, type ImportedExpense } from "@expense/shared";
+import { type BookDetails, formatMoney, type ImportedExpense } from "@folio/shared";
 
 type Props = { expenses: ImportedExpense[]; book: BookDetails };
 

@@ -1,5 +1,5 @@
-import type { Book } from "@expense/shared";
-import { Chip } from "@expense/ui";
+import type { Book } from "@folio/shared";
+import { Chip } from "@folio/ui";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import { periodNames } from "../../lib/options";

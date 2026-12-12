@@ -1,4 +1,4 @@
-import { Alert, Modal } from "@expense/ui";
+import { Alert, Modal } from "@folio/ui";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 

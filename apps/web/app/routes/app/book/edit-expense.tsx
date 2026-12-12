@@ -1,4 +1,4 @@
-import { ConfirmButton } from "@expense/ui";
+import { ConfirmButton } from "@folio/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Navigate } from "react-router";
 import { ExpenseForm } from "../../../components/expenses/expense-form";

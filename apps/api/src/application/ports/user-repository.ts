@@ -1,4 +1,4 @@
-import type { Profile } from "@expense/shared";
+import type { Profile } from "@folio/shared";
 
 export interface UserRepository {
   update(userId: string, profile: Profile): Promise<void>;

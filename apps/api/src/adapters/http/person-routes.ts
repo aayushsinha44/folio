@@ -1,4 +1,4 @@
-import { newPersonSchema } from "@expense/shared";
+import { newPersonSchema } from "@folio/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import type { BookEnv } from "./app-env";

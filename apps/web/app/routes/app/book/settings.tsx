@@ -1,5 +1,5 @@
-import { bookChangesSchema, check } from "@expense/shared";
-import { Card, ConfirmButton } from "@expense/ui";
+import { bookChangesSchema, check } from "@folio/shared";
+import { Card, ConfirmButton } from "@folio/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Outlet } from "react-router";
 import { BookForm } from "../../../components/books/book-form";

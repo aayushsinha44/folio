@@ -14,7 +14,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@expense/shared':
+      '@folio/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@hono/zod-validator':
@@ -48,10 +48,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@expense/shared':
+      '@folio/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@expense/ui':
+      '@folio/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:

@@ -1,4 +1,4 @@
-import type { DateRange } from "@expense/shared";
+import type { DateRange } from "@folio/shared";
 import { createReport } from "../domain/report";
 import type { ExpenseRepository } from "./ports/expense-repository";
 

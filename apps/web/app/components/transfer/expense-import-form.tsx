@@ -1,5 +1,5 @@
-import { type BookDetails, readRows, type Row } from "@expense/shared";
-import { FileField, SelectField } from "@expense/ui";
+import { type BookDetails, readRows, type Row } from "@folio/shared";
+import { FileField, SelectField } from "@folio/ui";
 import { CalendarDays, FileSpreadsheet } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useSubmit } from "react-router";

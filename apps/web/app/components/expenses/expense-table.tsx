@@ -1,5 +1,5 @@
-import { type BookDetails, type Expense, formatMoney, trackBudgets } from "@expense/shared";
-import { Card } from "@expense/ui";
+import { type BookDetails, type Expense, formatMoney, trackBudgets } from "@folio/shared";
+import { Card } from "@folio/ui";
 import { CalendarDays, Coins, ReceiptText, Shapes, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { countExpenses } from "../../lib/count-expenses";

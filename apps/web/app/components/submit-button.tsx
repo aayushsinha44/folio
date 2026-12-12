@@ -1,4 +1,4 @@
-import { Button, Spinner } from "@expense/ui";
+import { Button, Spinner } from "@folio/ui";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useNavigation } from "react-router";
 

@@ -1,5 +1,5 @@
-import type { Profile } from "@expense/shared";
-import { SelectField, TextField } from "@expense/ui";
+import type { Profile } from "@folio/shared";
+import { SelectField, TextField } from "@folio/ui";
 import { Coins, UserRound } from "lucide-react";
 import { Form } from "react-router";
 import { currencyOptions } from "../../lib/options";

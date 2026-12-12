@@ -1,4 +1,4 @@
-import type { Person, User } from "@expense/shared";
+import type { Person, User } from "@folio/shared";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { PersonRepository } from "../../application/ports/person-repository";
 import type { Db } from "./db";

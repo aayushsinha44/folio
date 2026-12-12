@@ -1,11 +1,12 @@
-import { type Book, bookSettingsSchema, check } from "@expense/shared";
+import { type Book, bookSettingsSchema, check } from "@folio/shared";
 import { ModalPage } from "../../components/modal-page";
 import { SettingsFileForm } from "../../components/transfer/settings-file-form";
 import { change, send } from "../../lib/api.server";
 import { redirectWithFlash } from "../../lib/flash.server";
+import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/restore-book";
 
-export const meta: Route.MetaFunction = () => [{ title: "Restore a book | Expenses" }];
+export const meta: Route.MetaFunction = () => titleOf("Restore a book");
 
 export async function action({ request }: Route.ActionArgs) {
   const { data: settings, error } = check(bookSettingsSchema, await request.json());

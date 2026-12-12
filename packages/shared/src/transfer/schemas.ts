@@ -27,7 +27,11 @@ const names = z.array(text("A name cannot be empty")).max(500);
 
 /** Everything about a book except its expenses. Budgets refer to what they limit by name. */
 export const bookSettingsSchema = z.object({
-  type: z.literal("expense-book-settings", "This is not a settings file from this app"),
+  // The second is from files exported before the app was called Folio.
+  type: z.enum(
+    ["folio-book-settings", "expense-book-settings"],
+    "This is not a settings file from this app",
+  ),
   version: z.literal(1),
   name: text("The name is missing"),
   currency: z.enum(currencies),

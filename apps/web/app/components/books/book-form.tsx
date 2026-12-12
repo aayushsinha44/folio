@@ -1,5 +1,5 @@
-import type { Book } from "@expense/shared";
-import { SelectField, TextField } from "@expense/ui";
+import type { Book } from "@folio/shared";
+import { SelectField, TextField } from "@folio/ui";
 import { BookOpen, CalendarRange, Coins } from "lucide-react";
 import { Form } from "react-router";
 import { currencyOptions, periodOptions } from "../../lib/options";

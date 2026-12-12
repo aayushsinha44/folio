@@ -1,4 +1,4 @@
-import { TextField } from "@expense/ui";
+import { TextField } from "@folio/ui";
 import { Coins } from "lucide-react";
 
 type Props = {

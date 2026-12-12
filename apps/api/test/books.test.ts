@@ -1,4 +1,4 @@
-import type { BookDetails, Expense, Report } from "@expense/shared";
+import type { BookDetails, Expense, Report } from "@folio/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createClient } from "./client";
 

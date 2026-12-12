@@ -1,5 +1,5 @@
-import { type BookDetails, type Expense, MAX_EXPENSE_NAME } from "@expense/shared";
-import { CreatableField, SelectField, TextField } from "@expense/ui";
+import { type BookDetails, type Expense, MAX_EXPENSE_NAME } from "@folio/shared";
+import { CreatableField, SelectField, TextField } from "@folio/ui";
 import { CalendarDays, Hash, ReceiptText, Shapes, UserRound } from "lucide-react";
 import { Form } from "react-router";
 import { AmountField } from "../amount-field";

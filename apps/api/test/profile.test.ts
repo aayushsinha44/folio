@@ -1,4 +1,4 @@
-import type { User } from "@expense/shared";
+import type { User } from "@folio/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { cookiesFrom, createClient } from "./client";
 

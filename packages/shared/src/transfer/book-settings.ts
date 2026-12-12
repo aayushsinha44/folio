@@ -2,7 +2,7 @@ import type { BookDetails } from "../book";
 import type { BookSettings } from "./schemas";
 
 export const toSettings = (book: BookDetails): BookSettings => ({
-  type: "expense-book-settings",
+  type: "folio-book-settings",
   version: 1,
   name: book.name,
   currency: book.currency,

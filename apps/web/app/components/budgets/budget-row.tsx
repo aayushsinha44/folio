@@ -1,5 +1,5 @@
-import { type BudgetUse, type Currency, formatMoney } from "@expense/shared";
-import { Chip, Meter } from "@expense/ui";
+import { type BudgetUse, type Currency, formatMoney } from "@folio/shared";
+import { Chip, Meter } from "@folio/ui";
 import { Link, useLocation } from "react-router";
 import { budgetColor, budgetName, isOver, marginOf } from "../../lib/budget";
 

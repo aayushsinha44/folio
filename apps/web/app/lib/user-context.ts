@@ -1,4 +1,4 @@
-import type { Currency, User } from "@expense/shared";
+import type { Currency, User } from "@folio/shared";
 import { createContext, useRouteLoaderData } from "react-router";
 
 /** By the time a page loads, the user always has a default currency. */

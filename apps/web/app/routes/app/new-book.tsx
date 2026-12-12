@@ -1,13 +1,14 @@
-import { type Book, check, newBookSchema, toMinorUnits } from "@expense/shared";
+import { type Book, check, newBookSchema, toMinorUnits } from "@folio/shared";
 import { Link } from "react-router";
 import { BookForm } from "../../components/books/book-form";
 import { ModalPage } from "../../components/modal-page";
 import { change } from "../../lib/api.server";
 import { redirectWithFlash } from "../../lib/flash.server";
 import { useUser } from "../../lib/user-context";
+import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/new-book";
 
-export const meta: Route.MetaFunction = () => [{ title: "New book | Expenses" }];
+export const meta: Route.MetaFunction = () => titleOf("New book");
 
 export async function action({ request }: Route.ActionArgs) {
   const { budget, ...values } = Object.fromEntries(await request.formData());

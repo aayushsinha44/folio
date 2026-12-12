@@ -1,4 +1,4 @@
-import { toSettings } from "@expense/shared";
+import { toSettings } from "@folio/shared";
 import { bookContext } from "../../../../lib/book";
 import { timezoneContext, todayIn } from "../../../../lib/timezone";
 import { download } from "../../../../lib/transfer/download.server";

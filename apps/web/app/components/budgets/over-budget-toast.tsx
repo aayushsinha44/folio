@@ -1,5 +1,5 @@
-import { type BudgetUse, type Currency, formatMoney } from "@expense/shared";
-import { Toast } from "@expense/ui";
+import { type BudgetUse, type Currency, formatMoney } from "@folio/shared";
+import { Toast } from "@folio/ui";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";

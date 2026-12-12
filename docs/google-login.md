@@ -5,13 +5,13 @@ Do this once. It gives the app a client ID and a client secret for "Sign in with
 ## 1. Create a project
 
 1. Open the [Google Cloud console](https://console.cloud.google.com) and sign in.
-2. In the project picker at the top, choose **New project**. Name it `expense-management` and create it.
+2. In the project picker at the top, choose **New project**. Name it `folio` and create it.
 3. Make sure the new project is selected.
 
 ## 2. Set up the sign-in screen
 
 1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click **Get started**.
-2. **App information:** enter `Expenses` as the app name and choose your support email. Users can see both.
+2. **App information:** enter `Folio` as the app name and choose your support email. Users can see both.
 3. **Audience:** choose **External**, so anyone with a Google account can sign in.
 4. **Contact information:** enter your email.
 5. Accept the policy and click **Create**.
@@ -21,12 +21,12 @@ Do not add a logo or extra scopes. They can trigger a review by Google.
 ## 3. Create the client
 
 1. Open [Clients](https://console.cloud.google.com/auth/clients) and click **Create client**.
-2. Application type: **Web application**. Name: `expense-web`.
+2. Application type: **Web application**. Name: `folio-web`.
 3. Leave **Authorized JavaScript origins** empty.
 4. Under **Authorized redirect URIs**, add both of these exactly:
 
    ```
-   https://expense-web.aayushsinha44.workers.dev/api/auth/callback/google
+   https://folio.aayushsinha.me/api/auth/callback/google
    ```
 
    ```
@@ -46,8 +46,8 @@ In the Cloudflare dashboard, open **Secrets Store** and edit these secrets, whic
 
 | Name | Value |
 |---|---|
-| `EXPENSE_GOOGLE_CLIENT_ID` | The client ID |
-| `EXPENSE_GOOGLE_CLIENT_SECRET` | The client secret |
+| `FOLIO_GOOGLE_CLIENT_ID` | The client ID |
+| `FOLIO_GOOGLE_CLIENT_SECRET` | The client secret |
 
 Never commit them or paste them into a chat.
 

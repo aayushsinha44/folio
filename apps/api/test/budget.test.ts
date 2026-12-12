@@ -1,4 +1,4 @@
-import { type Budget, type Expense, measureBudgets, trackBudgets } from "@expense/shared";
+import { type Budget, type Expense, measureBudgets, trackBudgets } from "@folio/shared";
 import { expect, test } from "vitest";
 
 const budgets: Budget[] = [

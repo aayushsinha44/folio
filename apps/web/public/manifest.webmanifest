@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Expenses",
-  "short_name": "Expenses",
+  "name": "Folio",
+  "short_name": "Folio",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafaf9",

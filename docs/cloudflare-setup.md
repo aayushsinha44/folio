@@ -6,15 +6,14 @@ Do this once. After that, GitHub Actions creates and updates all the infrastruct
 
 In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
-1. Create a separate account for this project, such as `expense-management`. This keeps it isolated from your other projects. Switch to it. A shared account also works: everything this project creates is named `expense-` or `EXPENSE_`.
+1. Create a separate account for this project, such as `folio`. This keeps it isolated from your other projects. Switch to it. A shared account also works: everything this project creates is named `folio-` or `FOLIO_`.
 2. Open **R2** and activate it. It may ask for a payment method.
-3. Open **Workers & Pages** once and, if asked, choose a `workers.dev` subdomain. The app's address will use it.
-4. Open **Secrets Store** once and create a store if there is none. Terraform adds the app's secrets to it.
-5. Copy the **account ID**.
+3. Open **Secrets Store** once and create a store if there is none. Terraform adds the app's secrets to it.
+4. Copy the **account ID**.
 
 ## 2. Create an API token
 
-Create an API token limited to this account. It needs all four permissions:
+Create an API token limited to this account. It needs all five permissions:
 
 | Permission | Access |
 |---|---|
@@ -22,6 +21,7 @@ Create an API token limited to this account. It needs all four permissions:
 | D1 | Edit |
 | Workers R2 Storage | Edit |
 | Secrets Store | Edit |
+| Workers Routes, for the zone `aayushsinha.me` | Edit |
 
 Cloudflare shows the token, an S3 access key ID and an S3 secret access key. Copy all three now, because they are shown only once. You do not need the S3 endpoint: it is built from the account ID.
 
@@ -48,8 +48,8 @@ The **deploy** job then migrates the database and publishes both Workers.
 
 Terraform creates each secret with a placeholder value. In the Cloudflare dashboard, open **Secrets Store** and set the real ones:
 
-- `EXPENSE_BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
-- `EXPENSE_GOOGLE_CLIENT_ID` and `EXPENSE_GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).
+- `FOLIO_BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
+- `FOLIO_GOOGLE_CLIENT_ID` and `FOLIO_GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).
 
 Cloudflare never shows a value again after you save it, so keep a copy in your password manager.
 

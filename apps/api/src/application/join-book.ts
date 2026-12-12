@@ -1,4 +1,4 @@
-import type { User } from "@expense/shared";
+import type { User } from "@folio/shared";
 import { AppError } from "../domain/app-error";
 import type { GetInvite } from "./get-invite";
 import type { BookRepository } from "./ports/book-repository";

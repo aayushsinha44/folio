@@ -1,4 +1,4 @@
-import { Alert, Card } from "@expense/ui";
+import { Alert, Card } from "@folio/ui";
 import type { ReactNode } from "react";
 import { Logo } from "../logo";
 import { GoogleButton } from "./google-button";

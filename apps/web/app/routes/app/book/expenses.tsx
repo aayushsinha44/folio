@@ -1,5 +1,5 @@
-import { measureBudgets } from "@expense/shared";
-import { buttonClass, EmptyState } from "@expense/ui";
+import { measureBudgets } from "@folio/shared";
+import { buttonClass, EmptyState } from "@folio/ui";
 import { Plus, ReceiptText } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router";
 import { PeriodNav } from "../../../components/books/period-nav";

@@ -1,4 +1,4 @@
-import type { BookDetails, Expense } from "@expense/shared";
+import type { BookDetails, Expense } from "@folio/shared";
 import { createContext, useRouteLoaderData } from "react-router";
 
 /** The open book. Set for every route inside the book layout. */

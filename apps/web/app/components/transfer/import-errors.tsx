@@ -1,5 +1,5 @@
-import type { RowError } from "@expense/shared";
-import { Alert } from "@expense/ui";
+import type { RowError } from "@folio/shared";
+import { Alert } from "@folio/ui";
 
 const SHOWN = 5;
 

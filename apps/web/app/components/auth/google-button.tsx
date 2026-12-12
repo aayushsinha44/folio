@@ -1,4 +1,4 @@
-import { Button, Spinner } from "@expense/ui";
+import { Button, Spinner } from "@folio/ui";
 import { useState } from "react";
 import { Form } from "react-router";
 import { GoogleLogo } from "./google-logo";

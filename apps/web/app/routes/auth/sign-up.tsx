@@ -2,9 +2,10 @@ import { Link } from "react-router";
 import { AuthForm } from "../../components/auth/auth-form";
 import { AuthPage } from "../../components/auth/auth-page";
 import { authenticate } from "../../lib/auth.server";
+import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/sign-up";
 
-export const meta: Route.MetaFunction = () => [{ title: "Create an account | Expenses" }];
+export const meta: Route.MetaFunction = () => titleOf("Create an account");
 
 export async function action({ request }: Route.ActionArgs) {
   return authenticate(request, "sign-up/email", Object.fromEntries(await request.formData()));

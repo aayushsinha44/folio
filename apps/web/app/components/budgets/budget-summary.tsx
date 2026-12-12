@@ -1,5 +1,5 @@
-import type { BudgetUse, Currency } from "@expense/shared";
-import { Card } from "@expense/ui";
+import type { BudgetUse, Currency } from "@folio/shared";
+import { Card } from "@folio/ui";
 import { Link, useLocation } from "react-router";
 import { BudgetMeter } from "./budget-meter";
 

@@ -1,4 +1,4 @@
-import { Flash } from "@expense/ui";
+import { Flash } from "@folio/ui";
 import { type ComponentProps, useEffect, useState } from "react";
 import { useNavigation } from "react-router";
 

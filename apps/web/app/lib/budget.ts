@@ -1,4 +1,4 @@
-import { type Budget, type BudgetUse, type Currency, formatMoney, type Period } from "@expense/shared";
+import { type Budget, type BudgetUse, type Currency, formatMoney, type Period } from "@folio/shared";
 
 const GREEN = 150;
 const RED = 27;

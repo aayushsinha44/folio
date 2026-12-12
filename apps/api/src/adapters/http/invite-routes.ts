@@ -1,4 +1,4 @@
-import type { InvitePreview } from "@expense/shared";
+import type { InvitePreview } from "@folio/shared";
 import { Hono } from "hono";
 import type { AppEnv } from "./app-env";
 

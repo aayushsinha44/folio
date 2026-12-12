@@ -1,4 +1,4 @@
-import { formatMoney, periodAt, toMinorUnits } from "@expense/shared";
+import { formatMoney, periodAt, toMinorUnits } from "@folio/shared";
 import { expect, test } from "vitest";
 
 test.each([

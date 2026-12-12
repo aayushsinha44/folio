@@ -1,4 +1,4 @@
-import { type BookSettings, bookSettingsSchema, check } from "@expense/shared";
+import { type BookSettings, bookSettingsSchema, check } from "@folio/shared";
 
 /** Reads a settings file. Returns the settings, or what is wrong with the file. */
 export async function readSettingsFile(file: File) {

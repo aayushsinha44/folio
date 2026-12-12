@@ -1,5 +1,5 @@
-import type { periodAt } from "@expense/shared";
-import { buttonClass } from "@expense/ui";
+import type { periodAt } from "@folio/shared";
+import { buttonClass } from "@folio/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 

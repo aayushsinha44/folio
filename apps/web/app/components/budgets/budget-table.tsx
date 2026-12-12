@@ -1,5 +1,5 @@
-import type { BudgetUse, Currency } from "@expense/shared";
-import { Card, Chip, Emoji } from "@expense/ui";
+import type { BudgetUse, Currency } from "@folio/shared";
+import { Card, Chip, Emoji } from "@folio/ui";
 import { isOver } from "../../lib/budget";
 import { BudgetRow } from "./budget-row";
 

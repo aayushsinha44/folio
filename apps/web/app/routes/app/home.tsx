@@ -1,5 +1,5 @@
-import type { Book } from "@expense/shared";
-import { buttonClass, Emoji, EmptyState } from "@expense/ui";
+import type { Book } from "@folio/shared";
+import { buttonClass, Emoji, EmptyState } from "@folio/ui";
 import { BookOpen, Plus } from "lucide-react";
 import { Link, Outlet, redirect } from "react-router";
 import { BookList } from "../../components/books/book-list";
@@ -7,9 +7,10 @@ import { load } from "../../lib/api.server";
 import { keepUnderModal } from "../../lib/pages";
 import { forgetPage, getRememberedPage } from "../../lib/return-to.server";
 import { userContext } from "../../lib/user-context";
+import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/home";
 
-export const meta: Route.MetaFunction = () => [{ title: "Your books | Expenses" }];
+export const meta: Route.MetaFunction = () => titleOf("Your books");
 
 /** Every sign-in ends here, so this is where people are sent on to the page they wanted. */
 export async function loader({ request, context }: Route.LoaderArgs) {

@@ -1,4 +1,4 @@
-import { check, profileSchema, type SignInMethod } from "@expense/shared";
+import { check, profileSchema, type SignInMethod } from "@folio/shared";
 import { FormPage } from "../../components/form-page";
 import { PasswordForm } from "../../components/profile/password-form";
 import { ProfileForm } from "../../components/profile/profile-form";
@@ -6,9 +6,10 @@ import { load, send } from "../../lib/api.server";
 import { authenticate } from "../../lib/auth.server";
 import { redirectWithFlash } from "../../lib/flash.server";
 import { userContext } from "../../lib/user-context";
+import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/profile";
 
-export const meta: Route.MetaFunction = () => [{ title: "Profile settings | Expenses" }];
+export const meta: Route.MetaFunction = () => titleOf("Profile settings");
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const methods = await load<{ providerId: SignInMethod }[]>(request, "/api/auth/list-accounts");

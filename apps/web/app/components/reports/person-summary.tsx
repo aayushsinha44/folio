@@ -1,4 +1,4 @@
-import { Card, Donut, type Part } from "@expense/ui";
+import { Card, Donut, type Part } from "@folio/ui";
 
 type Props = { total: number; parts: Part[]; format: (value: number) => string };
 

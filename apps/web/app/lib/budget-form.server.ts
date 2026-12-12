@@ -1,4 +1,4 @@
-import { budgetSchema, check, toMinorUnits } from "@expense/shared";
+import { budgetSchema, check, toMinorUnits } from "@folio/shared";
 import { send } from "./api.server";
 import { redirectWithFlash } from "./flash.server";
 

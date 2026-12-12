@@ -1,13 +1,14 @@
-import type { InvitePreview } from "@expense/shared";
+import type { InvitePreview } from "@folio/shared";
 import { Form } from "react-router";
 import { FormPage } from "../../components/form-page";
 import { SubmitButton } from "../../components/submit-button";
 import { load, send } from "../../lib/api.server";
 import { redirectWithFlash } from "../../lib/flash.server";
 import { useUser } from "../../lib/user-context";
+import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/join";
 
-export const meta: Route.MetaFunction = () => [{ title: "Join a book | Expenses" }];
+export const meta: Route.MetaFunction = () => titleOf("Join a book");
 
 export const loader = ({ request, params }: Route.LoaderArgs) =>
   load<InvitePreview>(request, `/api/invites/${params.token}`);

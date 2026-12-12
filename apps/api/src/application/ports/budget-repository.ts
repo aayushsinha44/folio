@@ -1,4 +1,4 @@
-import type { Budget, BudgetKind } from "@expense/shared";
+import type { Budget, BudgetKind } from "@folio/shared";
 
 export type BudgetRecord = { targetId: string; kind: BudgetKind; bookId: string; amount: number };
 

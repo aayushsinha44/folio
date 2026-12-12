@@ -1,4 +1,4 @@
-import { type ImportedExpense, type ImportResult, newExpenses } from "@expense/shared";
+import { type ImportedExpense, type ImportResult, newExpenses } from "@folio/shared";
 import { addMissingPeople } from "./add-missing-people";
 import type { ExpenseRepository } from "./ports/expense-repository";
 import type { LabelRepository } from "./ports/label-repository";

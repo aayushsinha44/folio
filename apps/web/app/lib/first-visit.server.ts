@@ -1,4 +1,4 @@
-import { currencyFor, type User } from "@expense/shared";
+import { currencyFor, type User } from "@folio/shared";
 import { send } from "./api.server";
 import type { SignedInUser } from "./user-context";
 

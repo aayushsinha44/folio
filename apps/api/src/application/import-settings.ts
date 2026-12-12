@@ -1,4 +1,4 @@
-import type { Book, BookSettings } from "@expense/shared";
+import type { Book, BookSettings } from "@folio/shared";
 import { AppError } from "../domain/app-error";
 import { addMissingPeople } from "./add-missing-people";
 import type { BookRepository } from "./ports/book-repository";

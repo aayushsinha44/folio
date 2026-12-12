@@ -1,5 +1,5 @@
-import type { BookDetails, Budget, BudgetKind } from "@expense/shared";
-import { CreatableField, SelectField } from "@expense/ui";
+import type { BookDetails, Budget, BudgetKind } from "@folio/shared";
+import { CreatableField, SelectField } from "@folio/ui";
 import { Hash, Shapes, Target, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Form } from "react-router";

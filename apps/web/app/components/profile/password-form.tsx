@@ -1,4 +1,4 @@
-import { TextField } from "@expense/ui";
+import { TextField } from "@folio/ui";
 import { KeyRound, Lock } from "lucide-react";
 import { Form } from "react-router";
 import { SubmitButton } from "../submit-button";

@@ -1,4 +1,4 @@
-import type { BookDetails } from "@expense/shared";
+import type { BookDetails } from "@folio/shared";
 import type { MemberBook } from "./ports/book-repository";
 import type { BudgetRepository } from "./ports/budget-repository";
 import type { LabelRepository } from "./ports/label-repository";

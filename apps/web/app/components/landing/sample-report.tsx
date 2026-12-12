@@ -1,5 +1,5 @@
-import { type ByPerson, formatMoney } from "@expense/shared";
-import { BarList, Card, Chip } from "@expense/ui";
+import { type ByPerson, formatMoney } from "@folio/shared";
+import { BarList, Card, Chip } from "@folio/ui";
 import { colorsOf, partsFor } from "../../lib/series";
 
 const people = [
