@@ -19,5 +19,3 @@ tasks:
   db-migrate-remote:
     command: "wrangler d1 migrations apply DB --remote"
     preset: "utility"
-  deploy:
-    deps: ["db-migrate-remote"]

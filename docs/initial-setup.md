@@ -40,6 +40,4 @@ In the repository, under **Settings → Secrets and variables → Actions**:
 
 Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers and the database. Running it again is safe: it only applies what changed.
 
-## 5. Publish the app
-
-When the app is ready to be public, add a variable named `DEPLOY_ENABLED` with the value `true`. The next run on `main` deploys it.
+The **deploy** job then migrates the database and publishes both Workers.

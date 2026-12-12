@@ -43,4 +43,6 @@ Do [docs/initial-setup.md](docs/initial-setup.md) once. GitHub Actions does the 
 
 1. Creates the R2 bucket for Terraform state, if it is missing
 2. Applies Terraform, which creates the Workers and the database
-3. Migrates the database and deploys the API, then the web Worker. Off until the `DEPLOY_ENABLED` variable is `true`
+3. Migrates the database
+4. Deploys the API Worker
+5. Deploys the web Worker

@@ -13,4 +13,4 @@ tasks:
     command: "react-router build"
     outputs: ["build", ".wrangler/deploy"]
   deploy:
-    deps: ["build", "api:deploy"]
+    deps: ["build"]
