@@ -1,16 +1,25 @@
 import { useFetcher, useRouteLoaderData } from "react-router";
 
-export const themes = ["light", "dark", "auto"] as const;
-export type Theme = (typeof themes)[number];
+export type Theme = "light" | "dark";
 
-/** The theme this browser uses, and a way to change it. "auto" follows the device. */
+export const toTheme = (value: unknown): Theme | undefined =>
+  value === "light" || value === "dark" ? value : undefined;
+
+const deviceTheme = (): Theme => (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+/** The theme chosen in this browser, if any. Without one, the device decides. */
 export function useTheme() {
-  const saved = useRouteLoaderData<{ theme: Theme }>("root")?.theme ?? "auto";
+  const saved = useRouteLoaderData<{ theme?: Theme }>("root")?.theme;
   const fetcher = useFetcher({ key: "theme" });
   // While it is being saved, the new choice already applies.
-  const theme = (fetcher.formData?.get("theme") as Theme | null | undefined) ?? saved;
+  const chosen = fetcher.formData ? toTheme(fetcher.formData.get("theme")) : saved;
 
-  const setTheme = (theme: Theme) => fetcher.submit({ theme }, { method: "post", action: "/theme" });
+  /** Switches to the other theme. Going back to the device's own theme follows the device again. */
+  const toggle = () => {
+    const device = deviceTheme();
+    const next = (chosen ?? device) === "dark" ? "light" : "dark";
+    fetcher.submit({ theme: next === device ? "" : next }, { method: "post", action: "/theme" });
+  };
 
-  return { theme, setTheme };
+  return { chosen, toggle };
 }

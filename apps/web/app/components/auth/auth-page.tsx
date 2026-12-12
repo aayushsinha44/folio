@@ -1,6 +1,7 @@
 import { Alert, Card } from "@folio/ui";
 import type { ReactNode } from "react";
 import { Logo } from "../logo";
+import { ThemeToggle } from "../theme-toggle";
 import { GoogleButton } from "./google-button";
 
 type Props = {
@@ -15,6 +16,9 @@ type Props = {
 export function AuthPage({ title, subtitle, error, footer, children }: Props) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 px-4 py-12">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <Logo />
       <div className="w-full space-y-4">
         <Card>

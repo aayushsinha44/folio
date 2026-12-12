@@ -2,7 +2,7 @@
 
 /*
  * Every colour in the app. Use these names, never Tailwind's own colours.
- * The first value is for light mode, the second for dark. The device decides which, unless `color-scheme` is set on <html>.
+ * The first value is for light mode, the second for dark. The device decides which, unless <html> has a `data-theme`.
  * When changing the brand colour, also change the web manifest, icons and root.tsx.
  */
 @theme static {
@@ -70,4 +70,25 @@
 
 :root {
   color-scheme: light dark;
+}
+
+/* Set here and not in a style attribute, because the build replaces light-dark() for older browsers. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* For what is not a colour, such as a position. */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
 }

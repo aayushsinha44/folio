@@ -26,10 +26,10 @@ export const links: LinksFunction = () => [
 export const loader = async ({ request }: Route.LoaderArgs) => ({ theme: await readTheme(request) });
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { theme } = useTheme();
+  const { chosen } = useTheme();
 
   return (
-    <html lang="en" style={{ colorScheme: theme === "auto" ? undefined : theme }}>
+    <html lang="en" data-theme={chosen}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

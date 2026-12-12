@@ -89,7 +89,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Design
 
-- Use only the colour names in `packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value. The device decides which is used, unless the person chose one in the menu under their avatar (`lib/theme.ts`). Check both.
+- Use only the colour names in `packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value. The device decides which is used, unless the person used the toggle in the nav bar (`lib/theme.ts`). Check both, in the built app too (`vite preview`), because the build rewrites `light-dark()`.
 - Emails are React Email templates in `apps/api/src/adapters/email`. Build them from `EmailLayout`, and look at them with `pnpm moon run api:email-preview`. Email apps ignore CSS variables, so a colour changed in `theme.css` must be changed in `theme.ts` there too. Give every element its dark colour.
 - Build pages from `packages/ui`: `Card`, `Chip`, `Button`, `EmptyState`, `ConfirmButton`. Extend those before styling something by hand.
 - Creating and editing happens in a modal. Make it a route inside the page it opens over, using `ModalPage`, so it has its own address and the back button closes it.

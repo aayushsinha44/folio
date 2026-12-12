@@ -1,5 +1,5 @@
 import { createCookie } from "react-router";
-import { type Theme, themes } from "./theme";
+import { type Theme, toTheme } from "./theme";
 
 const cookie = createCookie("theme", {
   path: "/",
@@ -8,8 +8,8 @@ const cookie = createCookie("theme", {
   httpOnly: true,
 });
 
-export const toTheme = (value: unknown): Theme => themes.find((theme) => theme === value) ?? "auto";
-
 export const readTheme = async (request: Request) => toTheme(await cookie.parse(request.headers.get("Cookie")));
 
-export const themeCookie = (theme: Theme) => cookie.serialize(theme);
+/** Without a theme, the cookie is removed. */
+export const themeCookie = (theme?: Theme) =>
+  theme ? cookie.serialize(theme) : cookie.serialize("", { maxAge: 0 });
