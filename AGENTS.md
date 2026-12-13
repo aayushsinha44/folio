@@ -53,6 +53,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - The session says only who the user is. Check access to books in the database on every request.
 - pnpm installs packages, moon runs tasks. Put tasks shared by several projects in `.moon/tasks`. No `package.json` scripts.
 - Node version comes from `.nvmrc` (latest LTS).
+- The API Worker is placed near the D1 database (`placement` in `apps/api/wrangler.jsonc`), because it makes several queries per request. Change it if the database moves.
 - Terraform creates Cloudflare resources. Wrangler deploys Worker code. Keep names in `main.tf` and `wrangler.jsonc` the same.
 - Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives.
 - The app is public and anyone can sign up: use dummy data only for now. Every push to `main` deploys.
