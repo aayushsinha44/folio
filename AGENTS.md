@@ -55,4 +55,11 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Never put a real value in Terraform, whose state would hold it in plain text, or in this public repository.
 - An app's `wrangler.jsonc` maps each secret under `secrets_store_secrets`. Wrangler owns this mapping because each deploy replaces the Worker's bindings. Read one with `await env.NAME.get()`.
 - Config that is not sensitive goes under `vars` in `wrangler.jsonc`.
-- This repository's GitHub secrets hold only what its CI needs to deploy.
+- GitHub holds only what CI needs, in two environments: `production` can change Cloudflare and only `main` can use it, `plan` can only read. Never add a repository secret, because any branch can read those.
+
+## Public repository
+
+- Anyone can open a pull request, and CI runs its code. Never use `pull_request_target`, `workflow_run` or a self-hosted runner, and never give a job for pull requests a secret that can change something.
+- Treat a stranger's branch as untrusted: read the diff before checking it out, installing it or opening it with an agent.
+- Pin each action to a commit, with its version in a comment.
+- Dependabot proposes updates to actions, packages and the Terraform provider. Merging one deploys or applies it, so read what changed first. For the provider, run the Infra workflow on its branch to see the plan.

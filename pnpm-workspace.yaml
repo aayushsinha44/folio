@@ -5,3 +5,5 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+# In minutes: 3 days. Skips new releases, as a hijacked one is usually found within days.
+minimumReleaseAge: 4320
