@@ -11,7 +11,6 @@ tasks:
     preset: "utility"
   plan:
     script: "terraform init -input=false && terraform plan -input=false"
-    deps: ["create-state-bucket"]
     preset: "utility"
   apply:
     script: "terraform init -input=false && terraform apply -auto-approve -input=false"
