@@ -42,6 +42,9 @@ jobs:
     concurrency: infra-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # moon compares a pull request with main.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
