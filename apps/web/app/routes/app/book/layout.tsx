@@ -1,9 +1,7 @@
-import type { BookDetails } from "@folio/shared";
 import { Outlet, useNavigation } from "react-router";
 import { BookTabs } from "../../../components/books/book-tabs";
 import { ContentSkeleton } from "../../../components/page-skeleton";
-import { load } from "../../../lib/api.server";
-import { bookContext } from "../../../lib/book";
+import { fetchBook } from "../../../lib/book";
 import { keepUnderModal } from "../../../lib/pages";
 import { useOpening } from "../../../lib/use-opening";
 import { titleOf } from "../../../lib/app-name";
@@ -12,13 +10,7 @@ import type { Route } from "./+types/layout";
 export const meta: Route.MetaFunction = ({ loaderData }) =>
   titleOf(loaderData?.name ?? "Book");
 
-export const middleware: Route.MiddlewareFunction[] = [
-  async ({ request, params, context }) => {
-    context.set(bookContext, await load<BookDetails>(request, `/api/books/${params.bookId}`));
-  },
-];
-
-export const loader = ({ context }: Route.LoaderArgs) => context.get(bookContext);
+export const clientLoader = ({ params }: Route.ClientLoaderArgs) => fetchBook(params.bookId);
 
 export const shouldRevalidate = keepUnderModal;
 

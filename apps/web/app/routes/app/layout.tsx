@@ -1,29 +1,25 @@
-import { Outlet, redirect } from "react-router";
+import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
 import { PageSkeleton } from "../../components/page-skeleton";
 import { SiteHeader } from "../../components/site-header";
 import { UserMenu } from "../../components/user-menu";
-import { getUser } from "../../lib/auth.server";
-import { ensureCurrency } from "../../lib/first-visit.server";
-import { keepUnderModal } from "../../lib/pages";
-import { rememberPage } from "../../lib/return-to.server";
-import { timezoneContext } from "../../lib/timezone";
+import { getUser } from "../../lib/auth";
+import { ensureCurrency } from "../../lib/first-visit";
+import { rememberPage } from "../../lib/return-to";
 import { useOpening } from "../../lib/use-opening";
-import { userContext } from "../../lib/user-context";
 import type { Route } from "./+types/layout";
 
 /** Every route inside this layout needs a signed-in user. */
-export const middleware: Route.MiddlewareFunction[] = [
-  async ({ request, context }) => {
-    const user = await getUser(request);
-    if (!user) throw redirect("/sign-in", { headers: await rememberPage(request) });
-    context.set(userContext, await ensureCurrency(request, user, context.get(timezoneContext)));
-  },
-];
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+  const user = await getUser();
+  if (!user) {
+    rememberPage(request.url);
+    throw redirect("/sign-in");
+  }
+  return ensureCurrency(user);
+}
 
-// Without a loader, the middleware would not run when moving between pages in the browser.
-export const loader = ({ context }: Route.LoaderArgs) => context.get(userContext);
-
-export const shouldRevalidate = keepUnderModal;
+// The user only changes through a form. A session that ends shows up as a 401 from any page's data.
+export const shouldRevalidate: ShouldRevalidateFunction = ({ formMethod }) => formMethod !== undefined;
 
 export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   return (

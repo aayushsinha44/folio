@@ -1,14 +1,12 @@
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "../lib/theme";
+import { toggleTheme } from "../lib/theme";
 
 /** Switches between light and dark. CSS moves the knob, so it is right before the page is interactive. */
 export function ThemeToggle() {
-  const { toggle } = useTheme();
-
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={toggleTheme}
       aria-label="Switch between light and dark mode"
       className="relative flex h-8 w-15 shrink-0 cursor-pointer items-center justify-between rounded-full border border-line-strong bg-subtle px-1.5 text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&>svg]:relative [&>svg]:size-4"
     >

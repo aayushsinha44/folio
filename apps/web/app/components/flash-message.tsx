@@ -19,7 +19,8 @@ export function FlashMessage() {
   const [message, setMessage] = useState<ReturnType<typeof takeMessage>>();
 
   useEffect(() => {
-    if (state === "idle") setMessage((current) => takeMessage() ?? current);
+    const next = state === "idle" ? takeMessage() : undefined;
+    if (next) setMessage(next);
   }, [state]);
 
   useEffect(() => {

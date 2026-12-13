@@ -1,15 +1,15 @@
 import type { ImportResult } from "@folio/shared";
 import { ModalPage } from "../../../../components/modal-page";
 import { ExpenseImportForm } from "../../../../components/transfer/expense-import-form";
-import { change } from "../../../../lib/api.server";
+import { change } from "../../../../lib/api";
 import { useBook } from "../../../../lib/book";
 import { countExpenses } from "../../../../lib/count-expenses";
-import { redirectWithFlash } from "../../../../lib/flash.server";
+import { redirectWithFlash } from "../../../../lib/flash";
 import type { Route } from "./+types/import-expenses";
 
-export async function action({ request, params }: Route.ActionArgs) {
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const path = `/api/books/${params.bookId}/import/expenses`;
-  const { data, error } = await change<ImportResult>(request, path, { body: await request.json() });
+  const { data, error } = await change<ImportResult>(path, { body: await request.json() });
   if (!data) return { error };
 
   const list = `/books/${params.bookId}/expenses`;

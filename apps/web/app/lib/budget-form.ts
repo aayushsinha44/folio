@@ -1,6 +1,6 @@
 import { budgetSchema, check, toMinorUnits } from "@folio/shared";
-import { send } from "./api.server";
-import { redirectWithFlash } from "./flash.server";
+import { send } from "./api";
+import { redirectWithFlash } from "./flash";
 
 /** Saves the budget form, for a new budget or an existing one. */
 export async function saveBudget(request: Request, bookId: string) {
@@ -14,6 +14,6 @@ export async function saveBudget(request: Request, bookId: string) {
   });
   if (!body) return { error };
 
-  const failure = await send(request, `/api/books/${bookId}/budgets`, { method: "PUT", body });
+  const failure = await send(`/api/books/${bookId}/budgets`, { method: "PUT", body });
   return failure ?? redirectWithFlash(`/books/${bookId}/budgets${new URL(request.url).search}`, "🎯", "Budget saved");
 }

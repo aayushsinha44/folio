@@ -1,6 +1,6 @@
-import { buttonClass, Card } from "@folio/ui";
+import { buttonClass, Card, Spinner } from "@folio/ui";
 import { Download, Upload } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useFetcher } from "react-router";
 import { useBook } from "../../lib/book";
 
 const look = buttonClass({ variant: "secondary", size: "small" });
@@ -34,6 +34,9 @@ export function TransferCard() {
 }
 
 function TransferRow({ title, text, kind }: { title: string; text: string; kind: string }) {
+  const bookId = useBook().id;
+  const exporting = useFetcher();
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
       <div className="min-w-0 flex-1 basis-52">
@@ -41,10 +44,15 @@ function TransferRow({ title, text, kind }: { title: string; text: string; kind:
         <p className="text-sm text-muted">{text}</p>
       </div>
       <div className="flex gap-2">
-        <a href={`/books/${useBook().id}/export/${kind}`} download className={look}>
-          <Download className="size-4" />
+        <button
+          type="button"
+          onClick={() => exporting.load(`/books/${bookId}/export/${kind}`)}
+          disabled={exporting.state !== "idle"}
+          className={look}
+        >
+          {exporting.state === "idle" ? <Download className="size-4" /> : <Spinner />}
           Export
-        </a>
+        </button>
         <Link to={`import/${kind}`} prefetch="render" className={look}>
           <Upload className="size-4" />
           Import

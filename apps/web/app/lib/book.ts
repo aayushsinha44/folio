@@ -1,8 +1,24 @@
 import type { BookDetails, Expense } from "@folio/shared";
-import { createContext, useRouteLoaderData } from "react-router";
+import { useRouteLoaderData } from "react-router";
+import { load } from "./api";
+import { books } from "./book-cache";
 
-/** The open book. Set for every route inside the book layout. */
-export const bookContext = createContext<BookDetails>();
+/** Fetches a book again. */
+export function fetchBook(id: string) {
+  const book = load<BookDetails>(`/api/books/${id}`);
+  if (!books.has(id)) books.set(id, book);
+  book.then(
+    (fetched) => books.set(id, Promise.resolve(fetched)),
+    () => books.delete(id),
+  );
+  return book;
+}
+
+/**
+ * The book for loaders that run beside the book layout's. It is the one fetched last, if any,
+ * so that they do not wait for the layout to fetch it again.
+ */
+export const getBook = (id: string) => books.get(id) ?? fetchBook(id);
 
 export const useBook = () => useRouteLoaderData("book") as BookDetails;
 

@@ -1,12 +1,12 @@
 import { ModalPage } from "../../../../components/modal-page";
 import { SettingsFileForm } from "../../../../components/transfer/settings-file-form";
-import { send } from "../../../../lib/api.server";
-import { redirectWithFlash } from "../../../../lib/flash.server";
+import { send } from "../../../../lib/api";
+import { redirectWithFlash } from "../../../../lib/flash";
 import type { Route } from "./+types/import-settings";
 
-export async function action({ request, params }: Route.ActionArgs) {
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const path = `/api/books/${params.bookId}/import/settings`;
-  const failure = await send(request, path, { body: await request.json() });
+  const failure = await send(path, { body: await request.json() });
   return failure ?? redirectWithFlash(`/books/${params.bookId}/settings`, "✨", "Settings imported");
 }
 

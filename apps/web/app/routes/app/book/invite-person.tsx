@@ -4,17 +4,17 @@ import { Link2, Mail, Send } from "lucide-react";
 import { Form, Navigate } from "react-router";
 import { ModalPage } from "../../../components/modal-page";
 import { SubmitButton } from "../../../components/submit-button";
-import { send } from "../../../lib/api.server";
+import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
-import { redirectWithFlash } from "../../../lib/flash.server";
+import { redirectWithFlash } from "../../../lib/flash";
 import type { Route } from "./+types/invite-person";
 
-export async function action({ request, params }: Route.ActionArgs) {
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
   const { data: body, error } = check(inviteEmailSchema, Object.fromEntries(await request.formData()));
   if (!body) return { error };
 
   const people = `/books/${params.bookId}/people`;
-  const failure = await send(request, `/api${people}/${params.personId}/invite/email`, { body });
+  const failure = await send(`/api${people}/${params.personId}/invite/email`, { body });
   return failure ?? redirectWithFlash(people, "💌", `Invite sent to ${body.email}`);
 }
 

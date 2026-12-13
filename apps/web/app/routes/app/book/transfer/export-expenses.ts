@@ -1,14 +1,15 @@
 import { type Expense, toRows } from "@folio/shared";
-import { load } from "../../../../lib/api.server";
-import { bookContext } from "../../../../lib/book";
-import { timezoneContext, todayIn } from "../../../../lib/timezone";
+import { load } from "../../../../lib/api";
+import { getBook } from "../../../../lib/book";
+import { today } from "../../../../lib/today";
 import { toCsv } from "../../../../lib/transfer/csv";
-import { download } from "../../../../lib/transfer/download.server";
+import { download } from "../../../../lib/transfer/download";
 import type { Route } from "./+types/export-expenses";
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const book = context.get(bookContext);
-  const expenses = await load<Expense[]>(request, `/api/books/${book.id}/expenses/all`);
-  const today = todayIn(context.get(timezoneContext));
-  return download(await toCsv(toRows(expenses, book)), "text/csv", book.name, `expenses-${today}.csv`);
+/** Saves the file instead of showing a page. */
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  const book = await getBook(params.bookId);
+  const expenses = await load<Expense[]>(`/api/books/${book.id}/expenses/all`);
+  download(await toCsv(toRows(expenses, book)), "text/csv", book.name, `expenses-${today()}.csv`);
+  return null;
 }

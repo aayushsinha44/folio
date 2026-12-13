@@ -5,12 +5,12 @@ Manage shared expenses in books (Home, Office, ...). TypeScript on Cloudflare Wo
 | Path | What it is |
 |---|---|
 | `apps/api` | API Worker: Hono, Drizzle, D1 |
-| `apps/web` | Web Worker: React Router (SSR), installable as an app |
+| `apps/web` | React Router app that runs in the browser, installable, served by a Worker |
 | `apps/infra` | Terraform: Workers, D1 database, secrets |
 | `packages/shared` | Schemas and types used by the API and web |
 | `packages/ui` | Reusable React components |
 
-The browser only talks to the web Worker, which calls the API through a service binding.
+The browser only talks to the web Worker. It serves the app's files and passes `/api/*` to the API Worker through a service binding.
 
 ## Run locally
 
@@ -21,9 +21,9 @@ pnpm moon run api:local-secrets   # first time only
 pnpm moon run web:dev
 ```
 
-Open http://localhost:5173. This runs both Workers and a local D1 database. Create an account with any email and password. Google login does not work locally, because the local secrets are placeholders.
+Open http://localhost:5173. This runs the app and the API Worker with a local D1 database. Create an account with any email and password. Google login does not work locally, because the local secrets are placeholders.
 
-`pnpm moon run api:dev` runs the API alone on http://localhost:8787. Do not run it alongside `web:dev`: they share a database file.
+`pnpm moon run api:dev` runs the API alone on http://localhost:8787. `web:dev` already starts it.
 
 ## API layers
 

@@ -4,16 +4,15 @@ import { ChartColumn } from "lucide-react";
 import { PeriodNav } from "../../../components/books/period-nav";
 import { GroupReport } from "../../../components/reports/group-report";
 import { PersonSummary } from "../../../components/reports/person-summary";
-import { load } from "../../../lib/api.server";
-import { bookContext, useBook } from "../../../lib/book";
+import { load } from "../../../lib/api";
+import { getBook, useBook } from "../../../lib/book";
 import { partsFor } from "../../../lib/series";
 import { viewPeriod } from "../../../lib/view-period";
 import type { Route } from "./+types/reports";
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const book = context.get(bookContext);
-  const { view, query } = viewPeriod(request, context, book);
-  return { view, report: await load<Report>(request, `/api/books/${book.id}/report?${query}`) };
+export async function clientLoader({ request, params }: Route.ClientLoaderArgs) {
+  const { view, query } = viewPeriod(request, await getBook(params.bookId));
+  return { view, report: await load<Report>(`/api/books/${params.bookId}/report?${query}`) };
 }
 
 export default function Reports({ loaderData: { view, report } }: Route.ComponentProps) {

@@ -7,10 +7,11 @@ import { BudgetTable } from "../../../../components/budgets/budget-table";
 import { useBook } from "../../../../lib/book";
 import { perPeriod } from "../../../../lib/budget";
 import { keepUnderModal } from "../../../../lib/pages";
-import { loadSpending } from "../../../../lib/period.server";
+import { loadSpending } from "../../../../lib/period";
 import type { Route } from "./+types/budgets";
 
-export const loader = ({ request, context }: Route.LoaderArgs) => loadSpending(request, context);
+export const clientLoader = ({ request, params }: Route.ClientLoaderArgs) =>
+  loadSpending(request, params.bookId);
 
 export const shouldRevalidate = keepUnderModal;
 

@@ -1,10 +1,10 @@
 import { BudgetForm } from "../../../../components/budgets/budget-form";
 import { ModalPage } from "../../../../components/modal-page";
 import { useBook } from "../../../../lib/book";
-import { saveBudget } from "../../../../lib/budget-form.server";
+import { saveBudget } from "../../../../lib/budget-form";
 import type { Route } from "./+types/new-budget";
 
-export const action = ({ request, params }: Route.ActionArgs) => saveBudget(request, params.bookId);
+export const clientAction = ({ request, params }: Route.ClientActionArgs) => saveBudget(request, params.bookId);
 
 export default function NewBudget({ actionData }: Route.ComponentProps) {
   return (
