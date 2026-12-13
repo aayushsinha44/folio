@@ -9,7 +9,7 @@ variable "workers" {
 }
 
 variable "databases" {
-  description = "The app's D1 databases: name to location hint."
+  description = "The app's D1 databases: name to location hint, such as apac. Null for one that was imported."
   type        = map(string)
   default     = {}
 }

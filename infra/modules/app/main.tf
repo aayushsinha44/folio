@@ -36,10 +36,7 @@ resource "cloudflare_d1_database" "main" {
     mode = "disabled"
   }
 
-  # The hint only counts when a database is created, and Cloudflare does not report it back.
-  # Without ignoring it, an imported database would be replaced.
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [primary_location_hint]
   }
 }

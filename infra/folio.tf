@@ -3,7 +3,9 @@ module "folio" {
 
   account_id = var.account_id
   workers    = ["folio-api", "folio-web"]
-  databases  = { "folio-db" = "apac" }
+  # No location hint: the database already exists, and Cloudflare does not report where the
+  # hint put it. Setting one on an imported database would replace it.
+  databases = { "folio-db" = null }
 }
 
 # These already exist in Cloudflare. A state that does not know them adopts them, instead of
