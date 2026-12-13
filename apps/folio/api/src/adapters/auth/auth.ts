@@ -10,11 +10,13 @@ type Options = {
   secret: string;
   google: { clientId: string; clientSecret: string };
   sessionDays: number;
+  /** Called for each new user, however they signed up. */
+  signedUp: () => void;
   /** Welcomes a new user. `confirmUrl` is set if they still have to confirm their address. */
   welcome: (user: { name: string; email: string }, confirmUrl?: string) => Promise<void>;
 };
 
-export const createAuth = ({ db, baseURL, secret, google, sessionDays, welcome }: Options) =>
+export const createAuth = ({ db, baseURL, secret, google, sessionDays, signedUp, welcome }: Options) =>
   betterAuth({
     baseURL,
     secret,
@@ -36,6 +38,7 @@ export const createAuth = ({ db, baseURL, secret, google, sessionDays, welcome }
         create: {
           // Google has already confirmed the address. Others are welcomed by the email above.
           after: async (user) => {
+            signedUp();
             if (user.emailVerified) await welcome(user);
           },
         },
