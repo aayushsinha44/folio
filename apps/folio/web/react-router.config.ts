@@ -5,4 +5,6 @@ export default {
   ssr: false,
   // The browser knows every route from the start, so opening one never waits to look it up.
   routeDiscovery: { mode: "initial" },
+  // Pages share one JS file, so their loaders and actions need no files of their own.
+  splitRouteModules: false,
 } satisfies Config;
