@@ -1,31 +1,48 @@
 # Foundry
 
-Apps on Cloudflare, in one repository, with one Terraform project for their infrastructure. TypeScript.
+A home for my apps on Cloudflare. They live in one repository, share their building blocks, and have their infrastructure managed by one Terraform project.
+
+## Apps
+
+| App | What it does | Live at |
+|---|---|---|
+| [Folio](apps/folio/README.md) | Track expenses with the people you share them with, set budgets and see where the money goes | [folio.aayushsinha.me](https://folio.aayushsinha.me) |
+
+## What is in here
 
 | Path | What it is |
 |---|---|
-| [`apps/folio`](apps/folio/README.md) | Folio: shared expenses, budgets and reports |
-| `packages/ui` | Reusable React components |
+| `apps/<app>` | Everything about one app: its Workers, shared code and docs |
+| `packages/ui` | React components any app can use (`@foundry/ui`) |
 | `infra` | Terraform: what each app needs in Cloudflare |
+| `docs` | One-time setup for the repository |
+| `.github` | Checks, the Terraform pipeline and one deploy per app |
+
+**Built with** TypeScript, Cloudflare Workers, D1 and R2, Terraform, [pnpm](https://pnpm.io) and [moon](https://moonrepo.dev).
 
 ## Set up
+
+You need [nvm](https://github.com/nvm-sh/nvm) and [pnpm](https://pnpm.io/installation).
 
 ```bash
 nvm install
 pnpm install
 ```
 
-Then see the app's README.
+Then follow the app's README to run it.
 
 ## Tasks
 
-pnpm installs packages, [moon](https://moonrepo.dev) runs tasks. Tasks shared by several projects are in `.moon/tasks`, the rest in each project's `moon.yml`.
+pnpm installs packages, moon runs tasks. Tasks shared by several projects are in `.moon/tasks`, the rest in each project's `moon.yml`. Projects carry their app's name, such as `folio-api`.
 
-`pnpm moon run :typecheck :test :build` checks everything, skipping what has not changed.
+| Command | Does |
+|---|---|
+| `pnpm moon run :typecheck :test :build` | Checks everything, skipping what has not changed |
+| `pnpm moon run infra:validate` | Checks the Terraform files. Needs Terraform installed |
 
-## Deployment
+## Delivery
 
-Do [docs/cloudflare-setup.md](docs/cloudflare-setup.md) once, and each app's own setup. GitHub Actions does the rest:
+GitHub Actions does the work:
 
 | Workflow | Runs when | Does |
 |---|---|---|
@@ -33,10 +50,14 @@ Do [docs/cloudflare-setup.md](docs/cloudflare-setup.md) once, and each app's own
 | Infra | `infra/` changes | Shows the Terraform plan on a pull request, applies it on `main` |
 | Deploy Folio | Folio or something it is built from changes on `main` | Checks, migrates the database, deploys the API and the web app |
 
-Change infrastructure and code in separate pull requests. When code needs something new in Cloudflare, merge the infrastructure first and wait for it to apply: the two workflows do not wait for each other.
+Change infrastructure and code in separate pull requests. When code needs something new in Cloudflare, merge the infrastructure first and wait for it to apply: the workflows do not wait for each other.
+
+Terraform creates the resources and Wrangler deploys the code. Terraform runs only in GitHub Actions, with its state in the `foundry-terraform-state` R2 bucket.
+
+To set this up in a Cloudflare account of your own, follow [docs/cloudflare-setup.md](docs/cloudflare-setup.md) once, then each app's setup.
 
 ## Adding an app
 
 1. In one pull request, add `infra/<app>.tf`, using `modules/app`. Start its Cloudflare resources and secrets with its name.
-2. In the next, put its projects in `apps/<app>/`, each with `id: "<app>-<project>"` in its `moon.yml`.
+2. In the next, put its projects in `apps/<app>/`, each with `id: "<app>-<project>"` in its `moon.yml`, and add its `README.md` and `AGENTS.md`.
 3. Copy `.github/workflows/deploy-folio.yml` to `deploy-<app>.yml` and change the names and paths.
