@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "digest-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    // The newest posts to take from each source in a run.
+    "POSTS_PER_SOURCE": 5
+  },
+  // Every 6 hours.
+  "triggers": { "crons": ["0 */6 * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "digest-db", "migrations_dir": "migrations" }
+  ]
+}
