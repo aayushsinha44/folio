@@ -16,6 +16,7 @@ Paths here are from this folder.
 
 - Routes load data and compose components. Generic components live in `../../packages/ui`, app-specific ones in `web/app/components`.
 - No server-side rendering: the app runs in the browser (`ssr: false`), so routes use `clientLoader` and `clientAction`. The web Worker only serves files and passes `/api/*` to the API through the service binding. The owner chose this so that moving around feels faster.
+- The build makes one JS file and one CSS file for the whole app (`vite.config.ts`). React Router still adds a tiny file for each route, which only points into it.
 - Each API call from the browser is a slow round trip. Keep loaders running in parallel: no middleware, and no loader that waits for another's request when it can use what is already there (`lib/book.ts`).
 - Call the API through `lib/api.ts`, so that changes empty the book cache and an ended session goes to sign-in.
 - Installable as an app on phones. Online only: no offline storage or sync.
