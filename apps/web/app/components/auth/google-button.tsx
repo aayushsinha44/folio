@@ -11,7 +11,6 @@ export function GoogleButton() {
     <Form
       method="post"
       action="/sign-in/google"
-      reloadDocument
       className="grid"
       onSubmit={() => setLeaving(true)}
     >

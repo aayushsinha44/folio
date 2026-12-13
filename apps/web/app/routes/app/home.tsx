@@ -3,28 +3,28 @@ import { buttonClass, Emoji, EmptyState } from "@folio/ui";
 import { BookOpen, Plus } from "lucide-react";
 import { Link, Outlet, redirect } from "react-router";
 import { BookList } from "../../components/books/book-list";
-import { load } from "../../lib/api.server";
+import { load } from "../../lib/api";
 import { keepUnderModal } from "../../lib/pages";
-import { forgetPage, getRememberedPage } from "../../lib/return-to.server";
-import { userContext } from "../../lib/user-context";
+import { takeRememberedPage } from "../../lib/return-to";
+import { useUser } from "../../lib/user-context";
 import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your books");
 
 /** Every sign-in ends here, so this is where people are sent on to the page they wanted. */
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const page = await getRememberedPage(request);
-  if (page) throw redirect(page, { headers: await forgetPage() });
-
-  const books = await load<Book[]>(request, "/api/books");
-  const [firstName] = context.get(userContext).name.split(" ");
-  return { books, firstName };
+export async function clientLoader() {
+  // Loaded first: without a session this goes to sign-in, and the page stays remembered.
+  const books = await load<Book[]>("/api/books");
+  const page = takeRememberedPage();
+  if (page) throw redirect(page);
+  return books;
 }
 
 export const shouldRevalidate = keepUnderModal;
 
-export default function Home({ loaderData: { books, firstName } }: Route.ComponentProps) {
+export default function Home({ loaderData: books }: Route.ComponentProps) {
+  const [firstName] = useUser().name.split(" ");
   const newBook = (
     <Link to="/home/new" prefetch="render" className={buttonClass()}>
       <Plus className="size-4" />

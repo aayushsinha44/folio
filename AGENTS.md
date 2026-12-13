@@ -36,7 +36,9 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 ## Web
 
 - Routes load data and compose components. Generic components live in `packages/ui`, app-specific ones in `apps/web/app/components`.
-- Only server code (`*.server.ts`, loaders, actions) calls the API, through the service binding.
+- No server-side rendering: the app runs in the browser (`ssr: false`), so routes use `clientLoader` and `clientAction`. The web Worker only serves files and passes `/api/*` to the API through the service binding. The owner chose this so that moving around feels faster.
+- Each API call from the browser is a slow round trip. Keep loaders running in parallel: no middleware, and no loader that waits for another's request when it can use what is already there (`lib/book.ts`).
+- Call the API through `lib/api.ts`, so that changes empty the book cache and an ended session goes to sign-in.
 - Installable as an app on phones. Online only: no offline storage or sync.
 
 ## Packages
@@ -46,7 +48,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 ## Stack decisions
 
-- Hono, Drizzle, D1, React Router (SSR), Tailwind.
+- Hono, Drizzle, D1, React Router (SPA), Tailwind.
 - Login: Better Auth, with Google and with email and password. Tables: `users`, `sessions`, `accounts` (how a user signs in) and `verifications`. The last two are required by Better Auth.
 - A session is one device. Its token is our own JWT, stored in `sessions` and in an `HttpOnly` cookie. Signing out deletes the row. It lasts `SESSION_DAYS`, set in `apps/api/wrangler.jsonc`.
 - Put pages that need a signed-in user inside `routes/app/layout.tsx`, and API routes behind `requireUser`.
@@ -57,7 +59,6 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives.
 - The app is public and anyone can sign up: use dummy data only for now. Every push to `main` deploys.
 - Wrangler owns Worker settings such as the public address and logs, so Terraform ignores them.
-- `@cloudflare/vite-plugin` stays on v1 for now: v2 was released in December 2026 and replaces `wrangler.jsonc` with a new format.
 
 ## Secrets
 

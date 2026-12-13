@@ -4,7 +4,7 @@ import { Extras } from "../components/landing/extras";
 import { Features } from "../components/landing/features";
 import { Hero, SignUpLink } from "../components/landing/hero";
 import { SiteHeader } from "../components/site-header";
-import { getUser } from "../lib/auth.server";
+import { getUser } from "../lib/auth";
 import { APP_NAME } from "../lib/app-name";
 import type { Route } from "./+types/landing";
 
@@ -16,8 +16,8 @@ export const meta: Route.MetaFunction = () => [
   },
 ];
 
-export async function loader({ request }: Route.LoaderArgs) {
-  if (await getUser(request)) throw redirect("/home");
+export async function clientLoader() {
+  if (await getUser()) throw redirect("/home");
   return null;
 }
 

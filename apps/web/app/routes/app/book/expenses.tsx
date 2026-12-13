@@ -10,10 +10,11 @@ import { ExpensePages } from "../../../components/expenses/expense-pages";
 import { ExpenseTable } from "../../../components/expenses/expense-table";
 import { useBook } from "../../../lib/book";
 import { keepUnderModal } from "../../../lib/pages";
-import { loadExpenses } from "../../../lib/period.server";
+import { loadExpenses } from "../../../lib/period";
 import type { Route } from "./+types/expenses";
 
-export const loader = ({ request, context }: Route.LoaderArgs) => loadExpenses(request, context);
+export const clientLoader = ({ request, params }: Route.ClientLoaderArgs) =>
+  loadExpenses(request, params.bookId);
 
 export const shouldRevalidate = keepUnderModal;
 

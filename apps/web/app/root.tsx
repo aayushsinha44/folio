@@ -5,15 +5,16 @@ import {
   Links,
   type LinksFunction,
   Meta,
+  type MetaFunction,
   Outlet,
   Scripts,
   ScrollRestoration,
 } from "react-router";
 import { FlashMessage } from "./components/flash-message";
+import { PageSkeleton } from "./components/page-skeleton";
 import { ProgressBar } from "./components/progress-bar";
 import { APP_NAME } from "./lib/app-name";
-import { useTheme } from "./lib/theme";
-import { readTheme } from "./lib/theme.server";
+import { themeScript } from "./lib/theme";
 import type { Route } from "./+types/root";
 import "./app.css";
 
@@ -23,14 +24,15 @@ export const links: LinksFunction = () => [
   { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
 ];
 
-export const loader = async ({ request }: Route.LoaderArgs) => ({ theme: await readTheme(request) });
+/** Pages give their own title. */
+export const meta: MetaFunction = () => [{ title: APP_NAME }];
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { chosen } = useTheme();
-
   return (
-    <html lang="en" data-theme={chosen}>
+    // The theme script may add `data-theme` before React starts.
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#4f46e5" />
@@ -44,6 +46,15 @@ export function Layout({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
+  );
+}
+
+/** Shown while the first page loads. */
+export function HydrateFallback() {
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageSkeleton />
+    </main>
   );
 }
 

@@ -1,12 +1,13 @@
 import { toSettings } from "@folio/shared";
-import { bookContext } from "../../../../lib/book";
-import { timezoneContext, todayIn } from "../../../../lib/timezone";
-import { download } from "../../../../lib/transfer/download.server";
+import { getBook } from "../../../../lib/book";
+import { today } from "../../../../lib/today";
+import { download } from "../../../../lib/transfer/download";
 import type { Route } from "./+types/export-settings";
 
-export function loader({ context }: Route.LoaderArgs) {
-  const book = context.get(bookContext);
+/** Saves the file instead of showing a page. */
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  const book = await getBook(params.bookId);
   const content = JSON.stringify(toSettings(book), null, 2);
-  const today = todayIn(context.get(timezoneContext));
-  return download(content, "application/json", book.name, `settings-${today}.json`);
+  download(content, "application/json", book.name, `settings-${today()}.json`);
+  return null;
 }

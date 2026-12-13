@@ -2,13 +2,11 @@ import { index, layout, type RouteConfig, route } from "@react-router/dev/routes
 
 export default [
   index("routes/landing.tsx"),
-  route("theme", "routes/theme.ts"),
   route("sign-in", "routes/auth/sign-in.tsx"),
   route("sign-in/google", "routes/auth/sign-in-google.ts"),
   route("sign-up", "routes/auth/sign-up.tsx"),
   route("sign-out", "routes/auth/sign-out.ts"),
-  route("api/auth/verify-email", "routes/auth/verify-email.ts"),
-  route("api/auth/callback/google", "routes/auth/google-callback.ts"),
+  route("email-confirmed", "routes/auth/email-confirmed.ts"),
   layout("routes/app/layout.tsx", { id: "app" }, [
     // A route inside another page opens as a modal over it.
     route("home", "routes/app/home.tsx", [

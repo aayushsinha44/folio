@@ -2,14 +2,14 @@ import { Emoji } from "@folio/ui";
 import { Link, useSearchParams } from "react-router";
 import { AuthForm } from "../../components/auth/auth-form";
 import { AuthPage } from "../../components/auth/auth-page";
-import { authenticate } from "../../lib/auth.server";
+import { authenticate } from "../../lib/auth";
 import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = () => titleOf("Sign in");
 
-export async function action({ request }: Route.ActionArgs) {
-  return authenticate(request, "sign-in/email", Object.fromEntries(await request.formData()));
+export async function clientAction({ request }: Route.ClientActionArgs) {
+  return authenticate("sign-in/email", Object.fromEntries(await request.formData()));
 }
 
 const googleError = (code: string | null) => {
