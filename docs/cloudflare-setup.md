@@ -13,7 +13,7 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 ## 2. Create an API token
 
-Create an API token limited to this account. It needs all five permissions:
+Create an API token limited to this account. It needs all of these permissions. The last five are for the zone `aayushsinha.me`:
 
 | Permission | Access |
 |---|---|
@@ -21,7 +21,11 @@ Create an API token limited to this account. It needs all five permissions:
 | D1 | Edit |
 | Workers R2 Storage | Edit |
 | Secrets Store | Edit |
-| Workers Routes, for the zone `aayushsinha.me` | Edit |
+| Workers Routes | Edit |
+| Zone | Read |
+| Zone WAF | Edit |
+| Single Redirect | Edit |
+| Transform Rules | Edit |
 
 Cloudflare shows the token, an S3 access key ID and an S3 secret access key. Copy all three now, because they are shown only once. You do not need the S3 endpoint: it is built from the account ID.
 
