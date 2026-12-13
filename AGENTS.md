@@ -46,6 +46,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Change infrastructure and code in separate pull requests, and merge the infrastructure first when code depends on it.
 - A pull request that changes `infra/` shows the plan. Read it before merging, because `main` applies it.
 - Workflows: `ci.yml` checks everything, `infra.yml` runs only for `infra/`, and each app has a `deploy-<app>.yml` that runs only for what it is built from. When an app gains a new input outside those paths, add it there.
+- Alerts go through `modules/alerts`, by email. An alert reads a dataset that the app writes, so this is the one case where the code is merged first.
 - Never rename or move a resource without a `moved` block, or Terraform destroys it and creates another. Workers and databases have `prevent_destroy`.
 
 ## Secrets
