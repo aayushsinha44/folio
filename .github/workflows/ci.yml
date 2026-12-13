@@ -33,10 +33,13 @@ jobs:
   # and --ignore-ci-checks opts in.
   infra:
     needs: check
-    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    # A pull request shows the plan, and main applies it. Forks get no secrets, so are skipped.
+    if: >-
+      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
+      (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    # One run at a time, so two runs never write the Terraform state together.
-    concurrency: infra
+    # One run at a time for each branch, so two runs on main never write the state together.
+    concurrency: infra-${{ github.ref }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -48,8 +51,8 @@ jobs:
         with:
           terraform_version: 1.17.3
       - run: pnpm install --frozen-lockfile
-      - name: Create the state bucket if missing, then apply Terraform
-        run: pnpm moon exec infra:apply --ignore-ci-checks
+      - name: Plan or apply Terraform
+        run: pnpm moon exec infra:${{ github.ref == 'refs/heads/main' && 'apply' || 'plan' }} --ignore-ci-checks
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -59,7 +62,7 @@ jobs:
 
   deploy:
     needs: infra
-    # Runs only after infra, so only on main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: deploy
     env:
@@ -72,9 +75,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Migrate the database
-        run: pnpm moon exec api:db-migrate-remote --ignore-ci-checks
-      - name: Deploy the API
-        run: pnpm moon exec api:deploy --ignore-ci-checks
-      - name: Deploy the web app
-        run: pnpm moon exec web:deploy --ignore-ci-checks
+      - name: Migrate Folio's database
+        run: pnpm moon exec folio-api:db-migrate-remote --ignore-ci-checks
+      - name: Deploy Folio's API
+        run: pnpm moon exec folio-api:deploy --ignore-ci-checks
+      - name: Deploy Folio's web app
+        run: pnpm moon exec folio-web:deploy --ignore-ci-checks

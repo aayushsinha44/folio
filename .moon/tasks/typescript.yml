@@ -6,6 +6,7 @@ inheritedBy:
 implicitInputs:
   - "/tsconfig.*.json"
   - "/packages/*/src/**/*"
+  - "/apps/*/shared/src/**/*"
 
 tasks:
   typecheck:

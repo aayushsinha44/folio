@@ -1,6 +1,6 @@
 # Cloudflare setup
 
-Do this once. After that, GitHub Actions creates and updates all the infrastructure.
+Do this once for the repository. Names starting with `folio` are Folio's. After that, GitHub Actions creates and updates all the infrastructure.
 
 ## 1. Prepare Cloudflare
 
@@ -8,7 +8,7 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 1. Create a separate account for this project, such as `folio`. This keeps it isolated from your other projects. Switch to it. A shared account also works: everything this project creates is named `folio-` or `FOLIO_`.
 2. Open **R2** and activate it. It may ask for a payment method.
-3. Open **Secrets Store** and create a store if there is none. Put its ID in `apps/api/wrangler.jsonc`.
+3. Open **Secrets Store** and create a store if there is none. Put its ID in `apps/folio/api/wrangler.jsonc`.
 4. Copy the **account ID**.
 
 ## 2. Create an API token
@@ -49,7 +49,7 @@ The **deploy** job then migrates the database and publishes both Workers.
 In the Cloudflare dashboard, open **Secrets Store** and create these secrets, with the scope `workers`. Deploying fails until they exist:
 
 - `FOLIO_BETTER_AUTH_SECRET`: a random value. Generate it with `openssl rand -base64 32`.
-- `FOLIO_GOOGLE_CLIENT_ID` and `FOLIO_GOOGLE_CLIENT_SECRET`: see [google-login.md](google-login.md).
+- `FOLIO_GOOGLE_CLIENT_ID` and `FOLIO_GOOGLE_CLIENT_SECRET`: see [google-login.md](../apps/folio/docs/google-login.md).
 
 Cloudflare never shows a value again after you save it, so keep a copy in your password manager.
 

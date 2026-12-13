@@ -1,0 +1,53 @@
+import { budgetName } from "@folio/shared";
+import { ConfirmButton } from "@foundry/ui";
+import { Trash2 } from "lucide-react";
+import { Form, Navigate } from "react-router";
+import { BudgetForm } from "../../../../components/budgets/budget-form";
+import { ModalPage } from "../../../../components/modal-page";
+import { send } from "../../../../lib/api";
+import { useBook } from "../../../../lib/book";
+import { saveBudget } from "../../../../lib/budget-form";
+import { redirectWithFlash } from "../../../../lib/flash";
+import type { Route } from "./+types/edit-budget";
+
+export async function clientAction({ request, params }: Route.ClientActionArgs) {
+  if (request.method !== "DELETE") return saveBudget(request, params.bookId);
+
+  const path = `/api/books/${params.bookId}/budgets/${params.targetId}`;
+  return (
+    (await send(path, { method: "DELETE" })) ?? redirectWithFlash(
+      `/books/${params.bookId}/budgets${new URL(request.url).search}`,
+      "👍",
+      "Budget removed",
+    )
+  );
+}
+
+export default function EditBudget({ params, actionData }: Route.ComponentProps) {
+  const book = useBook();
+  const budget = book.budgets.find(({ targetId }) => targetId === params.targetId);
+  if (!budget) return <Navigate to=".." replace />;
+
+  const name = budgetName(budget);
+
+  return (
+    <ModalPage
+      title={`Budget for ${name}`}
+      description="A new amount also applies to earlier periods."
+      error={actionData?.error}
+    >
+      <BudgetForm book={book} budget={budget} />
+      <div className="grid">
+        <ConfirmButton
+          label="Remove budget"
+          icon={<Trash2 className="size-4" />}
+          variant="quiet"
+          title={`Remove the budget for ${name}?`}
+          text="Your expenses stay as they are. Only the limit is removed."
+        >
+          {(buttons) => <Form method="delete">{buttons}</Form>}
+        </ConfirmButton>
+      </div>
+    </ModalPage>
+  );
+}
