@@ -61,4 +61,5 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 
 - Anyone can open a pull request, and CI runs its code. Never use `pull_request_target`, `workflow_run` or a self-hosted runner, and never give a job for pull requests a secret that can change something.
 - Treat a stranger's branch as untrusted: read the diff before checking it out, installing it or opening it with an agent.
-- Pin each action to a commit, with its version in a comment. Dependabot updates them.
+- Pin each action to a commit, with its version in a comment.
+- Dependabot proposes updates to actions, packages and the Terraform provider. Merging one deploys or applies it, so read what changed first. For the provider, run the Infra workflow on its branch to see the plan.

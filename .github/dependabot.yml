@@ -1,13 +1,32 @@
-# Actions are pinned to a commit, so something has to update them.
+# Proposes updates to everything that is pinned: actions, packages and the Terraform provider.
+# The cooldown skips new releases, as a hijacked one is usually found within days.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: monthly
-    # A hijacked release is usually found within days.
     cooldown:
       default-days: 7
     groups:
       actions:
         patterns: ["*"]
+
+  # One pull request for all small updates, and one for each major version.
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      packages:
+        update-types: [minor, patch]
+
+  # These pull requests show no plan. Run the Infra workflow on their branch to see it.
+  - package-ecosystem: terraform
+    directory: "/infra"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
