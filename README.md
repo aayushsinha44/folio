@@ -25,15 +25,18 @@ pnpm installs packages, [moon](https://moonrepo.dev) runs tasks. Tasks shared by
 
 ## Deployment
 
-Do [docs/cloudflare-setup.md](docs/cloudflare-setup.md) once, and each app's own setup. GitHub Actions does the rest. It checks every pull request and shows what Terraform would change. On `main` it then:
+Do [docs/cloudflare-setup.md](docs/cloudflare-setup.md) once, and each app's own setup. GitHub Actions does the rest:
 
-1. Creates the R2 bucket for Terraform state, if it is missing
-2. Applies Terraform
-3. Migrates and deploys each app
+| Workflow | Runs when | Does |
+|---|---|---|
+| CI | Anything changes | Checks everything |
+| Infra | `infra/` changes | Shows the Terraform plan on a pull request, applies it on `main` |
+| Deploy Folio | Folio or something it is built from changes on `main` | Checks, migrates the database, deploys the API and the web app |
+
+Change infrastructure and code in separate pull requests. When code needs something new in Cloudflare, merge the infrastructure first and wait for it to apply: the two workflows do not wait for each other.
 
 ## Adding an app
 
-1. Put its projects in `apps/<app>/`, each with `id: "<app>-<project>"` in its `moon.yml`.
-2. Add `infra/<app>.tf`, using `modules/app`.
-3. Add its deploy steps to `.github/workflows/ci.yml`.
-4. Start its Cloudflare resources and secrets with its name.
+1. In one pull request, add `infra/<app>.tf`, using `modules/app`. Start its Cloudflare resources and secrets with its name.
+2. In the next, put its projects in `apps/<app>/`, each with `id: "<app>-<project>"` in its `moon.yml`.
+3. Copy `.github/workflows/deploy-folio.yml` to `deploy-<app>.yml` and change the names and paths.

@@ -32,7 +32,7 @@ Paths here are from this folder.
 - A session is one device. Its token is our own JWT, stored in `sessions` and in an `HttpOnly` cookie. Signing out deletes the row. It lasts `SESSION_DAYS`, set in `api/wrangler.jsonc`.
 - Put pages that need a signed-in user inside `routes/app/layout.tsx`, and API routes behind `requireUser`.
 - The session says only who the user is. Check access to books in the database on every request.
-- The app is public and anyone can sign up: use dummy data only for now. Every push to `main` deploys.
+- The app is public and anyone can sign up: use dummy data only for now. A push to `main` that changes Folio deploys it.
 
 ## Product decisions
 

@@ -40,9 +40,9 @@ In the repository, under **Settings → Secrets and variables → Actions**:
 
 ## 4. Run it
 
-Push to `main`, or re-run the latest CI run on `main`. The **infra** job creates the state bucket, two Workers, the database and the app's secrets. Running it again is safe: it only applies what changed.
+Under **Actions**, open the **Infra** workflow and choose **Run workflow** on `main`. It creates the state bucket, two Workers, the database and the app's secrets. Running it again is safe: it only applies what changed.
 
-The **deploy** job then migrates the database and publishes both Workers.
+Then run **Deploy Folio** the same way. It migrates the database and publishes both Workers.
 
 ## 5. Set the secrets
 

@@ -1,0 +1,43 @@
+# Runs only when the infrastructure changes. A pull request shows the plan, and main applies it.
+name: Infra
+
+on:
+  pull_request:
+    paths: &paths
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    # Forks get no secrets, so their pull requests cannot plan. Skipped, rather than failed.
+    if: >-
+      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    # One run at a time for each branch, so two runs on main never write the state together.
+    concurrency: infra-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # moon compares a pull request with main.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      # moon skips these in CI, and --ignore-ci-checks opts in.
+      - name: Plan or apply Terraform
+        run: pnpm moon exec infra:${{ github.ref == 'refs/heads/main' && 'apply' || 'plan' }} --ignore-ci-checks
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TF_VAR_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_ENDPOINT_URL_S3: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
