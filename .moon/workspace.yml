@@ -1,5 +1,6 @@
 projects:
-  - "apps/*"
+  - "infra"
+  - "apps/*/*/moon.yml"
   - "packages/*"
 vcs:
   defaultBranch: "main"

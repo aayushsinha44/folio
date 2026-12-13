@@ -1,0 +1,14 @@
+# What every workflow needs after checking out.
+name: Set up
+description: Installs pnpm, Node and the packages
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash

@@ -1,0 +1,18 @@
+language: "terraform"
+layer: "application"
+
+tasks:
+  validate:
+    script: "terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate"
+    inputs: ["**/*.tf", ".terraform.lock.hcl"]
+  # Creates the R2 bucket for Terraform state if it does not exist yet.
+  create-state-bucket:
+    script: "pnpm exec wrangler r2 bucket info folio-terraform-state || pnpm exec wrangler r2 bucket create folio-terraform-state --location apac"
+    preset: "utility"
+  plan:
+    script: "terraform init -input=false && terraform plan -input=false"
+    preset: "utility"
+  apply:
+    script: "terraform init -input=false && terraform apply -auto-approve -input=false"
+    deps: ["create-state-bucket"]
+    preset: "utility"

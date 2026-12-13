@@ -1,0 +1,45 @@
+# Deploys Folio when something it is built from changes on main. Each app has a workflow like this.
+name: Deploy Folio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/folio/**"
+      - "!apps/folio/**/*.md"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig*.json"
+      - ".nvmrc"
+      - ".moon/**"
+      - ".github/actions/**"
+      - ".github/workflows/deploy-folio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    concurrency: deploy-folio
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      # moon skips these in CI, and --ignore-ci-checks opts in.
+      - name: Migrate the database
+        run: pnpm moon exec folio-api:db-migrate-remote --ignore-ci-checks
+      - name: Deploy the API
+        run: pnpm moon exec folio-api:deploy --ignore-ci-checks
+      - name: Deploy the web app
+        run: pnpm moon exec folio-web:deploy --ignore-ci-checks
