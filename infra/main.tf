@@ -13,9 +13,8 @@ terraform {
 
   # State lives in Cloudflare R2, which speaks the S3 API. The create-state-bucket
   # task creates the bucket. Endpoint and keys come from AWS_* variables set in CI.
-  # The bucket keeps its first name, because renaming it means moving the state.
   backend "s3" {
-    bucket                      = "folio-terraform-state"
+    bucket                      = "foundry-terraform-state"
     key                         = "terraform.tfstate"
     region                      = "auto"
     use_path_style              = true

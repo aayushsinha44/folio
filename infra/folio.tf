@@ -6,19 +6,19 @@ module "folio" {
   databases  = { "folio-db" = "apac" }
 }
 
-# Folio existed before the module. These tell Terraform that the resources it already
-# tracks now live at new addresses, so it keeps them instead of creating new ones.
-moved {
-  from = cloudflare_worker.main["folio-api"]
-  to   = module.folio.cloudflare_worker.main["folio-api"]
+# These already exist in Cloudflare. A state that does not know them adopts them, instead of
+# creating them again. They can go once the state holds all three.
+import {
+  to = module.folio.cloudflare_worker.main["folio-api"]
+  id = "${var.account_id}/e88d2b16d18b44cda4659f7fa18d373c"
 }
 
-moved {
-  from = cloudflare_worker.main["folio-web"]
-  to   = module.folio.cloudflare_worker.main["folio-web"]
+import {
+  to = module.folio.cloudflare_worker.main["folio-web"]
+  id = "${var.account_id}/034786736c5a4eb49b41056b60c34da2"
 }
 
-moved {
-  from = cloudflare_d1_database.main
-  to   = module.folio.cloudflare_d1_database.main["folio-db"]
+import {
+  to = module.folio.cloudflare_d1_database.main["folio-db"]
+  id = "${var.account_id}/9ff2b93f-eacf-41b4-85a7-10c633b386f3"
 }
