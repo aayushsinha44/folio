@@ -31,16 +31,32 @@ Cloudflare shows the token, an S3 access key ID and an S3 secret access key. Cop
 
 A token created from the R2 page may cover only R2. Check that it also has the others.
 
+Then create a second token the same way for showing plans on pull requests. Give it **Read** instead of Edit everywhere, and leave out Secrets Store and Workers Routes.
+
 ## 3. Add them to GitHub
 
-In the repository, under **Settings → Secrets and variables → Actions**:
+In the repository, under **Settings → Environments**, create two environments:
 
-| Name | Kind | Value |
+| Environment | Token | Deployment branches |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | Secret | The token |
-| `R2_ACCESS_KEY_ID` | Secret | The S3 access key ID |
-| `R2_SECRET_ACCESS_KEY` | Secret | The S3 secret access key |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable | The account ID |
+| `production` | The first, which can edit | Selected branches: only `main` |
+| `plan` | The second, which can only read | No restriction |
+
+Add these **environment secrets** to both, each with the values of its own token:
+
+| Name | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | The token |
+| `R2_ACCESS_KEY_ID` | The S3 access key ID |
+| `R2_SECRET_ACCESS_KEY` | The S3 secret access key |
+
+Do not add them as repository secrets: a workflow on any branch can read those. The account ID is not a secret. Add it under **Settings → Secrets and variables → Actions → Variables** as `CLOUDFLARE_ACCOUNT_ID`.
+
+Then protect the repository, as anyone can open a pull request:
+
+- **Settings → Rules:** on `main`, require a pull request and the status check `check`.
+- **Settings → Actions → General:** require approval for all external contributors, and require actions to be pinned to a commit.
+- **Settings → Advanced Security:** turn on Dependabot alerts and private vulnerability reporting.
 
 ## 4. Run it
 
