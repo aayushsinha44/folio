@@ -33,3 +33,15 @@ variable "account_id" {
   description = "Cloudflare account ID"
   type        = string
 }
+
+# Not in this repository, because it is public.
+variable "alert_email" {
+  description = "Address that gets alerts"
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = strcontains(var.alert_email, "@")
+    error_message = "Add ALERT_EMAIL to both GitHub environments, see docs/cloudflare-setup.md."
+  }
+}

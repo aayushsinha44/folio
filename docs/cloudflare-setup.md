@@ -21,6 +21,7 @@ Create an API token limited to this account. It needs all of these permissions. 
 | D1 | Edit |
 | Workers R2 Storage | Edit |
 | Secrets Store | Edit |
+| Notifications | Edit |
 | Workers Routes | Edit |
 | Zone | Read |
 | Zone WAF | Edit |
@@ -49,6 +50,7 @@ Add these **environment secrets** to both, each with the values of its own token
 | `CLOUDFLARE_API_TOKEN` | The token |
 | `R2_ACCESS_KEY_ID` | The S3 access key ID |
 | `R2_SECRET_ACCESS_KEY` | The S3 secret access key |
+| `ALERT_EMAIL` | The address that gets alerts. The same in both |
 
 Do not add them as repository secrets: a workflow on any branch can read those. The account ID is not a secret. Add it under **Settings → Secrets and variables → Actions → Variables** as `CLOUDFLARE_ACCOUNT_ID`.
 
