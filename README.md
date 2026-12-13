@@ -7,6 +7,7 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 | App | What it does | Live at |
 |---|---|---|
 | [Folio](apps/folio/README.md) | Track expenses with the people you share them with, set budgets and see where the money goes | [folio.aayushsinha.me](https://folio.aayushsinha.me) |
+| [Digest](apps/digest/README.md) | Collect new posts from engineering, AI and tech blogs | Not deployed yet |
 
 ## What is in here
 

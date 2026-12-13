@@ -1,0 +1,23 @@
+id: "digest-api"
+language: "typescript"
+layer: "application"
+
+tasks:
+  # Collect posts by opening http://localhost:8788/__scheduled
+  dev:
+    command: "wrangler dev --port 8788 --test-scheduled"
+    deps: ["db-migrate"]
+  test:
+    command: "vitest run"
+  build:
+    command: "wrangler deploy --dry-run --outdir dist"
+    outputs: ["dist"]
+  db-generate:
+    command: "drizzle-kit generate"
+    preset: "utility"
+  db-migrate:
+    command: "wrangler d1 migrations apply DB --local"
+    preset: "utility"
+  db-migrate-remote:
+    command: "wrangler d1 migrations apply DB --remote"
+    preset: "utility"
