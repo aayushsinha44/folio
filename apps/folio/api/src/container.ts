@@ -11,6 +11,7 @@ import { budgetAlertEmail } from "./adapters/email/budget-alert";
 import { CloudflareEmailSender } from "./adapters/email/cloudflare-email-sender";
 import { inviteEmail } from "./adapters/email/invite";
 import { welcomeEmail } from "./adapters/email/welcome";
+import { AnalyticsEngineMetrics } from "./adapters/metrics/analytics-engine-metrics";
 import { CreateBook } from "./application/create-book";
 import { DeleteBook } from "./application/delete-book";
 import { EmailInvite } from "./application/email-invite";
@@ -39,6 +40,7 @@ export async function createContainer(env: Env, origin: string) {
   const budgets = new DrizzleBudgetRepository(db);
   const emails = new CloudflareEmailSender(env.EMAIL, env.EMAIL_FROM);
   const expenses = new DrizzleExpenseRepository(db);
+  const metrics = new AnalyticsEngineMetrics(env.EVENTS);
   const people = new DrizzlePersonRepository(db);
   const labels = new DrizzleLabelRepository(db);
 
@@ -51,6 +53,7 @@ export async function createContainer(env: Env, origin: string) {
       secret,
       google: { clientId, clientSecret },
       sessionDays: env.SESSION_DAYS,
+      signedUp: () => metrics.record("signup"),
       // Signing up must work even when the email does not.
       welcome: ({ name, email }, confirmUrl) =>
         welcomeEmail({ appUrl: origin, name, confirmUrl })
@@ -62,7 +65,7 @@ export async function createContainer(env: Env, origin: string) {
     expenses,
     people,
     users: new DrizzleUserRepository(db),
-    createBook: new CreateBook(books, budgets),
+    createBook: new CreateBook(books, budgets, metrics),
     deleteBook: new DeleteBook(books),
     emailInvite: new EmailInvite(people, emails, (content) =>
       inviteEmail({ appUrl: origin, ...content }),
@@ -70,12 +73,12 @@ export async function createContainer(env: Env, origin: string) {
     getBookDetails: new GetBookDetails(people, labels, budgets),
     getInvite,
     getReport: new GetReport(expenses),
-    importExpenses: new ImportExpenses(people, expenses, labels),
+    importExpenses: new ImportExpenses(people, expenses, labels, metrics),
     importSettings: new ImportSettings(books, people, labels, budgets),
     joinBook: new JoinBook(getInvite, people, books),
     listExpenses: new ListExpenses(expenses),
     removePerson: new RemovePerson(people, expenses, budgets),
-    saveExpense: new SaveExpense(people, expenses, labels),
+    saveExpense: new SaveExpense(people, expenses, labels, metrics),
     sendBudgetAlerts: new SendBudgetAlerts(
       new DrizzleAlertRepository(db, budgets),
       expenses,

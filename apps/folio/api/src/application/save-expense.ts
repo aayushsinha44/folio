@@ -2,6 +2,7 @@ import type { ExpenseInput } from "@folio/shared";
 import { AppError } from "../domain/app-error";
 import type { ExpenseRepository } from "./ports/expense-repository";
 import type { LabelRepository } from "./ports/label-repository";
+import type { Metrics } from "./ports/metrics";
 import type { PersonRepository } from "./ports/person-repository";
 
 type Target = { bookId: string; userId: string; expenseId?: string };
@@ -12,6 +13,7 @@ export class SaveExpense {
     private people: PersonRepository,
     private expenses: ExpenseRepository,
     private labels: LabelRepository,
+    private metrics: Metrics,
   ) {}
 
   async execute({ bookId, userId, expenseId }: Target, { category, tags, ...input }: ExpenseInput) {
@@ -31,6 +33,7 @@ export class SaveExpense {
     const id = expenseId ?? crypto.randomUUID();
 
     await this.expenses.save({ ...input, id, bookId, createdBy: userId, categoryId, tagIds });
+    if (!expenseId) this.metrics.record("expense_added");
     return { id };
   }
 }

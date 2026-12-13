@@ -12,6 +12,12 @@ Paths here are from this folder.
 - Add ports only at real boundaries: database, auth, email.
 - Test use cases with in-memory adapters, and routes with `test/client.ts`, which uses a temporary database.
 
+## Metrics
+
+- Metrics go to Workers Analytics Engine, which keeps them for three months: `folio_requests` has each API request (`record-request.ts`) and `folio_events` what people do (`ports/metrics.ts`). For exact or older numbers, query `created_at` in D1.
+- Never record names, emails, ids or real paths, which hold invite tokens.
+- Alerts are in `infra/folio.tf` and read columns by position. Only add columns at the end, and never reorder them.
+
 ## Web
 
 - Routes load data and compose components. Generic components live in `../../packages/ui`, app-specific ones in `web/app/components`.

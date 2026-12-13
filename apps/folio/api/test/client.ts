@@ -9,12 +9,16 @@ const secret = (value: string) => ({ get: async () => value });
 export async function createClient() {
   const sent: { to: string; subject: string; html: string; text: string }[] = [];
   const send = async (email: (typeof sent)[number]) => void sent.push(email);
+  const requests: AnalyticsEngineDataPoint[] = [];
+  const events: AnalyticsEngineDataPoint[] = [];
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = {
     ...platform.env,
     BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
+    REQUESTS: { writeDataPoint: (point: AnalyticsEngineDataPoint) => void requests.push(point) },
+    EVENTS: { writeDataPoint: (point: AnalyticsEngineDataPoint) => void events.push(point) },
     EMAIL: { send },
     EMAIL_LIMIT: { limit: async () => ({ success: true }) },
   } as unknown as Env;
@@ -24,7 +28,7 @@ export async function createClient() {
     await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
   }
 
-  let requests = 0;
+  let calls = 0;
   type Options = { method?: string; body?: object; cookie?: string };
 
   const request = (path: string, { method, body, cookie = "" }: Options = {}) =>
@@ -37,7 +41,7 @@ export async function createClient() {
           Origin: origin,
           Cookie: cookie,
           // A new address each time, so tests do not hit the login rate limit.
-          "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
+          "CF-Connecting-IP": `10.0.0.${++calls % 250}`,
         },
         body: body && JSON.stringify(body),
       },
@@ -53,7 +57,7 @@ export async function createClient() {
 
   const restoreEmail = () => Object.assign(env.EMAIL, { send });
 
-  return { request, signUp, env, sent, restoreEmail, db: env.DB, dispose: platform.dispose };
+  return { request, signUp, env, sent, requests, events, restoreEmail, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

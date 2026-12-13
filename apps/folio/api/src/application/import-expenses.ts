@@ -2,6 +2,7 @@ import { type ImportedExpense, type ImportResult, newExpenses } from "@folio/sha
 import { addMissingPeople } from "./add-missing-people";
 import type { ExpenseRepository } from "./ports/expense-repository";
 import type { LabelRepository } from "./ports/label-repository";
+import type { Metrics } from "./ports/metrics";
 import type { PersonRepository } from "./ports/person-repository";
 
 /** Adds expenses from a file, with any people, categories and tags the book does not have. */
@@ -10,6 +11,7 @@ export class ImportExpenses {
     private people: PersonRepository,
     private expenses: ExpenseRepository,
     private labels: LabelRepository,
+    private metrics: Metrics,
   ) {}
 
   async execute(bookId: string, userId: string, imported: ImportedExpense[]): Promise<ImportResult> {
@@ -36,6 +38,7 @@ export class ImportExpenses {
         tagIds: [...new Set(expense.tags.map((tag) => tags.get(tag.toLowerCase())!))],
       })),
     );
+    this.metrics.record("expense_added", added.length);
     return result;
   }
 
