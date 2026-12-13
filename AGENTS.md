@@ -41,7 +41,7 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 ## Infrastructure
 
 - Terraform creates Cloudflare resources. Wrangler deploys Worker code and owns Worker settings such as the public address and logs, so Terraform ignores them. Keep names in `infra/` and `wrangler.jsonc` the same.
-- Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives. It is called `folio-terraform-state` for every app.
+- Terraform runs only in GitHub Actions, with its state in R2. CI creates that bucket, because Terraform cannot create the place its own state lives. It is `foundry-terraform-state`, shared by every app.
 - Change infrastructure and code in separate pull requests, and merge the infrastructure first when code depends on it.
 - A pull request that changes `infra/` shows the plan. Read it before merging, because `main` applies it.
 - Workflows: `ci.yml` checks everything, `infra.yml` runs only for `infra/`, and each app has a `deploy-<app>.yml` that runs only for what it is built from. When an app gains a new input outside those paths, add it there.
