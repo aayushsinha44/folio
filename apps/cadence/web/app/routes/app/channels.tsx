@@ -1,5 +1,5 @@
 import type { Channel } from "@cadence/shared";
-import { Alert, Card, ConfirmButton, EmptyState, redirectWithFlash } from "@foundry/ui";
+import { Alert, buttonClass, Card, Chip, ConfirmButton, EmptyState, redirectWithFlash } from "@foundry/ui";
 import { Radio, Unlink } from "lucide-react";
 import { Form, useSearchParams } from "react-router";
 import { ChannelLabel } from "../../components/channels/channel-label";
@@ -33,23 +33,33 @@ export default function Channels({ loaderData: channels, actionData }: Route.Com
         <Card flush>
           <ul className="divide-y divide-line">
             {channels.map((channel) => (
-              <li key={channel.id} className="flex items-center justify-between gap-4 px-5 py-3">
-                <ChannelLabel channel={channel} />
-                <ConfirmButton
-                  label="Unlink"
-                  size="small"
-                  icon={<Unlink className="size-4" />}
-                  title={`Unlink ${channel.name}?`}
-                  text="Drafts stop going to it. To link it again, use the buttons below. To remove Cadence's access entirely, also remove it in the platform's settings."
-                >
-                  {(buttons) => (
-                    <Form method="delete">
-                      <input type="hidden" name="channelId" value={channel.id} />
-                      <input type="hidden" name="name" value={channel.name} />
-                      {buttons}
-                    </Form>
-                  )}
-                </ConfirmButton>
+              <li key={channel.id} className="space-y-3 px-5 py-3">
+                <div className="flex items-center justify-between gap-4">
+                  <ChannelLabel channel={channel} />
+                  <ConfirmButton
+                    label="Unlink"
+                    size="small"
+                    icon={<Unlink className="size-4" />}
+                    title={`Unlink ${channel.name}?`}
+                    text="Drafts stop going to it. To link it again, use the buttons below. To remove Cadence's access entirely, also remove it in the platform's settings."
+                  >
+                    {(buttons) => (
+                      <Form method="delete">
+                        <input type="hidden" name="channelId" value={channel.id} />
+                        <input type="hidden" name="name" value={channel.name} />
+                        {buttons}
+                      </Form>
+                    )}
+                  </ConfirmButton>
+                </div>
+                {channel.status === "revoked" && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Chip tone="danger">Needs linking again</Chip>
+                    <a href={`/api/channels/${channel.platform}/connect`} className={buttonClass({ size: "small" })}>
+                      Link again
+                    </a>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

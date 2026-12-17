@@ -15,14 +15,19 @@ export const postRoutes = new Hono<AppEnv>()
   )
   .get("/:id", async (c) => {
     const post = await c.var.container.posts.find(c.var.user.id, c.req.param("id"));
-    const file = post && (await c.var.container.media.find(c.var.user.id, post.videoId));
-    if (!post || !file) throw new AppError("not_found", "This post no longer exists.");
-    const { userId, key, uploadId, ...video } = file;
+    if (!post) throw new AppError("not_found", "This post no longer exists.");
+    // Null once the post is out on every channel, as the video is then deleted.
+    const file = await c.var.container.media.find(c.var.user.id, post.videoId);
+    const video = file ? (({ userId, key, uploadId, ...rest }) => rest)(file) : null;
     return c.json({ ...post, video });
   })
   .put("/:id", validPost, async (c) =>
     c.json(await c.var.container.savePost.execute(c.var.user.id, c.req.param("id"), c.req.valid("json"))),
   )
+  .post("/:id/retry", async (c) => {
+    await c.var.container.retryPost.execute(c.var.user.id, c.req.param("id"));
+    return c.body(null, 204);
+  })
   .delete("/:id", async (c) => {
     await c.var.container.deletePost.execute(c.var.user.id, c.req.param("id"));
     return c.body(null, 204);

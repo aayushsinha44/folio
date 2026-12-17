@@ -1,4 +1,5 @@
 import { type Channel, mediaUrl, type Post } from "@cadence/shared";
+import { GoesOut, TargetStatus } from "./target-status";
 import { Card, Chip } from "@foundry/ui";
 import { Clapperboard } from "lucide-react";
 import { Link } from "react-router";
@@ -22,11 +23,14 @@ export function PostList({ posts, channels }: { posts: Post[]; channels: Channel
               )}
               <div className="min-w-0 space-y-1.5">
                 <p className="truncate font-medium">{post.title}</p>
+                <GoesOut post={post} />
                 <p className="flex flex-wrap items-center gap-1.5">
-                  {post.targets.map(({ channelId }) => (
-                    <Chip key={channelId}>{nameOf(channelId)}</Chip>
+                  {post.targets.map((target) => (
+                    <span key={target.channelId} className="flex items-center gap-1">
+                      <Chip>{nameOf(target.channelId)}</Chip>
+                      <TargetStatus target={target} />
+                    </span>
                   ))}
-                  <Chip tone="brand">Draft</Chip>
                 </p>
               </div>
             </Link>

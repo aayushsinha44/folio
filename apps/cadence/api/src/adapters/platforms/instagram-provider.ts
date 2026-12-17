@@ -1,5 +1,6 @@
 import { AppError } from "@foundry/api";
-import type { ChannelProvider } from "../../application/ports/channel-provider";
+import type { ChannelProvider, Tokens } from "../../application/ports/channel-provider";
+import { answerOf } from "./platform-error";
 import { readJson } from "./read-json";
 
 type Credentials = { appId: () => Promise<string>; appSecret: () => Promise<string>; configId: string };
@@ -26,6 +27,13 @@ export class InstagramProvider implements ChannelProvider {
       state,
     });
     return `https://www.facebook.com/dialog/oauth?${params}`;
+  }
+
+  /** The system-user token does not expire by time, so renewing only checks that Meta still accepts it. */
+  async renew({ accessToken, expiresAt }: Tokens) {
+    const params = new URLSearchParams({ fields: "id", access_token: accessToken });
+    await answerOf(await fetch(`${GRAPH}/me/assigned_instagram_accounts?${params}`), "Instagram");
+    return { accessToken, expiresAt };
   }
 
   async link(code: string, redirectUri: string) {

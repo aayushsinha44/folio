@@ -4,9 +4,11 @@ export interface PostRepository {
   list(userId: string): Promise<Post[]>;
   /** Only the user's own. */
   find(userId: string, id: string): Promise<Post | undefined>;
-  /** Creates the post, or replaces it and its platforms. */
-  save(userId: string, id: string, post: PostInput): Promise<void>;
+  /** Creates the post, or replaces it and its channels, which are scheduled if it has a time. */
+  save(userId: string, id: string, post: PostInput, publishAt: Date | null): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Schedules the post's failed channels again, for the scheduler's next run. */
+  retryFailed(id: string, now: Date): Promise<void>;
   /** Whether one of the user's posts uses this file. */
   usesMedia(userId: string, mediaId: string): Promise<boolean>;
 }

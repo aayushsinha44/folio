@@ -97,8 +97,9 @@ export default function Privacy() {
       </LegalSection>
       <LegalSection title="How long it is kept, and deleting it">
         <p>
-          Your account and what you scheduled are kept until you ask for them to be deleted. Videos are
-          only needed until they are posted, and may be removed after that. The owner may delete any
+          Your account and what you scheduled are kept until you ask for them to be deleted. A video is
+          deleted from storage once it is posted to every channel it was for, and only its thumbnail
+          is kept. The owner may delete any
           account or data at any time, as the app is not a service.
         </p>
         <p>

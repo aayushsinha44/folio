@@ -16,6 +16,11 @@ export class DrizzleMediaRepository implements MediaRepository {
     return row && (row satisfies StoredMedia);
   }
 
+  async findById(id: string) {
+    const [row] = await this.db.select().from(media).where(eq(media.id, id));
+    return row && (row satisfies StoredMedia);
+  }
+
   async markReady(id: string, video?: VideoInfo) {
     await this.db.update(media).set({ status: "ready", uploadId: null, ...video }).where(eq(media.id, id));
   }

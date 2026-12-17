@@ -26,7 +26,7 @@ test("a linked YouTube channel is listed, without its tokens, which are stored e
   expect(response.headers.get("location")).toBe("/channels");
   expect(decodeURIComponent(response.headers.get("set-cookie") ?? "")).toContain("Asha Cooks is linked");
   expect(await (await asha("/api/channels")).json()).toEqual([
-    { id: expect.any(String), platform: "youtube", name: "Asha Cooks", handle: "@ashacooks", avatarUrl: "https://yt.example/a.jpg" },
+    { id: expect.any(String), platform: "youtube", name: "Asha Cooks", handle: "@ashacooks", avatarUrl: "https://yt.example/a.jpg", status: "linked" },
   ]);
 
   const row = await client.db.prepare("SELECT access_token, refresh_token FROM channels").first<Record<string, string>>();
@@ -91,7 +91,7 @@ test("unlinking takes the channel off posts, and nobody else can unlink it", asy
   const other = await client.signUp("Omar");
   const { youtube, instagram } = await linkBoth(lena);
   const post = {
-    title: "Morning", description: "", tags: [], madeWithAi: false, videoId: await upload(lena, "video"), thumbnailId: null,
+    title: "Morning", description: "", tags: [], madeWithAi: false, when: { type: "draft" }, videoId: await upload(lena, "video"), thumbnailId: null,
     targets: [
       { channelId: youtube, platform: "youtube", settings: { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true } },
       { channelId: instagram, platform: "instagram", settings: { caption: "", shareToFeed: true } },

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Media } from "./media";
+import { whenSchema } from "./schedule";
 import { captionProblem, defaultCaption, youtubeCategories, youtubePrivacy, youtubeTagsLength } from "./platforms";
 
 const noAngles = (text: string) => !/[<>]/.test(text);
@@ -38,6 +39,7 @@ export const postSchema = z
       .refine((tags) => youtubeTagsLength(tags) <= 500, "Tags add up to more than YouTube's 500 characters"),
     /** Shown as a label on both platforms. */
     madeWithAi: answer("Say whether the video was made or changed with AI"),
+    when: whenSchema,
     /** The channels it goes to, each with its platform's settings. */
     targets: z
       .array(targetSchema)
@@ -56,10 +58,27 @@ export type YoutubeSettings = z.infer<typeof youtubeSettingsSchema>;
 export type InstagramSettings = z.infer<typeof instagramSettingsSchema>;
 export type Target = z.infer<typeof targetSchema>;
 
-export type Post = PostInput & { id: string; createdAt: string };
+/** Where a post is on one channel. It is posted once, and cannot change while or after it is. */
+export const targetStatuses = ["draft", "scheduled", "posting", "processing", "published", "failed"] as const;
+export type TargetStatus = (typeof targetStatuses)[number];
 
-/** A post with what is known about its video, for editing it. */
-export type PostWithVideo = Post & { video: Media };
+/** A post on one channel, with how far it got: its live address once published, or why it failed. */
+export type TargetState = Target & { status: TargetStatus; url: string | null; error: string | null };
+
+export type Post = Omit<PostInput, "when" | "targets"> & {
+  id: string;
+  createdAt: string;
+  /** When it goes out. Null for a draft. */
+  publishAt: string | null;
+  targets: TargetState[];
+};
+
+/** A post that has started going out on a channel can no longer change. */
+export const isLocked = (post: Pick<Post, "targets">) =>
+  post.targets.some(({ status }) => status === "posting" || status === "processing" || status === "published");
+
+/** A post with what is known about its video, for editing it. No video once it is out on every channel. */
+export type PostWithVideo = Post & { video: Media | null };
 
 /** The caption that goes to an Instagram channel. */
 export const captionOf = ({ description, tags }: Pick<PostInput, "description" | "tags">, settings: InstagramSettings) =>
