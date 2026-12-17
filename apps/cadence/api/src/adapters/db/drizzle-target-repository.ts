@@ -73,10 +73,20 @@ export class DrizzleTargetRepository implements TargetRepository {
     return rows.length > 0 && rows.every(({ status }) => status === "published");
   }
 
-  async failStuck(startedBefore: Date, error: string) {
-    await this.db
+  async stuckPosting(startedBefore: Date) {
+    const rows = await this.db
+      .select({ id: postTargets.id })
+      .from(postTargets)
+      .where(and(eq(postTargets.status, "posting"), lt(postTargets.startedAt, startedBefore)));
+    return rows.map(({ id }) => id);
+  }
+
+  async failIfStuck(id: string, startedBefore: Date, error: string) {
+    const failed = await this.db
       .update(postTargets)
       .set({ status: "failed", error, updatedAt: new Date() })
-      .where(and(eq(postTargets.status, "posting"), lt(postTargets.startedAt, startedBefore)));
+      .where(and(eq(postTargets.id, id), eq(postTargets.status, "posting"), lt(postTargets.startedAt, startedBefore)))
+      .returning({ id: postTargets.id });
+    return failed.length > 0;
   }
 }

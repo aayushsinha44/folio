@@ -34,6 +34,8 @@ export interface TargetRepository {
   update(id: string, changes: TargetChanges): Promise<void>;
   /** Whether the post went out on every channel it was for. */
   allPublished(postId: string): Promise<boolean>;
-  /** Fails targets whose run stopped while posting before `startedBefore`, as trying again could post twice. */
-  failStuck(startedBefore: Date, error: string): Promise<void>;
+  /** Targets still posting since before `startedBefore`: their run stopped half-way. */
+  stuckPosting(startedBefore: Date): Promise<string[]>;
+  /** Fails the target if it is still posting since before `startedBefore`. True if it did. */
+  failIfStuck(id: string, startedBefore: Date, error: string): Promise<boolean>;
 }

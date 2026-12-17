@@ -10,14 +10,17 @@ import type { DueTarget, TargetRepository } from "./ports/target-repository";
 const CHECK_EVERY_SECONDS = 60;
 /** Checks before giving up on a video Instagram never finishes: about a quarter of an hour. */
 const MAX_CHECKS = 15;
+/** A post still posting this long after it was taken has stopped half-way, such as when the Worker crashed. */
+export const STUCK_AFTER_MS = 20 * 60 * 1000;
 /** Tries for a post that failed in a way worth trying again, such as the platform being down. */
 const MAX_ATTEMPTS = 3;
 const RETRY_AFTER_SECONDS = 60;
 
 /**
  * Does one message from the queue: publishes a channel's post, or checks once on Instagram's processing.
- * A message for a post that was taken, changed or is not due yet does nothing. Every channel goes on its
- * own, so one can fail while another works.
+ * A message for a post that was taken, changed or is not due yet does nothing, except for one that stopped
+ * half-way, which fails rather than being posted again, as part of it may be out already. Every channel
+ * goes on its own, so one can fail while another works.
  */
 export class PublishTarget {
   constructor(
@@ -32,7 +35,10 @@ export class PublishTarget {
   async handle(message: PublishMessage, now = new Date()) {
     const target =
       message.kind === "publish" ? await this.targets.claim(message.targetId, now) : await this.targets.findProcessing(message.targetId);
-    if (!target) return;
+    if (!target) {
+      if (message.kind === "publish") await this.failIfStuck(message.targetId, now);
+      return;
+    }
     const checks = message.kind === "check" ? message.checks : 0;
 
     try {
@@ -59,6 +65,14 @@ export class PublishTarget {
     } catch (thrown) {
       await this.fail(target, message, thrown);
     }
+  }
+
+  private async failIfStuck(id: string, now: Date) {
+    await this.targets.failIfStuck(
+      id,
+      new Date(now.getTime() - STUCK_AFTER_MS),
+      "Posting stopped half-way. Check the channel, then choose Try again.",
+    );
   }
 
   /** A failure worth trying again goes back on the queue for a minute later, up to 3 tries. Others fail for good. */

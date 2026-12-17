@@ -283,13 +283,30 @@ test("a video's public link works only signed and in time", async () => {
   expect((await client.request(`${signed.pathname}${signed.search}`)).status).toBe(404);
 });
 
-test("a post that stopped half-way is failed by the cron rather than posted twice", async () => {
+test("a post that stopped half-way is queued by the cron, and failed rather than posted twice", async () => {
   const { as, id } = await postWithBoth("Vik");
   client.queued.splice(0);
   await client.db.prepare("UPDATE post_targets SET status = 'posting', started_at = ? WHERE post_id = ?").bind(Date.now() - 30 * MINUTE, id).run();
 
   await runCron();
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["failed", "failed"]);
+  // The cron only queues. Nothing changed yet.
+  expect(client.queued.map(({ body }) => body.kind)).toEqual(["publish", "publish"]);
+  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["posting", "posting"]);
+
+  const calls = platformsThatWork();
+  await deliver();
+  expect(calls).toEqual([]);
+  const targets = await statusesOf(as, id);
+  expect(targets.map(({ status }) => status)).toEqual(["failed", "failed"]);
+  expect(targets[0]!.error).toBe("Posting stopped half-way. Check the channel, then choose Try again.");
+});
+
+test("a message for a post that is posting right now does nothing", async () => {
+  const { as, id } = await postWithBoth("Xan");
+  await client.db.prepare("UPDATE post_targets SET status = 'posting', started_at = ? WHERE post_id = ?").bind(Date.now(), id).run();
+
+  await deliver();
+  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["posting", "posting"]);
 });
 
 test("trying again sends only the failed channels at once, and the video goes once all are out", async () => {

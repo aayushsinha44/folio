@@ -10,7 +10,7 @@ Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://
 Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 database
             (app files)             │
                                     ├──▶ R2 bucket (videos until posted, thumbnails)
-                                    ├──▶ Queue ──▶ YouTube and Instagram (cron every 30 minutes as a safety net)
+                                    ├──▶ Queue ──▶ YouTube and Instagram (a cron every 30 minutes queues what is due)
                                     └──▶ Cloudflare Email Service
 ```
 
