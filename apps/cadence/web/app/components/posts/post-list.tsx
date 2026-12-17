@@ -1,10 +1,12 @@
-import { mediaUrl, type Post, platformIds, platforms } from "@cadence/shared";
+import { type Channel, mediaUrl, type Post } from "@cadence/shared";
 import { Card, Chip } from "@foundry/ui";
 import { Clapperboard } from "lucide-react";
 import { Link } from "react-router";
 
 /** The user's posts, newest first. */
-export function PostList({ posts }: { posts: Post[] }) {
+export function PostList({ posts, channels }: { posts: Post[]; channels: Channel[] }) {
+  const nameOf = (id: string) => channels.find((channel) => channel.id === id)?.name;
+
   return (
     <Card flush>
       <ul className="divide-y divide-line">
@@ -21,11 +23,9 @@ export function PostList({ posts }: { posts: Post[] }) {
               <div className="min-w-0 space-y-1.5">
                 <p className="truncate font-medium">{post.title}</p>
                 <p className="flex flex-wrap items-center gap-1.5">
-                  {platformIds
-                    .filter((platform) => post[platform])
-                    .map((platform) => (
-                      <Chip key={platform}>{platforms[platform].name}</Chip>
-                    ))}
+                  {post.targets.map(({ channelId }) => (
+                    <Chip key={channelId}>{nameOf(channelId)}</Chip>
+                  ))}
                   <Chip tone="brand">Draft</Chip>
                 </p>
               </div>

@@ -1,6 +1,7 @@
-import { type PostInput, platformIds, videoProblem } from "@cadence/shared";
+import { type PostInput, videoProblem } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import type { DeleteMedia } from "./delete-media";
+import type { ChannelRepository } from "./ports/channel-repository";
 import type { MediaRepository } from "./ports/media-repository";
 import type { PostRepository } from "./ports/post-repository";
 
@@ -10,6 +11,7 @@ export class SavePost {
     private posts: PostRepository,
     private media: MediaRepository,
     private deleteMedia: DeleteMedia,
+    private channels: ChannelRepository,
   ) {}
 
   async execute(userId: string, postId: string | undefined, input: PostInput) {
@@ -19,8 +21,13 @@ export class SavePost {
     const video = await this.readyFile(userId, input.videoId, "video");
     if (input.thumbnailId) await this.readyFile(userId, input.thumbnailId, "image");
 
-    for (const platform of platformIds) {
-      const problem = input[platform] && videoProblem(platform, video);
+    const linked = await this.channels.findMany(userId, input.targets.map(({ channelId }) => channelId));
+    for (const target of input.targets) {
+      const channel = linked.find(({ id }) => id === target.channelId);
+      if (channel?.platform !== target.platform) {
+        throw new AppError("invalid", "A channel you chose is no longer linked. Choose the channels again.");
+      }
+      const problem = videoProblem(target.platform, video);
       if (problem) throw new AppError("invalid", problem);
     }
 

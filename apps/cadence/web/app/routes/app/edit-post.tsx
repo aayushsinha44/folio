@@ -1,4 +1,4 @@
-import type { PostWithVideo } from "@cadence/shared";
+import type { Channel, PostWithVideo } from "@cadence/shared";
 import { BackLink, ConfirmButton, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form } from "react-router";
@@ -8,9 +8,12 @@ import { titleOf } from "../../lib/app-name";
 import { readPost } from "../../lib/post-form";
 import type { Route } from "./+types/edit-post";
 
-export const meta: Route.MetaFunction = ({ loaderData }) => titleOf(loaderData?.title ?? "Post");
+export const meta: Route.MetaFunction = ({ loaderData }) => titleOf(loaderData?.post.title ?? "Post");
 
-export const clientLoader = ({ params }: Route.ClientLoaderArgs) => load<PostWithVideo>(`/api/posts/${params.postId}`);
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  const [post, channels] = await Promise.all([load<PostWithVideo>(`/api/posts/${params.postId}`), load<Channel[]>("/api/channels")]);
+  return { post, channels };
+}
 
 /** POST saves the post, DELETE deletes it with its files. */
 export async function clientAction({ request, params }: Route.ClientActionArgs) {
@@ -27,7 +30,7 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
   return saved.error ? { error: saved.error } : redirectWithFlash("/home", "✨", "Your post is saved");
 }
 
-export default function EditPost({ loaderData: post, actionData }: Route.ComponentProps) {
+export default function EditPost({ loaderData: { post, channels }, actionData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <BackLink to="/home" label="Back to posts" />
@@ -45,7 +48,7 @@ export default function EditPost({ loaderData: post, actionData }: Route.Compone
           {(buttons) => <Form method="delete">{buttons}</Form>}
         </ConfirmButton>
       </div>
-      <PostForm key={post.id} post={post} error={actionData?.error} submitLabel="Save changes" />
+      <PostForm key={post.id} post={post} channels={channels} error={actionData?.error} submitLabel="Save changes" />
     </div>
   );
 }

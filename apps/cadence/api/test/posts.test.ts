@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createClient } from "./client";
+import { linkBoth } from "./link";
 import { upload } from "./upload";
 
 let client: Awaited<ReturnType<typeof createClient>>;
@@ -10,64 +11,88 @@ const youtube = { privacy: "public", categoryId: "22", madeForKids: false, notif
 const instagram = { caption: "", shareToFeed: true };
 const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning", "daily vlog"], madeWithAi: false };
 
-test("a post goes to the platforms chosen, each with its own settings", async () => {
+const targetsOf = (channels: { youtube: string; instagram: string }) => [
+  { channelId: channels.youtube, platform: "youtube", settings: youtube },
+  { channelId: channels.instagram, platform: "instagram", settings: instagram },
+];
+
+test("a post goes to the channels chosen, each with its platform's settings", async () => {
   const asha = await client.signUp("Asha");
-  const post = { ...details, videoId: await upload(asha, "video"), thumbnailId: await upload(asha, "image"), youtube, instagram };
+  const targets = targetsOf(await linkBoth(asha));
+  const post = { ...details, videoId: await upload(asha, "video"), thumbnailId: await upload(asha, "image"), targets };
 
   const created = await asha("/api/posts", { body: post });
   expect(created.status).toBe(201);
   const { id } = await created.json<{ id: string }>();
 
-  expect(await (await asha(`/api/posts/${id}`)).json()).toMatchObject({ id, ...post });
+  expect(await (await asha(`/api/posts/${id}`)).json()).toMatchObject({ id, ...post, targets: expect.arrayContaining(targets) });
   expect(await (await asha("/api/posts")).json()).toMatchObject([{ id, title: "Morning routine" }]);
 });
 
-test("a post needs a platform, and answers about AI and, for YouTube, kids", async () => {
+test("a post needs a channel, and answers about AI and, for YouTube, kids", async () => {
   const ravi = await client.signUp("Ravi");
-  const post = { ...details, videoId: await upload(ravi, "video"), thumbnailId: null, youtube, instagram: null };
+  const [yt] = targetsOf(await linkBoth(ravi));
+  const post = { ...details, videoId: await upload(ravi, "video"), thumbnailId: null, targets: [yt] };
 
-  const noPlatform = await ravi("/api/posts", { body: { ...post, youtube: null } });
+  const noChannel = await ravi("/api/posts", { body: { ...post, targets: [] } });
   const noAi = await ravi("/api/posts", { body: { ...post, madeWithAi: undefined } });
-  const noKids = await ravi("/api/posts", { body: { ...post, youtube: { ...youtube, madeForKids: undefined } } });
+  const noKids = await ravi("/api/posts", { body: { ...post, targets: [{ ...yt, settings: { ...youtube, madeForKids: undefined } }] } });
 
-  expect(await noPlatform.json()).toEqual({ message: "Choose at least one platform" });
+  expect(await noChannel.json()).toEqual({ message: "Choose at least one channel" });
   expect(await noAi.json()).toEqual({ message: "Say whether the video was made or changed with AI" });
   expect(await noKids.json()).toEqual({ message: "Say whether the video is made for kids" });
 });
 
 test("a caption over Instagram's limits is refused, even when it comes from the tags", async () => {
   const meera = await client.signUp("Meera");
+  const [, ig] = targetsOf(await linkBoth(meera));
   const tags = Array.from({ length: 31 }, (_, i) => `tag${i}`);
-  const post = { ...details, tags, videoId: await upload(meera, "video"), thumbnailId: null, youtube: null, instagram };
+  const post = { ...details, tags, videoId: await upload(meera, "video"), thumbnailId: null, targets: [ig] };
 
   const response = await meera("/api/posts", { body: post });
   expect(await response.json()).toEqual({ message: "Instagram captions can have 30 hashtags at most." });
 });
 
-test("someone else's video cannot be used, and their posts cannot be seen", async () => {
+test("someone else's video or channel cannot be used, and their posts cannot be seen", async () => {
   const kiran = await client.signUp("Kiran");
   const dev = await client.signUp("Dev");
-  const videoId = await upload(kiran, "video");
-  const post = { ...details, videoId, thumbnailId: null, youtube, instagram: null };
+  const kiranTargets = targetsOf(await linkBoth(kiran));
+  const devTargets = targetsOf(await linkBoth(dev));
+  const post = { ...details, videoId: await upload(kiran, "video"), thumbnailId: null, targets: kiranTargets };
 
-  expect((await dev("/api/posts", { body: post })).status).toBe(400);
+  expect((await dev("/api/posts", { body: { ...post, targets: devTargets } })).status).toBe(400);
+  const othersChannel = await kiran("/api/posts", { body: { ...post, targets: devTargets } });
+  expect(await othersChannel.json()).toEqual({ message: "A channel you chose is no longer linked. Choose the channels again." });
+
   const { id } = await (await kiran("/api/posts", { body: post })).json<{ id: string }>();
   expect((await dev(`/api/posts/${id}`)).status).toBe(404);
   expect((await dev(`/api/posts/${id}`, { method: "DELETE" })).status).toBe(404);
 });
 
+test("a channel must be on the platform its settings are for", async () => {
+  const nia = await client.signUp("Nia");
+  const channels = await linkBoth(nia);
+  const post = {
+    ...details, videoId: await upload(nia, "video"), thumbnailId: null,
+    targets: [{ channelId: channels.instagram, platform: "youtube", settings: youtube }],
+  };
+
+  expect((await nia("/api/posts", { body: post })).status).toBe(400);
+});
+
 test("changing the video throws the old one away, and deleting the post removes its files", async () => {
   const lena = await client.signUp("Lena");
+  const [yt, ig] = targetsOf(await linkBoth(lena));
   const first = await upload(lena, "video");
-  const post = { ...details, videoId: first, thumbnailId: null, youtube, instagram: null };
+  const post = { ...details, videoId: first, thumbnailId: null, targets: [yt] };
   const { id } = await (await lena("/api/posts", { body: post })).json<{ id: string }>();
 
   expect((await lena(`/api/media/${first}`, { method: "DELETE" })).status).toBe(409);
 
   const second = await upload(lena, "video");
-  expect((await lena(`/api/posts/${id}`, { method: "PUT", body: { ...post, videoId: second, instagram } })).status).toBe(200);
+  expect((await lena(`/api/posts/${id}`, { method: "PUT", body: { ...post, videoId: second, targets: [yt, ig] } })).status).toBe(200);
   expect((await lena(`/api/media/${first}/file`)).status).toBe(404);
-  expect(await (await lena(`/api/posts/${id}`)).json()).toMatchObject({ videoId: second, instagram });
+  expect(await (await lena(`/api/posts/${id}`)).json()).toMatchObject({ videoId: second, targets: expect.arrayContaining([yt, ig]) });
 
   expect((await lena(`/api/posts/${id}`, { method: "DELETE" })).status).toBe(204);
   expect((await lena(`/api/media/${second}/file`)).status).toBe(404);

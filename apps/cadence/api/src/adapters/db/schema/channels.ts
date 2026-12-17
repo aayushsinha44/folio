@@ -1,0 +1,26 @@
+import { platformIds } from "@cadence/shared";
+import { timestamp, timestamps } from "@foundry/auth";
+import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+/** An account the user linked on a platform. Tokens are encrypted with CADENCE_TOKEN_KEY. */
+export const channels = sqliteTable(
+  "channels",
+  {
+    id: text().primaryKey(),
+    userId: text().notNull(),
+    platform: text({ enum: platformIds }).notNull(),
+    /** The platform's own id for the account. */
+    externalId: text().notNull(),
+    name: text().notNull(),
+    handle: text(),
+    avatarUrl: text(),
+    accessToken: text().notNull(),
+    refreshToken: text(),
+    tokenExpiresAt: timestamp(),
+    ...timestamps,
+  },
+  (table) => [
+    index("channels_user_id").on(table.userId),
+    uniqueIndex("channels_user_account").on(table.userId, table.platform, table.externalId),
+  ],
+);

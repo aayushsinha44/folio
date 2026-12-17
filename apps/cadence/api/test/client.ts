@@ -15,6 +15,11 @@ export async function createClient() {
     BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
+    TOKEN_KEY: secret("test-token-key-that-is-long-enough"),
+    YOUTUBE_CLIENT_ID: secret("test-youtube-client-id"),
+    YOUTUBE_CLIENT_SECRET: secret("test-youtube-client-secret"),
+    INSTAGRAM_APP_ID: secret("test-instagram-app-id"),
+    INSTAGRAM_APP_SECRET: secret("test-instagram-app-secret"),
     EMAIL: { send: async (email: (typeof sent)[number]) => void sent.push(email) },
   } as unknown as Env;
 
@@ -67,8 +72,9 @@ export async function createClient() {
   /** Creates a user with a password, and returns a function that makes requests as them. */
   const signUp = async (name: string) => {
     const body = { name, email: `${name.toLowerCase()}@example.com`, password: "correct-horse" };
-    const cookie = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
-    return (path: string, options: Options = {}) => request(path, { ...options, cookie });
+    const session = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
+    return (path: string, { cookie, ...options }: Options = {}) =>
+      request(path, { ...options, cookie: [session, cookie].filter(Boolean).join("; ") });
   };
 
   return { request, signUp, signInWithGoogle, sent, db: env.DB, dispose: platform.dispose };

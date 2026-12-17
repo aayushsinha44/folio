@@ -22,6 +22,12 @@
   "secrets_store_secrets": [
     { "binding": "BETTER_AUTH_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_BETTER_AUTH_SECRET" },
     { "binding": "GOOGLE_CLIENT_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_ID" },
-    { "binding": "GOOGLE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_SECRET" }
+    { "binding": "GOOGLE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_SECRET" },
+    // Cadence's own, see docs/cloudflare.md, docs/youtube.md and docs/instagram.md.
+    { "binding": "TOKEN_KEY", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_TOKEN_KEY" },
+    { "binding": "YOUTUBE_CLIENT_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_YOUTUBE_CLIENT_ID" },
+    { "binding": "YOUTUBE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_YOUTUBE_CLIENT_SECRET" },
+    { "binding": "INSTAGRAM_APP_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_INSTAGRAM_APP_ID" },
+    { "binding": "INSTAGRAM_APP_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_INSTAGRAM_APP_SECRET" }
   ]
 }
