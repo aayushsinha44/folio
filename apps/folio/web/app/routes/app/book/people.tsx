@@ -1,11 +1,10 @@
 import { check, newPersonSchema } from "@folio/shared";
-import { Alert, Card } from "@foundry/ui";
+import { Alert, Card, redirectWithFlash } from "@foundry/ui";
 import { Outlet } from "react-router";
 import { PeopleList } from "../../../components/people/people-list";
 import { PersonForm } from "../../../components/people/person-form";
 import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
-import { redirectWithFlash } from "../../../lib/flash";
 import type { Route } from "./+types/people";
 
 /** POST adds a person, PUT turns their invite link on or off, DELETE removes them. */

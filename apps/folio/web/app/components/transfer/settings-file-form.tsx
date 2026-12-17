@@ -1,11 +1,10 @@
 import type { BookSettings } from "@folio/shared";
-import { Alert, FileField } from "@foundry/ui";
+import { Alert, FileField, SubmitButton } from "@foundry/ui";
 import { FileJson } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useSubmit } from "react-router";
 import { periodNames } from "../../lib/options";
 import { readSettingsFile } from "../../lib/transfer/settings-file";
-import { SubmitButton } from "../submit-button";
 
 type Chosen = Awaited<ReturnType<typeof readSettingsFile>>;
 

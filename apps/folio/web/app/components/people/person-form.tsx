@@ -1,7 +1,6 @@
-import { TextField } from "@foundry/ui";
+import { SubmitButton, TextField } from "@foundry/ui";
 import { UserPlus } from "lucide-react";
 import { Form } from "react-router";
-import { SubmitButton } from "../submit-button";
 
 export function PersonForm() {
   return (

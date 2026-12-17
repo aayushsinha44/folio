@@ -1,8 +1,7 @@
 import type { Person } from "@folio/shared";
-import { buttonClass, ConfirmButton, CopyButton } from "@foundry/ui";
+import { buttonClass, ConfirmButton, CopyButton, SubmitButton } from "@foundry/ui";
 import { Link2Off, Mail, Trash2 } from "lucide-react";
 import { Form, Link } from "react-router";
-import { SubmitButton } from "../submit-button";
 
 /** For someone who has not joined: invite them, share, email or turn off their link, or remove them. */
 export function PersonActions({ person, origin }: { person: Person; origin: string }) {

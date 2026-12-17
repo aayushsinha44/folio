@@ -1,12 +1,10 @@
 import { check, inviteEmailSchema } from "@folio/shared";
-import { TextField } from "@foundry/ui";
+import { redirectWithFlash, SubmitButton, TextField } from "@foundry/ui";
 import { Link2, Mail, Send } from "lucide-react";
 import { Form, Navigate } from "react-router";
 import { ModalPage } from "../../../components/modal-page";
-import { SubmitButton } from "../../../components/submit-button";
 import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
-import { redirectWithFlash } from "../../../lib/flash";
 import type { Route } from "./+types/invite-person";
 
 export async function clientAction({ request, params }: Route.ClientActionArgs) {

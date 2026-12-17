@@ -57,6 +57,11 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Config that is not sensitive goes under `vars` in `wrangler.jsonc`.
 - GitHub holds only what CI needs, in two environments: `production` can change Cloudflare and only `main` can use it, `plan` can only read. Never add a repository secret, because any branch can read those.
 
+## Email
+
+- Every app sends from `hello@aayushsinha.me`, and only from it: never from an app's own subdomain. Set it as `EMAIL_FROM` and the only entry of `allowed_sender_addresses` in the app's `wrangler.jsonc`. The sender's name is the app's.
+- Email Routing forwards `hello@` to the owner, and both are set up by hand in the dashboard, see [docs/email.md](docs/email.md). The owner's inbox never goes into this repository.
+
 ## Public repository
 
 - Anyone can open a pull request, and CI runs its code. Never use `pull_request_target`, `workflow_run` or a self-hosted runner, and never give a job for pull requests a secret that can change something.

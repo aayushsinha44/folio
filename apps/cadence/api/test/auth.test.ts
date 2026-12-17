@@ -42,10 +42,35 @@ test("signing out ends the session", async () => {
   expect((await client.request("/api/me", { cookie })).status).toBe(401);
 });
 
-test("there is no sign-in with a password", async () => {
-  const body = { name: "Asha", email: "asha@example.com", password: "correct-horse" };
+test("a new Google user is welcomed once, without having to confirm the address", async () => {
+  client.sent.length = 0;
+  const meera = { sub: "3", name: "Meera", email: "meera@example.com" };
+  await client.signInWithGoogle(meera);
+  await client.signInWithGoogle(meera);
 
-  expect((await client.request("/api/auth/sign-up/email", { body })).ok).toBe(false);
+  expect(client.sent.map(({ to, subject }) => [to, subject])).toEqual([["meera@example.com", "Welcome to Cadence"]]);
+  expect(client.sent[0]!.text).not.toContain("verify-email");
+});
+
+test("signing up with a password sends a link to confirm the address", async () => {
+  client.sent.length = 0;
+  const body = { name: "Asha", email: "asha@example.com", password: "correct-horse" };
+  const response = await client.request("/api/auth/sign-up/email", { body });
+
+  const me = await client.request("/api/me", { cookie: cookiesFrom(response) });
+  expect(await me.json()).toMatchObject({ name: "Asha", emailVerified: false });
+  expect(client.sent).toHaveLength(1);
+  expect(client.sent[0]).toMatchObject({ to: "asha@example.com", subject: "Welcome to Cadence, please confirm your email" });
+  expect(client.sent[0]!.text).toContain("verify-email");
+  // The name was typed by someone who has not proved the address is theirs.
+  expect(client.sent[0]!.text).not.toContain("Asha");
+});
+
+test("signing in with the password works, and a wrong one is rejected", async () => {
+  const email = "asha@example.com";
+
+  expect((await client.request("/api/auth/sign-in/email", { body: { email, password: "correct-horse" } })).status).toBe(200);
+  expect((await client.request("/api/auth/sign-in/email", { body: { email, password: "wrong-horse" } })).status).toBe(401);
 });
 
 test("refuses a change that another site makes the browser send", async () => {

@@ -10,8 +10,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
-import { themeScript } from "@foundry/ui";
-import { FlashMessage } from "./components/flash-message";
+import { FlashMessage, themeScript } from "@foundry/ui";
 import { PageSkeleton } from "./components/page-skeleton";
 import { ProgressBar } from "./components/progress-bar";
 import { APP_NAME } from "./lib/app-name";

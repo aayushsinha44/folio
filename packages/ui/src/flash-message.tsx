@@ -1,6 +1,6 @@
-import { Flash } from "@foundry/ui";
 import { type ComponentProps, useEffect, useState } from "react";
 import { useNavigation } from "react-router";
+import { Flash } from "./flash";
 
 const SHOWN_FOR = 3000;
 

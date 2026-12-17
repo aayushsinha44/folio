@@ -1,4 +1,4 @@
-import { ConfirmButton } from "@foundry/ui";
+import { ConfirmButton, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Navigate } from "react-router";
 import { ExpenseForm } from "../../../components/expenses/expense-form";
@@ -6,7 +6,6 @@ import { ModalPage } from "../../../components/modal-page";
 import { send } from "../../../lib/api";
 import { useBook, useExpenses } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form";
-import { redirectWithFlash } from "../../../lib/flash";
 import { filterNames } from "../../../lib/search";
 import type { Route } from "./+types/edit-expense";
 

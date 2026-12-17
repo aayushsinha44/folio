@@ -1,7 +1,7 @@
+import { redirectWithFlash } from "@foundry/ui";
 import { ModalPage } from "../../../../components/modal-page";
 import { SettingsFileForm } from "../../../../components/transfer/settings-file-form";
 import { send } from "../../../../lib/api";
-import { redirectWithFlash } from "../../../../lib/flash";
 import type { Route } from "./+types/import-settings";
 
 export async function clientAction({ request, params }: Route.ClientActionArgs) {

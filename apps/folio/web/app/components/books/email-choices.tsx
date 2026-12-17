@@ -1,10 +1,8 @@
-import { CheckField } from "@foundry/ui";
+import { CheckField, FormPage, SubmitButton } from "@foundry/ui";
 import { BellRing } from "lucide-react";
 import { Form, Link } from "react-router";
 import { useBook } from "../../lib/book";
 import { useUser } from "../../lib/user-context";
-import { FormPage } from "../form-page";
-import { SubmitButton } from "../submit-button";
 
 /** What the signed-in person gets by email from this book. */
 export function EmailChoices() {

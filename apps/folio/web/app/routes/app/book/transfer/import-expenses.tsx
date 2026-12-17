@@ -1,10 +1,10 @@
 import type { ImportResult } from "@folio/shared";
+import { redirectWithFlash } from "@foundry/ui";
 import { ModalPage } from "../../../../components/modal-page";
 import { ExpenseImportForm } from "../../../../components/transfer/expense-import-form";
 import { change } from "../../../../lib/api";
 import { useBook } from "../../../../lib/book";
 import { countExpenses } from "../../../../lib/count-expenses";
-import { redirectWithFlash } from "../../../../lib/flash";
 import type { Route } from "./+types/import-expenses";
 
 export async function clientAction({ request, params }: Route.ClientActionArgs) {

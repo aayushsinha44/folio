@@ -1,10 +1,13 @@
 import { pixelBasedPreset } from "react-email";
 
+/** An app's brand colours, as in its theme.css. `nightBrandInk` is the dark mode one. */
+export type Brand = { brand: string; brandInk: string; nightBrandInk: string };
+
 /**
  * The colours of packages/ui/src/theme.css, because email apps do not support CSS variables.
  * Give each element its dark colour too, such as "bg-canvas dark:bg-night-canvas".
  */
-export const theme = {
+export const emailTheme = ({ brand, brandInk, nightBrandInk }: Brand) => ({
   presets: [pixelBasedPreset],
   theme: {
     extend: {
@@ -15,8 +18,8 @@ export const theme = {
         line: "#e6e6ed",
         ink: "#17171c",
         muted: "#5d5d6b",
-        brand: "#4f46e5",
-        "brand-ink": "#4338ca",
+        brand,
+        "brand-ink": brandInk,
         "danger-ink": "#a31616",
         night: {
           canvas: "#0e0e13",
@@ -25,7 +28,7 @@ export const theme = {
           line: "#2c2c37",
           ink: "#f2f2f5",
           muted: "#a3a3b2",
-          "brand-ink": "#a5b4fc",
+          "brand-ink": nightBrandInk,
           "danger-ink": "#fca5a5",
         },
       },
@@ -34,4 +37,4 @@ export const theme = {
       },
     },
   },
-};
+});

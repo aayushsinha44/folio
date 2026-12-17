@@ -1,7 +1,7 @@
-import { AuthPage, Emoji, GoogleButton } from "@foundry/ui";
-import { redirect, useSearchParams } from "react-router";
+import { AuthForm, AuthPage, Emoji } from "@foundry/ui";
+import { Link, redirect, useSearchParams } from "react-router";
 import { APP_NAME, titleOf } from "../lib/app-name";
-import { getUser } from "../lib/auth";
+import { authenticate, getUser } from "../lib/auth";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = () => titleOf("Sign in");
@@ -11,7 +11,17 @@ export async function clientLoader() {
   return null;
 }
 
-export default function SignIn() {
+export async function clientAction({ request }: Route.ClientActionArgs) {
+  return authenticate("sign-in/email", Object.fromEntries(await request.formData()));
+}
+
+const googleError = (code: string | null) => {
+  if (!code) return undefined;
+  if (code === "account_not_linked") return "This email already has a password. Sign in with it instead.";
+  return "Google sign-in did not work. Please try again.";
+};
+
+export default function SignIn({ actionData }: Route.ComponentProps) {
   const [params] = useSearchParams();
 
   return (
@@ -19,13 +29,21 @@ export default function SignIn() {
       name={APP_NAME}
       title={
         <>
-          Welcome <Emoji wave>👋</Emoji>
+          Welcome back <Emoji wave>👋</Emoji>
         </>
       }
       subtitle="Sign in to schedule your posts."
-      error={params.has("error") ? "Google sign-in did not work. Please try again." : undefined}
+      error={actionData?.error ?? googleError(params.get("error"))}
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/sign-up" className="font-medium text-brand-ink hover:underline">
+            Create an account
+          </Link>
+        </>
+      }
     >
-      <GoogleButton />
+      <AuthForm submitLabel="Sign in" />
     </AuthPage>
   );
 }

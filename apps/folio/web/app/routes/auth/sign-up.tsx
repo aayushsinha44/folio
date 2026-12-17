@@ -1,8 +1,7 @@
+import { AuthForm, AuthPage } from "@foundry/ui";
 import { Link } from "react-router";
-import { AuthForm } from "../../components/auth/auth-form";
-import { AuthPage } from "../../components/auth/auth-page";
 import { authenticate } from "../../lib/auth";
-import { titleOf } from "../../lib/app-name";
+import { APP_NAME, titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/sign-up";
 
 export const meta: Route.MetaFunction = () => titleOf("Create an account");
@@ -15,6 +14,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 export default function SignUp({ actionData }: Route.ComponentProps) {
   return (
     <AuthPage
+      name={APP_NAME}
       title="Create your account"
       subtitle="Start tracking what you spend."
       error={actionData?.error}
@@ -27,7 +27,7 @@ export default function SignUp({ actionData }: Route.ComponentProps) {
         </>
       }
     >
-      <AuthForm submitLabel="Create account" isNew />
+      <AuthForm submitLabel="Create account" isNew nameHint="People you share a book with will see this." />
     </AuthPage>
   );
 }

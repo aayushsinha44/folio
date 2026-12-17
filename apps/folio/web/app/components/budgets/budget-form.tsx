@@ -1,11 +1,10 @@
 import type { BookDetails, Budget, BudgetKind } from "@folio/shared";
-import { CreatableField, SelectField } from "@foundry/ui";
+import { CreatableField, SelectField, SubmitButton } from "@foundry/ui";
 import { Hash, Shapes, Target, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Form } from "react-router";
 import { perPeriod } from "../../lib/budget";
 import { AmountField } from "../amount-field";
-import { SubmitButton } from "../submit-button";
 import { AlertLevelsField } from "./alert-levels-field";
 
 const kindOptions = [
