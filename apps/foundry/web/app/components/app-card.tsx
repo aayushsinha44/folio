@@ -1,7 +1,6 @@
-import { buttonClass, Card } from "@foundry/ui";
+import { buttonClass, Card, GithubMark } from "@foundry/ui";
 import { ArrowUpRight, Check } from "lucide-react";
 import type { App } from "../apps";
-import { GithubMark } from "./github-mark";
 
 /** One app: what it is, what it does, and links to it and to its code. */
 export function AppCard({ app }: { app: App }) {
