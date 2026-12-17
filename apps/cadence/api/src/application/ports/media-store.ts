@@ -10,4 +10,6 @@ export interface MediaStore {
   /** The file as a response, answering a range request with only that range. */
   serve(key: string, request: Request): Promise<Response | null>;
   delete(keys: string[]): Promise<void>;
+  /** The whole file, to send on to a platform. */
+  open(key: string): Promise<{ body: ReadableStream; size: number } | null>;
 }

@@ -1,24 +1,35 @@
+import { platforms } from "@cadence/shared";
 import { CloudflareEmailSender } from "@foundry/email";
 import { createAuth } from "./adapters/auth/auth";
 import { AesTokenCipher } from "./adapters/crypto/aes-token-cipher";
+import { HmacMediaLinks } from "./adapters/crypto/hmac-media-links";
 import { createDb } from "./adapters/db/db";
 import { DrizzleChannelRepository } from "./adapters/db/drizzle-channel-repository";
 import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
 import { DrizzlePostRepository } from "./adapters/db/drizzle-post-repository";
+import { DrizzleTargetRepository } from "./adapters/db/drizzle-target-repository";
+import { channelRevokedEmail } from "./adapters/email/channel-revoked";
 import { welcomeEmail } from "./adapters/email/welcome";
 import { InstagramProvider } from "./adapters/platforms/instagram-provider";
+import { InstagramPublisher } from "./adapters/platforms/instagram-publisher";
 import { YoutubeProvider } from "./adapters/platforms/youtube-provider";
+import { YoutubePublisher } from "./adapters/platforms/youtube-publisher";
 import { R2MediaStore } from "./adapters/storage/r2-media-store";
+import { AccessTokens } from "./application/access-tokens";
+import { CheckChannels } from "./application/check-channels";
 import { DeleteMedia } from "./application/delete-media";
 import { DeletePost } from "./application/delete-post";
 import { FinishUpload } from "./application/finish-upload";
 import { LinkChannel } from "./application/link-channel";
+import { PublishDue } from "./application/publish-due";
+import { RetryPost } from "./application/retry-post";
 import { SavePost } from "./application/save-post";
 import { StartUpload } from "./application/start-upload";
 import { UploadPart } from "./application/upload-part";
 
 /** Builds everything a request needs. `origin` is the address the user sees. */
-export async function createContainer(env: Env, origin: string) {
+/** `instagramPollMs` is Instagram's wait between checks on a video, shortened in tests. */
+export async function createContainer(env: Env, origin: string, { instagramPollMs }: { instagramPollMs?: number } = {}) {
   const [secret, clientId, clientSecret] = await Promise.all([
     env.BETTER_AUTH_SECRET.get(),
     env.GOOGLE_CLIENT_ID.get(),
@@ -41,6 +52,15 @@ export async function createContainer(env: Env, origin: string) {
     }),
   };
 
+  const tokenKey = env.TOKEN_KEY.get();
+  const cipher = new AesTokenCipher(tokenKey);
+  const mediaLinks = new HmacMediaLinks(tokenKey, env.APP_URL);
+  const tokens = new AccessTokens(providers, channels, cipher, async (channel) => {
+    const email = await channelRevokedEmail({ appUrl: env.APP_URL, channel: channel.name, platform: platforms[channel.platform].name });
+    await emails.send(channel.ownerEmail, email).catch(console.error);
+  });
+  const publishers = { youtube: new YoutubePublisher(store), instagram: new InstagramPublisher(mediaLinks, { pollMs: instagramPollMs }) };
+
   return {
     auth: createAuth({
       db,
@@ -56,13 +76,17 @@ export async function createContainer(env: Env, origin: string) {
     }),
     channels,
     providers,
-    linkChannel: new LinkChannel(providers, channels, new AesTokenCipher(env.TOKEN_KEY.get())),
+    linkChannel: new LinkChannel(providers, channels, cipher),
+    mediaLinks,
+    publishDue: new PublishDue(new DrizzleTargetRepository(db), media, tokens, publishers, deleteMedia),
+    checkChannels: new CheckChannels(channels, tokens),
     media,
     posts,
     store,
     deleteMedia,
     deletePost: new DeletePost(posts, media, deleteMedia),
     finishUpload: new FinishUpload(media, store),
+    retryPost: new RetryPost(posts, media),
     savePost: new SavePost(posts, media, deleteMedia, channels),
     startUpload: new StartUpload(media, store),
     uploadPart: new UploadPart(media, store),

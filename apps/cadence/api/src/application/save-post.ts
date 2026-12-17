@@ -1,4 +1,4 @@
-import { type PostInput, videoProblem } from "@cadence/shared";
+import { isLocked, type PostInput, scheduleProblem, videoProblem } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import type { DeleteMedia } from "./delete-media";
 import type { ChannelRepository } from "./ports/channel-repository";
@@ -17,6 +17,8 @@ export class SavePost {
   async execute(userId: string, postId: string | undefined, input: PostInput) {
     const before = postId ? await this.posts.find(userId, postId) : undefined;
     if (postId && !before) throw new AppError("not_found", "This post no longer exists.");
+    if (before && isLocked(before)) throw new AppError("conflict", "This post has started going out, so it can no longer change.");
+    const publishAt = publishTimeOf(input.when);
 
     const video = await this.readyFile(userId, input.videoId, "video");
     if (input.thumbnailId) await this.readyFile(userId, input.thumbnailId, "image");
@@ -32,7 +34,7 @@ export class SavePost {
     }
 
     const id = postId ?? crypto.randomUUID();
-    await this.posts.save(userId, id, input);
+    await this.posts.save(userId, id, input, publishAt);
 
     const unused = [before?.videoId, before?.thumbnailId].filter(
       (fileId): fileId is string => !!fileId && fileId !== input.videoId && fileId !== input.thumbnailId,
@@ -49,4 +51,14 @@ export class SavePost {
     if (file.status !== "ready") throw new AppError("invalid", `Wait until the ${kind} has finished uploading.`);
     return file;
   }
+}
+
+/** When the post goes out: now is the scheduler's next run. */
+function publishTimeOf(when: PostInput["when"]) {
+  if (when.type === "draft") return null;
+  if (when.type === "now") return new Date();
+  const at = new Date(when.at);
+  const problem = scheduleProblem(at);
+  if (problem) throw new AppError("invalid", problem);
+  return at;
 }

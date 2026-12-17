@@ -7,5 +7,7 @@ export interface MediaRepository {
   /** Only the user's own. */
   find(userId: string, id: string): Promise<StoredMedia | undefined>;
   markReady(id: string, video?: VideoInfo): Promise<void>;
+  /** Anyone's, for the scheduler and signed links, which have no user. */
+  findById(id: string): Promise<StoredMedia | undefined>;
   delete(ids: string[]): Promise<void>;
 }

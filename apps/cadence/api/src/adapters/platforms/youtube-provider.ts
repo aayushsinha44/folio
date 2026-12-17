@@ -1,5 +1,6 @@
 import { AppError } from "@foundry/api";
-import type { ChannelProvider } from "../../application/ports/channel-provider";
+import type { ChannelProvider, Tokens } from "../../application/ports/channel-provider";
+import { answerOf } from "./platform-error";
 import { readJson } from "./read-json";
 
 type Credentials = { clientId: () => Promise<string>; clientSecret: () => Promise<string> };
@@ -27,6 +28,17 @@ export class YoutubeProvider implements ChannelProvider {
       state,
     });
     return `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
+  }
+
+  /** Google's access tokens last an hour: a new one comes from the refresh token. */
+  async renew({ accessToken, refreshToken, expiresAt }: Tokens, force = false) {
+    const soon = Date.now() + 5 * 60 * 1000;
+    if (!force && expiresAt && expiresAt.getTime() > soon) return { accessToken, expiresAt };
+
+    const [clientId, clientSecret] = await Promise.all([this.credentials.clientId(), this.credentials.clientSecret()]);
+    const body = new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken ?? "", grant_type: "refresh_token" });
+    const token = await answerOf<Token>(await fetch("https://oauth2.googleapis.com/token", { method: "POST", body }), "YouTube");
+    return { accessToken: token.access_token, expiresAt: new Date(Date.now() + token.expires_in * 1000) };
   }
 
   async link(code: string, redirectUri: string) {

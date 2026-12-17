@@ -8,4 +8,6 @@ export type Channel = {
   /** Such as @handle, when the platform has one. */
   handle: string | null;
   avatarUrl: string | null;
+  /** `revoked` when the platform no longer lets Cadence post: the user links it again. */
+  status: "linked" | "revoked";
 };

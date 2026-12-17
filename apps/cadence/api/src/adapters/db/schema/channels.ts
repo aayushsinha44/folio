@@ -17,6 +17,8 @@ export const channels = sqliteTable(
     accessToken: text().notNull(),
     refreshToken: text(),
     tokenExpiresAt: timestamp(),
+    /** `revoked` once the platform refuses its tokens, until the user links it again. */
+    status: text({ enum: ["linked", "revoked"] }).notNull().default("linked"),
     ...timestamps,
   },
   (table) => [

@@ -9,6 +9,7 @@ import { InstagramFields } from "./instagram-fields";
 import { ChannelSection } from "./channel-section";
 import { ThumbnailField } from "./thumbnail-field";
 import { type VideoFile, VideoField } from "./video-field";
+import { WhenField } from "./when-field";
 import { answerOf, yesNo } from "./yes-no";
 import { YoutubeFields } from "./youtube-fields";
 
@@ -17,7 +18,7 @@ type Props = { post?: PostWithVideo; channels: Channel[]; error?: string; submit
 /** Everything about a post: the video once, what is said about it, and each platform's settings. */
 export function PostForm({ post, channels, error, submitLabel }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const video = useFile<VideoFile>(post ? { ...post.video, url: mediaUrl(post.videoId) } : null);
+  const video = useFile<VideoFile>(post?.video ? { ...post.video, url: mediaUrl(post.videoId) } : null);
   const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: mediaUrl(post.thumbnailId) } : null);
   // A new post starts with no channel, so that each one is chosen on purpose. With only one, it is that one.
   const [chosen, setChosen] = useState(
@@ -103,6 +104,9 @@ export function PostForm({ post, channels, error, submitLabel }: Props) {
           </ChannelSection>
         ))}
       </section>
+      <Card>
+        <WhenField post={post} />
+      </Card>
       <Alert>{error}</Alert>
       <div className="flex items-center justify-end gap-3">
         {uploading && <p className="text-sm text-muted">Saving waits for the upload to finish.</p>}

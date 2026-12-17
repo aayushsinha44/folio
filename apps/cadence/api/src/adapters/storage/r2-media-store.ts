@@ -40,6 +40,11 @@ export class R2MediaStore implements MediaStore {
     return new Response(object.body, { status: 206, headers });
   }
 
+  async open(key: string) {
+    const object = await this.bucket.get(key);
+    return object && { body: object.body, size: object.size };
+  }
+
   async delete(keys: string[]) {
     if (keys.length > 0) await this.bucket.delete(keys);
   }

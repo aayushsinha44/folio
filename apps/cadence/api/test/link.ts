@@ -3,16 +3,16 @@ import { cookiesFrom, type createClient } from "./client";
 
 export type As = Awaited<ReturnType<Awaited<ReturnType<typeof createClient>>["signUp"]>>;
 
-type Answers = Record<string, object | (() => Response)>;
+type Answers = Record<string, object | ((url: string, init?: RequestInit) => Response)>;
 
 /** Answers the platform's calls whose address starts with a key, as the platform would. */
-function fakePlatform(answers: Answers) {
+export function fakePlatform(answers: Answers) {
   const real = globalThis.fetch;
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     const answer = Object.entries(answers).find(([prefix]) => url.startsWith(prefix))?.[1];
     if (!answer) return real(input, init);
-    return typeof answer === "function" ? answer() : Response.json(answer);
+    return typeof answer === "function" ? answer(url, init) : Response.json(answer);
   });
 }
 

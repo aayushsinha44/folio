@@ -1,6 +1,10 @@
 import { postSchema } from "@cadence/shared";
 import { check } from "@foundry/validation";
 
+/** A scheduled time is typed in the person's own time, and sent with its timezone. */
+const whenOf = (type: string, at: string) =>
+  type === "schedule" ? { type, at: at && new Date(at).toISOString() } : { type: type || "draft" };
+
 const yesNo = (value: FormDataEntryValue | null) => (value === "yes" ? true : value === "no" ? false : undefined);
 
 /** The post a form describes. Each chosen channel sends its id, its platform, and its settings named after it. */
@@ -30,6 +34,7 @@ export async function readPost(request: Request) {
     description: text("description"),
     tags: form.getAll("tags"),
     madeWithAi: yesNo(form.get("madeWithAi")),
+    when: whenOf(text("when"), text("when.at")),
     targets,
   });
 }

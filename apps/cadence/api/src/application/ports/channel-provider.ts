@@ -19,4 +19,11 @@ export interface ChannelProvider {
    * person's Facebook Pages.
    */
   link(code: string, redirectUri: string): Promise<LinkedAccount[]>;
+  /**
+   * Makes sure the tokens still work, renewing the access token when it is about to expire, or always
+   * with `force`. Throws a `PublishError` of kind `revoked` when the platform refuses them.
+   */
+  renew(tokens: Tokens, force?: boolean): Promise<Pick<Tokens, "accessToken" | "expiresAt">>;
 }
+
+export type Tokens = { accessToken: string; refreshToken: string | null; expiresAt: Date | null };

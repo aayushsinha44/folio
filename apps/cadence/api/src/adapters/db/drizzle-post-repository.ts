@@ -1,4 +1,4 @@
-import type { Post, PostInput, Target } from "@cadence/shared";
+import type { Post, PostInput, Target, TargetState } from "@cadence/shared";
 import { and, desc, eq, getTableColumns, or } from "drizzle-orm";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
@@ -7,10 +7,13 @@ import { posts, postTargets } from "./schema";
 type PostRow = typeof posts.$inferSelect;
 type TargetRow = typeof postTargets.$inferSelect;
 
-const toPost = ({ userId, createdAt, updatedAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
+const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
   ...row,
   createdAt: createdAt.toISOString(),
-  targets: targets.map(({ channelId, platform, settings }) => ({ channelId, platform, settings }) as Target),
+  publishAt: publishAt?.toISOString() ?? null,
+  targets: targets.map(
+    ({ channelId, platform, settings, status, url, error }) => ({ channelId, platform, settings, status, url, error }) as TargetState,
+  ),
 });
 
 export class DrizzlePostRepository implements PostRepository {
@@ -36,9 +39,11 @@ export class DrizzlePostRepository implements PostRepository {
     return row && toPost(row, targets);
   }
 
-  async save(userId: string, id: string, { targets: chosen, ...post }: PostInput) {
+  async save(userId: string, id: string, { targets: chosen, when, ...details }: PostInput, publishAt: Date | null) {
+    const post = { ...details, publishAt };
     const values = { id, userId, ...post };
-    const targets = chosen.map((target) => ({ id: crypto.randomUUID(), postId: id, ...target, status: "draft" as const }));
+    const status = publishAt ? ("scheduled" as const) : ("draft" as const);
+    const targets = chosen.map((target: Target) => ({ id: crypto.randomUUID(), postId: id, ...target, status }));
 
     await this.db.batch([
       this.db.insert(posts).values(values).onConflictDoUpdate({ target: posts.id, set: { ...post, updatedAt: new Date() } }),
@@ -54,6 +59,16 @@ export class DrizzlePostRepository implements PostRepository {
       .where(and(eq(posts.userId, userId), or(eq(posts.videoId, mediaId), eq(posts.thumbnailId, mediaId))))
       .limit(1);
     return row !== undefined;
+  }
+
+  async retryFailed(id: string, now: Date) {
+    await this.db.batch([
+      this.db
+        .update(postTargets)
+        .set({ status: "scheduled", attempts: 0, error: null, containerId: null, updatedAt: now })
+        .where(and(eq(postTargets.postId, id), eq(postTargets.status, "failed"))),
+      this.db.update(posts).set({ publishAt: now, updatedAt: now }).where(eq(posts.id, id)),
+    ]);
   }
 
   async delete(id: string) {

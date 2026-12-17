@@ -14,6 +14,9 @@ export class DeletePost {
   async execute(userId: string, postId: string) {
     const post = await this.posts.find(userId, postId);
     if (!post) throw new AppError("not_found", "This post no longer exists.");
+    if (post.targets.some(({ status }) => status === "posting" || status === "processing")) {
+      throw new AppError("conflict", "This post is going out right now. Delete it once it has finished.");
+    }
 
     await this.posts.delete(postId);
     const ids = [post.videoId, post.thumbnailId].filter((id) => id !== null);

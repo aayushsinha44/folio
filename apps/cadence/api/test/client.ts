@@ -77,7 +77,7 @@ export async function createClient() {
       request(path, { ...options, cookie: [session, cookie].filter(Boolean).join("; ") });
   };
 
-  return { request, signUp, signInWithGoogle, sent, db: env.DB, dispose: platform.dispose };
+  return { request, signUp, signInWithGoogle, sent, env, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

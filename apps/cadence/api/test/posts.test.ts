@@ -9,7 +9,7 @@ afterAll(() => client.dispose());
 
 const youtube = { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true };
 const instagram = { caption: "", shareToFeed: true };
-const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning", "daily vlog"], madeWithAi: false };
+const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning", "daily vlog"], madeWithAi: false, when: { type: "draft" } };
 
 const targetsOf = (channels: { youtube: string; instagram: string }) => [
   { channelId: channels.youtube, platform: "youtube", settings: youtube },
@@ -25,7 +25,8 @@ test("a post goes to the channels chosen, each with its platform's settings", as
   expect(created.status).toBe(201);
   const { id } = await created.json<{ id: string }>();
 
-  expect(await (await asha(`/api/posts/${id}`)).json()).toMatchObject({ id, ...post, targets: expect.arrayContaining(targets) });
+  const { when, ...saved } = post;
+  expect(await (await asha(`/api/posts/${id}`)).json()).toMatchObject({ id, ...saved, publishAt: null, targets: expect.arrayContaining(targets.map((target) => expect.objectContaining(target))) });
   expect(await (await asha("/api/posts")).json()).toMatchObject([{ id, title: "Morning routine" }]);
 });
 
@@ -92,7 +93,7 @@ test("changing the video throws the old one away, and deleting the post removes 
   const second = await upload(lena, "video");
   expect((await lena(`/api/posts/${id}`, { method: "PUT", body: { ...post, videoId: second, targets: [yt, ig] } })).status).toBe(200);
   expect((await lena(`/api/media/${first}/file`)).status).toBe(404);
-  expect(await (await lena(`/api/posts/${id}`)).json()).toMatchObject({ videoId: second, targets: expect.arrayContaining([yt, ig]) });
+  expect(await (await lena(`/api/posts/${id}`)).json()).toMatchObject({ videoId: second, targets: expect.arrayContaining([yt, ig].map((target) => expect.objectContaining(target))) });
 
   expect((await lena(`/api/posts/${id}`, { method: "DELETE" })).status).toBe(204);
   expect((await lena(`/api/media/${second}/file`)).status).toBe(404);
