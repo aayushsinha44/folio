@@ -22,3 +22,9 @@ variable "buckets" {
   }))
   default = {}
 }
+
+variable "queues" {
+  description = "The app's queues, by name. Start each with the app's name."
+  type        = set(string)
+  default     = []
+}

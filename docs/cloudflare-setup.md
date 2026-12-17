@@ -21,6 +21,7 @@ Create an API token limited to this account. It needs all of these permissions. 
 | D1 | Edit |
 | Workers R2 Storage | Edit |
 | Secrets Store | Edit |
+| Queues | Edit |
 | Workers Routes | Edit |
 | Zone | Read |
 | Zone WAF | Edit |
