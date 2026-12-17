@@ -1,6 +1,6 @@
 # Personal site
 
-**The owner's own site, at [aayushsinha.me](https://aayushsinha.me).** It says who the owner is, tells about Foundry and other projects, and links to GitHub, LinkedIn and email.
+**The owner's own site, at [aayushsinha.me](https://aayushsinha.me).** It says who the owner is, where they have worked and what Foundry is, and links to GitHub, LinkedIn and email.
 
 It is a single page, built to plain HTML, with no server code.
 
