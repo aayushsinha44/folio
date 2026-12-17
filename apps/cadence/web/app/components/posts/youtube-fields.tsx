@@ -1,6 +1,6 @@
-import { isShort, type YoutubeSettings, youtubeCategories, youtubePrivacy } from "@cadence/shared";
+import { shortProblem, type YoutubeSettings, youtubeCategories, youtubePrivacy } from "@cadence/shared";
 import { CheckField, ChoiceField, SelectField } from "@foundry/ui";
-import { Baby, BellRing, Eye, Shapes } from "lucide-react";
+import { Baby, BellRing, Eye, Shapes, Smartphone } from "lucide-react";
 import { answerOf, yesNo } from "./yes-no";
 import type { VideoFile } from "./video-field";
 
@@ -8,15 +8,19 @@ import type { VideoFile } from "./video-field";
 type Props = { prefix: string; settings: YoutubeSettings | null; video: VideoFile | null };
 
 export function YoutubeFields({ prefix, settings, video }: Props) {
+  const notShort = video ? shortProblem(video) : undefined;
+
   return (
     <div className="space-y-5">
-      {video && (
-        <p className="text-sm text-muted">
-          {isShort(video)
-            ? "YouTube will show it as a Short, as it is upright and up to 3 minutes long."
-            : "YouTube will show it as a regular video, as it is longer than 3 minutes or not upright."}
-        </p>
-      )}
+      <CheckField
+        key={notShort ? "not-short" : "short"}
+        label="Post as a Short"
+        icon={<Smartphone />}
+        hint={notShort ?? "Adds #Shorts to the description, which asks YouTube to show it as a Short."}
+        name={`${prefix}.short`}
+        defaultChecked={!notShort && (settings?.short ?? true)}
+        disabled={!!notShort}
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <SelectField
           label="Visibility"

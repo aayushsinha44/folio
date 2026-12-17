@@ -1,4 +1,4 @@
-import { isShort } from "@cadence/shared";
+import { withShortsTag } from "@cadence/shared";
 import type { MediaStore } from "../../application/ports/media-store";
 import { PublishError, type PublishJob, type Publisher } from "../../application/ports/publisher";
 import { answerOf, platformError } from "./platform-error";
@@ -20,7 +20,12 @@ export class YoutubePublisher implements Publisher {
     if (!file) throw new PublishError("failed", "The video is no longer in storage. Upload it again.");
 
     const metadata = {
-      snippet: { title: post.title, description: post.description, tags: post.tags, categoryId: settings.categoryId },
+      snippet: {
+        title: post.title,
+        description: settings.short ? withShortsTag(post.title, post.description) : post.description,
+        tags: post.tags,
+        categoryId: settings.categoryId,
+      },
       status: {
         privacyStatus: settings.privacy,
         selfDeclaredMadeForKids: settings.madeForKids,
@@ -52,7 +57,7 @@ export class YoutubePublisher implements Publisher {
     );
 
     if (thumbnail) await this.setThumbnail(uploaded.id, thumbnail.key, accessToken);
-    const url = isShort(video) ? `https://youtube.com/shorts/${uploaded.id}` : `https://www.youtube.com/watch?v=${uploaded.id}`;
+    const url = settings.short ? `https://youtube.com/shorts/${uploaded.id}` : `https://www.youtube.com/watch?v=${uploaded.id}`;
     return { status: "published" as const, externalId: uploaded.id, url };
   }
 

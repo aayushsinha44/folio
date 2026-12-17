@@ -9,7 +9,7 @@ beforeAll(async () => void (client = await createClient()));
 afterEach(() => vi.unstubAllGlobals());
 afterAll(() => client.dispose());
 
-const youtube = { privacy: "unlisted", categoryId: "22", madeForKids: false, notifySubscribers: false };
+const youtube = { privacy: "unlisted", categoryId: "22", madeForKids: false, notifySubscribers: false, short: true };
 const instagram = { caption: "", shareToFeed: true };
 const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning"], madeWithAi: true };
 
@@ -71,7 +71,7 @@ test("posting now sends it to YouTube and Instagram with every setting, then del
   const started = calls.find(({ url }) => url.includes("/upload/youtube/v3/videos"))!;
   expect(started.url).toContain("notifySubscribers=false");
   expect(JSON.parse(started.body)).toEqual({
-    snippet: { title: "Morning routine", description: "In 30 seconds", tags: ["morning"], categoryId: "22" },
+    snippet: { title: "Morning routine", description: "In 30 seconds\n\n#Shorts", tags: ["morning"], categoryId: "22" },
     status: { privacyStatus: "unlisted", selfDeclaredMadeForKids: false, containsSyntheticMedia: true },
   });
   expect(calls.some(({ url }) => url.includes("thumbnails/set?videoId=yt-video-1"))).toBe(true);
@@ -102,25 +102,25 @@ test("a published post can no longer change", async () => {
 
 test("a scheduled post waits for its time", async () => {
   const at = new Date(Date.now() + 60 * 60 * 1000);
-  at.setUTCMinutes(Math.ceil(at.getUTCMinutes() / 5) * 5 % 60, 0, 0);
+  at.setUTCMinutes(30, 0, 0);
   const { as, id } = await postWithBoth("Meera", { type: "schedule", at: at.toISOString() });
 
   platformsThatWork();
-  await runScheduler(new Date(at.getTime() - 5 * 60 * 1000));
+  await runScheduler(new Date(at.getTime() - 30 * 60 * 1000));
   expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["scheduled", "scheduled"]);
 
   await runScheduler(at);
   expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
 });
 
-test("a time in the past, or between 5-minute steps, is refused", async () => {
+test("a time in the past, or not on the hour or half hour, is refused", async () => {
   const past = await postWithBoth("Kiran", { type: "schedule", at: new Date(Date.now() - 60_000).toISOString() });
   const odd = new Date(Date.now() + 60 * 60 * 1000);
   odd.setUTCMinutes(7, 0, 0);
   const between = await postWithBoth("Dev", { type: "schedule", at: odd.toISOString() });
 
   expect(await past.response.json()).toEqual({ message: "Choose a time in the future, or Post now." });
-  expect(await between.response.json()).toEqual({ message: "Choose a time in steps of 5 minutes." });
+  expect(await between.response.json()).toEqual({ message: "Choose a time in steps of 30 minutes." });
 });
 
 test("an Instagram video still processing is published on a later run", async () => {

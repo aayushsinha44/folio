@@ -1,7 +1,8 @@
-import { type Channel, isLocked, mediaUrl, type PostWithVideo } from "@cadence/shared";
+import { type Channel, isLocked, type PostWithVideo, SCHEDULE_STEP_MINUTES } from "@cadence/shared";
 import { BackLink, ConfirmButton, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form } from "react-router";
+import { PostDetails } from "../../components/posts/post-details";
 import { PostForm } from "../../components/posts/post-form";
 import { PostOutcome } from "../../components/posts/post-outcome";
 import { change, load } from "../../lib/api";
@@ -22,7 +23,7 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
 
   if (request.method === "PATCH") {
     const { error } = await change(`${path}/retry`, { body: {} });
-    return error ? { error } : redirectWithFlash(path.replace("/api", ""), "🔁", "It goes out again within 5 minutes");
+    return error ? { error } : redirectWithFlash(path.replace("/api", ""), "🔁", `It goes out again within ${SCHEDULE_STEP_MINUTES} minutes`);
   }
 
   if (request.method === "DELETE") {
@@ -56,7 +57,7 @@ export default function EditPost({ loaderData: { post, channels }, actionData }:
       </div>
       {post.targets.some(({ status }) => status !== "draft") && <PostOutcome post={post} channels={channels} />}
       {isLocked(post) ? (
-        post.thumbnailId && <img src={mediaUrl(post.thumbnailId)} alt="The thumbnail" className="h-64 rounded-lg border border-line object-cover" />
+        <PostDetails post={post} />
       ) : (
         <PostForm key={post.id} post={post} channels={channels} error={actionData?.error} submitLabel="Save changes" />
       )}

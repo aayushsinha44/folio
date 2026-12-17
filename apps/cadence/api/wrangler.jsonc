@@ -17,9 +17,9 @@
     // permissions and the redirect URL. Not secret: it is part of the sign-in address. See docs/instagram.md.
     "INSTAGRAM_CONFIG_ID": "1085763097882211"
   },
-  // The scheduler every 5 minutes (also SCHEDULE_STEP_MINUTES in shared), and the daily check of
+  // The scheduler every 30 minutes (also SCHEDULE_STEP_MINUTES in shared), and the daily check of
   // channels' tokens at 9:00 in India. src/index.ts tells them apart.
-  "triggers": { "crons": ["*/5 * * * *", "30 3 * * *"] },
+  "triggers": { "crons": ["*/30 * * * *", "30 3 * * *"] },
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
   // Videos and thumbnails, under the user's id.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cadence-media" }],

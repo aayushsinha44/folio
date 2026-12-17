@@ -1,4 +1,4 @@
-import type { Post } from "@cadence/shared";
+import { type Post, SCHEDULE_STEP_MINUTES } from "@cadence/shared";
 import { LabelText } from "@foundry/ui";
 import { CalendarClock } from "lucide-react";
 import { useState } from "react";
@@ -19,7 +19,7 @@ function choiceOf(post?: Pick<Post, "publishAt" | "targets">): Choice {
   return !failed && new Date(post.publishAt) > new Date() ? "schedule" : "now";
 }
 
-/** When the post goes out. A scheduled time is in the person's timezone, in steps of 5 minutes. */
+/** When the post goes out. A scheduled time is in the person's timezone, in the scheduler's steps. */
 export function WhenField({ post }: { post?: Pick<Post, "publishAt" | "targets"> }) {
   const [choice, setChoice] = useState<Choice>(() => choiceOf(post));
   const scheduled = post?.publishAt && new Date(post.publishAt) > new Date() ? new Date(post.publishAt) : nextSlot();
@@ -51,7 +51,7 @@ export function WhenField({ post }: { post?: Pick<Post, "publishAt" | "targets">
           type="datetime-local"
           name="when.at"
           aria-label="Date and time"
-          step={300}
+          step={SCHEDULE_STEP_MINUTES * 60}
           min={toLocalInput(nextSlot())}
           defaultValue={toLocalInput(scheduled)}
           required
@@ -60,8 +60,8 @@ export function WhenField({ post }: { post?: Pick<Post, "publishAt" | "targets">
       )}
       <p className="text-xs text-pretty text-muted">
         {choice === "draft" && "Saved, and not posted until you choose a time."}
-        {choice === "now" && "Goes out within 5 minutes."}
-        {choice === "schedule" && "In your timezone, in steps of 5 minutes. It goes out within 5 minutes of the time."}
+        {choice === "now" && `Goes out within ${SCHEDULE_STEP_MINUTES} minutes.`}
+        {choice === "schedule" && `In your timezone, on the hour or half hour. It goes out within ${SCHEDULE_STEP_MINUTES} minutes of the time.`}
       </p>
     </fieldset>
   );

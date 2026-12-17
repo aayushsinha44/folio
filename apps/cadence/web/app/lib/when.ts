@@ -12,7 +12,7 @@ export const formatTime = (iso: string) =>
 export const toLocalInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-/** The first step at least 5 minutes away, to start a schedule from. */
+/** The first step at least one step away, to start a schedule from. */
 export function nextSlot(now = new Date()) {
   const step = SCHEDULE_STEP_MINUTES * 60 * 1000;
   return new Date(Math.ceil((now.getTime() + step) / step) * step);

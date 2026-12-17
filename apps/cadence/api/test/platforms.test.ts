@@ -1,4 +1,4 @@
-import { defaultCaption, isShort, videoProblem, youtubeTagsLength } from "@cadence/shared";
+import { defaultCaption, isShort, videoProblem, withShortsTag, youtubeTagsLength } from "@cadence/shared";
 import { expect, test } from "vitest";
 
 const MB = 1024 ** 2;
@@ -26,4 +26,11 @@ test("tags count as YouTube counts them", () => {
 test("the default caption is the description, then the tags as hashtags", () => {
   expect(defaultCaption("In 30 seconds", ["morning", "daily vlog"])).toBe("In 30 seconds\n\n#morning #dailyvlog");
   expect(defaultCaption("", ["morning"])).toBe("#morning");
+});
+
+test("#Shorts is added to the description once", () => {
+  expect(withShortsTag("Morning", "In 30 seconds")).toBe("In 30 seconds\n\n#Shorts");
+  expect(withShortsTag("Morning", "")).toBe("#Shorts");
+  expect(withShortsTag("Morning #shorts", "In 30 seconds")).toBe("In 30 seconds");
+  expect(withShortsTag("Morning", "Fun #Shorts")).toBe("Fun #Shorts");
 });

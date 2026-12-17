@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** The scheduler runs every 5 minutes, so times are in steps of 5 minutes. See api/wrangler.jsonc. */
-export const SCHEDULE_STEP_MINUTES = 5;
+/** The scheduler runs every 30 minutes, so times are in steps of 30 minutes. Keep in step with the cron in api/wrangler.jsonc. */
+export const SCHEDULE_STEP_MINUTES = 30;
 
 /** When a post goes out: kept as a draft, at the scheduler's next run, or at a chosen time. */
 export const whenSchema = z.discriminatedUnion("type", [

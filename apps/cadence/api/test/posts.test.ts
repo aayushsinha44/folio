@@ -7,7 +7,7 @@ let client: Awaited<ReturnType<typeof createClient>>;
 beforeAll(async () => void (client = await createClient()));
 afterAll(() => client.dispose());
 
-const youtube = { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true };
+const youtube = { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true, short: true };
 const instagram = { caption: "", shareToFeed: true };
 const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning", "daily vlog"], madeWithAi: false, when: { type: "draft" } };
 
@@ -98,4 +98,20 @@ test("changing the video throws the old one away, and deleting the post removes 
   expect((await lena(`/api/posts/${id}`, { method: "DELETE" })).status).toBe(204);
   expect((await lena(`/api/media/${second}/file`)).status).toBe(404);
   expect((await lena(`/api/posts/${id}`)).status).toBe(404);
+});
+
+test("a Short must be upright or square and up to 3 minutes", async () => {
+  const yan = await client.signUp("Yan");
+  const [yt] = targetsOf(await linkBoth(yan));
+  const started = await yan("/api/media", { body: { kind: "video", contentType: "video/mp4", size: 4 } });
+  const { id: videoId } = await started.json<{ id: string }>();
+  const part = await (await yan(`/api/media/${videoId}/parts/1`, { method: "PUT", body: new Uint8Array([1, 2, 3, 4]) })).json();
+  await yan(`/api/media/${videoId}/finish`, { body: { parts: [part], video: { durationMs: 240_000, width: 1920, height: 1080 } } });
+
+  const short = await yan("/api/posts", { body: { ...details, videoId, thumbnailId: null, targets: [yt] } });
+  expect(await short.json()).toEqual({
+    message: "YouTube only makes upright or square videos of up to 3 minutes into Shorts. This one is 1920×1080, 4:00 long.",
+  });
+  const regular = await yan("/api/posts", { body: { ...details, videoId, thumbnailId: null, targets: [{ ...yt, settings: { ...youtube, short: false } }] } });
+  expect(regular.status).toBe(201);
 });

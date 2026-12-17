@@ -1,4 +1,4 @@
-import { isLocked, type PostInput, scheduleProblem, videoProblem } from "@cadence/shared";
+import { isLocked, type PostInput, scheduleProblem, shortProblem, videoProblem } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import type { DeleteMedia } from "./delete-media";
 import type { ChannelRepository } from "./ports/channel-repository";
@@ -29,7 +29,7 @@ export class SavePost {
       if (channel?.platform !== target.platform) {
         throw new AppError("invalid", "A channel you chose is no longer linked. Choose the channels again.");
       }
-      const problem = videoProblem(target.platform, video);
+      const problem = videoProblem(target.platform, video) ?? (target.platform === "youtube" && target.settings.short ? shortProblem(video) : undefined);
       if (problem) throw new AppError("invalid", problem);
     }
 
