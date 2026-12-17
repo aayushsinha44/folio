@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@foundry/ui/theme.css";
+@source "../../../../packages/ui/src";
+
+/* Foundry's brand colours, in place of the shared ones. Also in root.tsx and the icon. */
+@theme static {
+  --color-brand: #c2410c;
+  --color-brand-strong: #9a3412;
+  --color-brand-ink: light-dark(#c2410c, #fdba74);
+  --color-brand-soft: light-dark(#fff7ed, #3b1f10);
+}
