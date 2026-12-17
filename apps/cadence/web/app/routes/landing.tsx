@@ -3,16 +3,18 @@ import { Link, redirect } from "react-router";
 import { Features } from "../components/landing/features";
 import { LegalLinks } from "../components/legal-links";
 import { SampleQueue } from "../components/landing/sample-queue";
+import { Steps } from "../components/landing/steps";
 import { SiteFooter } from "../components/site-footer";
 import { APP_NAME } from "../lib/app-name";
 import { getUser } from "../lib/auth";
 import type { Route } from "./+types/landing";
 
 export const meta: Route.MetaFunction = () => [
-  { title: `${APP_NAME}: schedule your Reels and Shorts` },
+  { title: `${APP_NAME}: post your Shorts and Reels, now or on time` },
   {
     name: "description",
-    content: "Upload a video once, pick a time, and Cadence posts it to YouTube and Instagram for you.",
+    content:
+      "Upload a video once, choose your YouTube channels and Instagram accounts, and post it now or at a time. See it all in a calendar, with each post's live link.",
   },
 ];
 
@@ -33,11 +35,12 @@ export default function Landing() {
         <section className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="space-y-6">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Post your Reels and Shorts on time, everywhere
+              Your Shorts and Reels, posted everywhere, on time
             </h1>
             <p className="max-w-lg text-lg text-pretty text-muted">
-              Upload a video once with its title, caption and tags. Pick a time, and {APP_NAME} posts
-              it to YouTube and Instagram for you.
+              Upload a video once, write what goes with it, and choose your YouTube channels and
+              Instagram accounts. Post it now, or pick a time, and {APP_NAME} posts it, then shows you
+              the live links.
             </p>
             <div className="max-w-xs space-y-3">
               <GoogleButton />
@@ -54,7 +57,17 @@ export default function Landing() {
             <p className="text-center text-xs text-muted">A made-up example</p>
           </div>
         </section>
+        <Steps />
         <Features />
+        <section className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft px-6 py-12 text-center">
+          <h2 className="text-2xl font-semibold tracking-tight text-balance">Your next post, ready in a minute</h2>
+          <p className="max-w-md text-pretty text-muted">
+            A personal project, free to use. Want your data to stay yours? The code is public, so you can run your own.
+          </p>
+          <div className="w-full max-w-xs">
+            <GoogleButton />
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </>
