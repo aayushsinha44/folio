@@ -79,3 +79,11 @@ resource "cloudflare_queue" "main" {
   account_id = var.account_id
   queue_name = each.key
 }
+
+# Wrangler needs each namespace's id, which Terraform outputs, see the app's wrangler.jsonc.
+resource "cloudflare_workers_kv_namespace" "main" {
+  for_each = var.kv_namespaces
+
+  account_id = var.account_id
+  title      = each.key
+}
