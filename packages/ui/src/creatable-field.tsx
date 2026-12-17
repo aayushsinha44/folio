@@ -8,7 +8,7 @@ import {
   Label,
 } from "@headlessui/react";
 import { Plus, X } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ChangeEvent, type ClipboardEvent, type ReactNode, useRef, useState } from "react";
 import { controlClass, type FieldText, hintClass, LabelText } from "./field";
 
 type Props = FieldText & {
@@ -44,6 +44,37 @@ export function CreatableField({
   );
   const isNew = typed !== "" && ![...options, ...selected].some((value) => same(value, typed));
 
+  /** Adds several at once, such as "a, b, c" typed or pasted, skipping blanks and ones already chosen. */
+  const addAll = (values: string[]) => {
+    const next = [...selected];
+    for (const typedValue of values.map((value) => value.trim()).filter(Boolean)) {
+      const value = options.find((option) => same(option, typedValue)) ?? typedValue;
+      if (!next.some((chosen) => same(chosen, value))) next.push(value);
+    }
+    setSelected(next);
+  };
+
+  /** With `multiple`, a comma ends a value: what comes before it is added, and the rest stays in the box. */
+  const type = (event: ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    if (!multiple || !value.includes(",")) return setQuery(value);
+    const parts = value.split(",");
+    const rest = (parts.pop() ?? "").trimStart();
+    addAll(parts);
+    event.target.value = rest;
+    setQuery(rest);
+  };
+
+  /** Pasting "a, b, c" adds all three. */
+  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const text = event.clipboardData.getData("text");
+    if (!multiple || !text.includes(",")) return;
+    event.preventDefault();
+    addAll(text.split(","));
+    event.currentTarget.value = "";
+    setQuery("");
+  };
+
   const choose = (value: string | null) => {
     if (!value) return;
     setSelected(multiple ? [...selected, value] : [value]);
@@ -66,9 +97,10 @@ export function CreatableField({
             ref={input}
             className={controlClass}
             autoComplete="off"
-            placeholder="Type to search or create"
+            placeholder={multiple ? "Separate with commas" : "Type to search or create"}
             displayValue={(value: string | null) => value ?? ""}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={type}
+            onPaste={paste}
           />
           {/* Not modal, or the page could not be scrolled while the list is open. */}
           <ComboboxOptions
