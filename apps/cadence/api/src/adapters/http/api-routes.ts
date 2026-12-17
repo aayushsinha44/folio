@@ -1,4 +1,5 @@
-import { Hono } from "hono";
+import { consentRoutes } from "@foundry/mcp";
+import { type Context, Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { createContainer } from "../../container";
 import type { AppEnv } from "./app-env";
@@ -19,6 +20,8 @@ export const apiRoutes = new Hono<AppEnv>()
   .route("/public", publicRoutes)
   .use(requireUser)
   .get("/me", (c) => c.json(c.var.user))
+  // The /authorize page asks here before an agent gets into the user's account.
+  .route("/oauth/authorize", consentRoutes((c) => (c as Context<AppEnv>).var.user.id))
   .route("/channels", channelRoutes)
   .route("/media", mediaRoutes)
   .route("/posts", postRoutes);

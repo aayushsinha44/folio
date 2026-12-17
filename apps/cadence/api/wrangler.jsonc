@@ -3,7 +3,8 @@
   "name": "cadence-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  // Fetch reaches only public addresses, so a video's address from an agent cannot point inside Cloudflare.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Private in production: only the web Worker can reach it, via a service binding.
   "workers_dev": false,
   "preview_urls": false,
@@ -32,6 +33,9 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
   // Videos and thumbnails, under the user's id.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cadence-media" }],
+  // Sign-in for MCP clients: registrations, grants and tokens. Terraform creates it, and outputs its id
+  // (cadence_kv_namespace_ids), as Wrangler needs the id, not the name.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "set-to-cadence-oauth-id-from-terraform" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "cadence-db", "migrations_dir": "migrations" }
   ],

@@ -62,6 +62,14 @@ Non-negotiable: code is simple, concise, modular, layered and DRY, with no big f
 - Every app sends from `hello@aayushsinha.me`, and only from it: never from an app's own subdomain. Set it as `EMAIL_FROM` and the only entry of `allowed_sender_addresses` in the app's `wrangler.jsonc`. The sender's name is the app's.
 - Email Routing forwards `hello@` to the owner, and both are set up by hand in the dashboard, see [docs/email.md](docs/email.md). The owner's inbox never goes into this repository.
 
+## MCP servers
+
+An app gives agents its features through an MCP server in its own API Worker, with `@foundry/mcp`, as Cadence does:
+
+- `withMcp` wraps the Worker's `fetch`: `/mcp` for the tools, and OAuth at `/oauth/*` and `/.well-known/*`, with grants in a KV namespace bound as `OAUTH_KV` (`kv_namespaces` in the app's Terraform module).
+- The person allows an agent on the app's `/authorize` page: `ConsentScreen` from `@foundry/ui`, with `consentRoutes` at `/api/oauth/authorize` behind the app's sign-in.
+- Tools call the app's use cases as that person, so they follow the same rules as the app. The web Worker passes `/mcp`, `/oauth/*` and `/.well-known/*` to the API.
+
 ## Public repository
 
 - Anyone can open a pull request, and CI runs its code. Never use `pull_request_target`, `workflow_run` or a self-hosted runner, and never give a job for pull requests a secret that can change something.

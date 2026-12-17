@@ -7,11 +7,12 @@ Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://
 ## How it works
 
 ```
-Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 database
-            (app files)             │
-                                    ├──▶ R2 bucket (videos until posted, thumbnails)
-                                    ├──▶ Queue ──▶ YouTube and Instagram (a cron every 30 minutes queues what is due)
-                                    └──▶ Cloudflare Email Service
+Browser or agent ──▶ web Worker ──/api/*, /mcp──▶ API Worker ──▶ D1 database
+                     (app files)                  │
+                                                  ├──▶ KV (agents' sign-in)
+                                                  ├──▶ R2 bucket (videos until posted, thumbnails)
+                                                  ├──▶ Queue ──▶ YouTube and Instagram (a cron every 30 minutes queues what is due)
+                                                  └──▶ Cloudflare Email Service
 ```
 
 | Path | What it is |
@@ -20,6 +21,10 @@ Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 datab
 | `web` | The app: React, React Router, Tailwind |
 | `shared` | What the API and web share: the platforms, what each takes, and the post's rules |
 | `docs` | One-time setup: Cloudflare, email, Google, YouTube and Instagram |
+
+## Agents
+
+Agents can see the calendar and create, change, move and delete posts through Cadence's MCP server. Add `https://cadence.aayushsinha.me/mcp` to an MCP client, such as Claude or Claude Code (`claude mcp add --transport http cadence https://cadence.aayushsinha.me/mcp`). The browser opens to sign in to Cadence and allow it.
 
 ## Run locally
 

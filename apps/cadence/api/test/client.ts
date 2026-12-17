@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
-import { app } from "../src/app";
+import worker from "../src";
 import type { PublishMessage } from "../src/application/ports/publish-queue";
 
 const origin = "http://localhost";
@@ -38,10 +38,12 @@ export async function createClient() {
   let requests = 0;
   type Options = { method?: string; body?: object | Uint8Array; cookie?: string; headers?: Record<string, string> };
 
+  /** As Cloudflare would call the Worker, through the MCP sign-in in front of the API. */
+  const context = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
+
   const request = (path: string, { method, body, cookie = "", headers }: Options = {}) =>
-    app.request(
-      `${origin}${path}`,
-      {
+    worker.fetch(
+      new Request(`${origin}${path}`, {
         method: method ?? (body ? "POST" : "GET"),
         headers: {
           "Content-Type": "application/json",
@@ -52,8 +54,9 @@ export async function createClient() {
           ...headers,
         },
         body: body instanceof Uint8Array ? body : body && JSON.stringify(body),
-      },
+      }),
       env,
+      context,
     );
 
   /** Signs in with Google as this person, answering for Google, and returns the session's cookies. */

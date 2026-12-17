@@ -6,6 +6,7 @@ export default [
   route("sign-in/google", "routes/sign-in-google.ts"),
   route("sign-up", "routes/sign-up.tsx"),
   route("sign-out", "routes/sign-out.ts"),
+  route("authorize", "routes/authorize.tsx"),
   route("email-confirmed", "routes/email-confirmed.ts"),
   route("terms", "routes/terms.tsx"),
   route("privacy", "routes/privacy.tsx"),

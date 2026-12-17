@@ -1,18 +1,18 @@
 import { AuthForm, AuthPage, Emoji } from "@foundry/ui";
 import { Link, redirect, useSearchParams } from "react-router";
 import { APP_NAME, titleOf } from "../lib/app-name";
-import { authenticate, getUser } from "../lib/auth";
+import { authenticate, getUser, nextPage } from "../lib/auth";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = () => titleOf("Sign in");
 
-export async function clientLoader() {
-  if (await getUser()) throw redirect("/home");
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+  if (await getUser()) throw redirect(nextPage(request.url));
   return null;
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  return authenticate("sign-in/email", Object.fromEntries(await request.formData()));
+  return authenticate("sign-in/email", Object.fromEntries(await request.formData()), nextPage(request.url));
 }
 
 const googleError = (code: string | null) => {

@@ -37,6 +37,10 @@ export default function Privacy() {
           <li>
             <strong>What happened to each post:</strong> the platform's id for it, or the error it gave.
           </li>
+          <li>
+            <strong>Agents you allow:</strong> the name an AI agent gave itself, where it receives its
+            access, and its tokens, stored only as hashes. Its access ends 30 days after you allowed it.
+          </li>
         </ul>
       </LegalSection>
       <LegalSection title="How it is used">
@@ -46,8 +50,8 @@ export default function Privacy() {
         </p>
         <p>
           There are no ads, no analytics and no tracking. Nothing is sold. The only cookie is the one
-          that keeps you signed in, plus a short-lived one that shows a message after you save
-          something. Your choice of light or dark mode stays in your browser.
+          that keeps you signed in, plus short-lived ones that show a message after you save
+          something, and that tie your answer to an agent's request to your browser. Your choice of light or dark mode stays in your browser.
         </p>
       </LegalSection>
       <LegalSection title="Who else sees it">
