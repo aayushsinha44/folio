@@ -1,0 +1,17 @@
+id: "personal-web"
+language: "typescript"
+layer: "application"
+
+tasks:
+  dev:
+    command: "react-router dev --port 5176"
+    preset: "server"
+  typegen:
+    script: "wrangler types && react-router typegen"
+    inputs: ["*.config.ts", "app/routes.ts", "app/routes/**/*"]
+    outputs: [".react-router"]
+  build:
+    command: "react-router build"
+    outputs: ["build"]
+  deploy:
+    deps: ["build"]

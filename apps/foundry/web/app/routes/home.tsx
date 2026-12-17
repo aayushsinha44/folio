@@ -1,7 +1,6 @@
-import { buttonClass, Chip, SiteHeader } from "@foundry/ui";
+import { buttonClass, Chip, GithubMark, SiteHeader } from "@foundry/ui";
 import { apps, REPOSITORY, stack } from "../apps";
 import { AppCard } from "../components/app-card";
-import { GithubMark } from "../components/github-mark";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [

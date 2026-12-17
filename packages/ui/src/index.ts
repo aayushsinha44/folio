@@ -24,6 +24,7 @@ export * from "./file-field";
 export * from "./flash";
 export * from "./flash-message";
 export * from "./form-page";
+export * from "./github-mark";
 export * from "./google-button";
 export * from "./logo";
 export * from "./menu";

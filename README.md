@@ -8,6 +8,7 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 |---|---|---|
 | [Folio](apps/folio/README.md) | Track expenses with the people you share them with, set budgets and see where the money goes | [folio.aayushsinha.me](https://folio.aayushsinha.me) |
 | [Cadence](apps/cadence/README.md) | Schedule Reels and Shorts, and have them posted to YouTube and Instagram | [cadence.aayushsinha.me](https://cadence.aayushsinha.me) |
+| [Personal site](apps/personal/README.md) | The owner's own site | [aayushsinha.me](https://aayushsinha.me) |
 | [Foundry page](apps/foundry/README.md) | The front page of this repository, with its apps | [foundry.aayushsinha.me](https://foundry.aayushsinha.me) |
 
 ## What is in here
@@ -57,6 +58,7 @@ GitHub Actions does the work:
 | Deploy Folio | Folio or something it is built from changes on `main` | Checks, migrates the database, deploys the API and the web app |
 | Deploy Cadence | The same, for Cadence | The same |
 | Deploy Foundry | The same, for the Foundry page | Checks and deploys the page |
+| Deploy Personal | The same, for the personal site | Checks and deploys the site |
 
 Change infrastructure and code in separate pull requests. When code needs something new in Cloudflare, merge the infrastructure first and wait for it to apply: the workflows do not wait for each other.
 
