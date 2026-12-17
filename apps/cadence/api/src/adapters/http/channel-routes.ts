@@ -16,7 +16,8 @@ const redirectUriOf = (c: Context, platform: PlatformId) => `${new URL(c.req.url
 /** Back to the channels page, with a message that `FlashMessage` or the page shows. */
 function backToChannels(c: Context, result: { linked: string } | { error: string }) {
   if ("error" in result) return c.redirect(`/channels?${new URLSearchParams({ error: result.error })}`);
-  setCookie(c, "flash", JSON.stringify({ emoji: "🔗", text: `${result.linked} is linked` }), { path: "/", maxAge: 20 });
+  const text = `${result.linked} ${result.linked.includes(" and ") ? "are" : "is"} linked`;
+  setCookie(c, "flash", JSON.stringify({ emoji: "🔗", text }), { path: "/", maxAge: 20 });
   return c.redirect("/channels");
 }
 
@@ -41,8 +42,8 @@ export const channelRoutes = new Hono<AppEnv>()
       return backToChannels(c, { error: "Linking took too long or was started elsewhere. Please try again." });
     }
     try {
-      const channel = await c.var.container.linkChannel.execute(c.var.user.id, platform, code, redirectUriOf(c, platform));
-      return backToChannels(c, { linked: channel.name });
+      const linked = await c.var.container.linkChannel.execute(c.var.user.id, platform, code, redirectUriOf(c, platform));
+      return backToChannels(c, { linked: new Intl.ListFormat("en").format(linked.map(({ name }) => name)) });
     } catch (failure) {
       if (failure instanceof AppError) return backToChannels(c, { error: failure.message });
       throw failure;

@@ -39,16 +39,25 @@ export const youtubeAnswers = (channel = { id: "UC-asha", title: "Asha Cooks" },
   },
 });
 
-export const instagramAnswers: Answers = {
-  "https://api.instagram.com/oauth/access_token": { access_token: "ig-short", user_id: 17841400000 },
-  "https://graph.instagram.com/access_token": { access_token: "ig-long", token_type: "bearer", expires_in: 5184000 },
-  "https://graph.instagram.com/me": { user_id: "17841400000", username: "asha.cooks", name: "Asha" },
-};
+const page = (id: string, username: string) => ({
+  access_token: `page-token-${id}`,
+  instagram_business_account: { id, username, name: username === "asha.cooks" ? "Asha" : undefined },
+});
+
+/** Facebook's answers: a short token, a 60-day one, then the Pages, each with its Instagram account if any. */
+export const firstInstagram = page("17841400000", "asha.cooks");
+
+export const instagramAnswers = (pages: object[] = [firstInstagram, { access_token: "page-without-instagram" }]): Answers => ({
+  "https://graph.facebook.com/v27.0/oauth/access_token": () => Response.json({ access_token: "fb-token", expires_in: 3600 }),
+  "https://graph.facebook.com/v27.0/me/accounts": { data: pages },
+});
+
+export const secondInstagram = page("17841400001", "asha.travels");
 
 /** Links a YouTube channel and an Instagram account, and returns their ids. */
 export async function linkBoth(as: As) {
   await link(as, "youtube", youtubeAnswers());
-  await link(as, "instagram", instagramAnswers);
+  await link(as, "instagram", instagramAnswers());
   const channels = await (await as("/api/channels")).json<{ id: string; platform: string }[]>();
   return {
     youtube: channels.find(({ platform }) => platform === "youtube")!.id,

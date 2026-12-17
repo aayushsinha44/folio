@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createClient } from "./client";
-import { instagramAnswers, link, linkBoth, UPLOAD, youtubeAnswers } from "./link";
+import { firstInstagram, instagramAnswers, link, linkBoth, secondInstagram, UPLOAD, youtubeAnswers } from "./link";
 import { upload } from "./upload";
 
 let client: Awaited<ReturnType<typeof createClient>>;
@@ -42,12 +42,34 @@ test("linking the same channel again refreshes it, rather than adding another", 
   expect(await (await meera("/api/channels")).json()).toMatchObject([{ name: "New name" }]);
 });
 
-test("an Instagram account is linked with a token that lasts 60 days", async () => {
+test("linking Instagram signs in with Facebook, asking for what publishing needs", async () => {
   const kiran = await client.signUp("Kiran");
-  const response = await link(kiran, "instagram", instagramAnswers);
+  const facebook = new URL((await kiran("/api/channels/instagram/connect")).headers.get("location")!);
+
+  expect(facebook.origin + facebook.pathname).toBe("https://www.facebook.com/v27.0/dialog/oauth");
+  expect(facebook.searchParams.get("scope")).toBe("instagram_basic,instagram_content_publish,pages_show_list,pages_read_engagement");
+  expect(facebook.searchParams.get("redirect_uri")).toBe("http://localhost/api/channels/instagram/callback");
+});
+
+test("each Facebook Page's Instagram account is linked, and Pages without one are skipped", async () => {
+  const kiran = await client.signUp("Kiran2");
+  const response = await link(kiran, "instagram", instagramAnswers([firstInstagram, { access_token: "no-instagram" }, secondInstagram]));
 
   expect(response.headers.get("location")).toBe("/channels");
-  expect(await (await kiran("/api/channels")).json()).toMatchObject([{ platform: "instagram", name: "Asha", handle: "@asha.cooks" }]);
+  expect(decodeURIComponent(response.headers.get("set-cookie") ?? "")).toContain("Asha and asha.travels are linked");
+  expect(await (await kiran("/api/channels")).json()).toMatchObject([
+    { platform: "instagram", name: "Asha", handle: "@asha.cooks" },
+    { platform: "instagram", name: "asha.travels", handle: "@asha.travels" },
+  ]);
+});
+
+test("Pages with no Instagram account link nothing, and say what to do", async () => {
+  const sam = await client.signUp("Sam");
+  const response = await link(sam, "instagram", instagramAnswers([{ access_token: "page-without-instagram" }]));
+
+  const error = new URL(response.headers.get("location")!, "http://x").searchParams.get("error");
+  expect(error).toContain("has an Instagram professional account connected");
+  expect(await (await sam("/api/channels")).json()).toEqual([]);
 });
 
 test("nothing is linked when the state does not match, access was refused, or upload was unticked", async () => {

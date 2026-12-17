@@ -1,13 +1,25 @@
+import { AppError } from "@foundry/api";
 import type { ChannelProvider } from "../../application/ports/channel-provider";
 import { readJson } from "./read-json";
 
 type Credentials = { appId: () => Promise<string>; appSecret: () => Promise<string> };
 
-type Me = { user_id: string; username: string; name?: string; profile_picture_url?: string };
+const GRAPH = "https://graph.facebook.com/v27.0";
+
+/** What Meta asks for to publish to Instagram through a Facebook Page. */
+const SCOPES = ["instagram_basic", "instagram_content_publish", "pages_show_list", "pages_read_engagement"];
+
+type Pages = {
+  data: {
+    access_token: string;
+    instagram_business_account?: { id: string; username: string; name?: string; profile_picture_url?: string };
+  }[];
+};
 
 /**
- * Links a professional Instagram account with Instagram Login. The first token lasts an hour, so it is
- * traded at once for one that lasts 60 days, which is renewed while it is used.
+ * Links Instagram professional accounts with Facebook Login, through the Facebook Pages they are
+ * connected to. The sign-in's token is traded for a 60-day one, whose Page tokens do not expire by
+ * time. Each Page's token is what publishes to its Instagram account.
  */
 export class InstagramProvider implements ChannelProvider {
   constructor(private credentials: Credentials) {}
@@ -17,46 +29,51 @@ export class InstagramProvider implements ChannelProvider {
       client_id: await this.credentials.appId(),
       redirect_uri: redirectUri,
       response_type: "code",
-      scope: "instagram_business_basic,instagram_business_content_publish",
+      scope: SCOPES.join(","),
+      // Asks again for a permission that was turned down before.
+      auth_type: "rerequest",
       state,
     });
-    return `https://www.instagram.com/oauth/authorize?${params}`;
+    return `https://www.facebook.com/v27.0/dialog/oauth?${params}`;
   }
 
   async link(code: string, redirectUri: string) {
     const [appId, appSecret] = await Promise.all([this.credentials.appId(), this.credentials.appSecret()]);
-    const failure = "Instagram did not accept the sign-in. Check that the account is a professional one, then try again.";
+    const failure = "Facebook did not accept the sign-in. Please try again.";
 
-    const body = new URLSearchParams({
-      client_id: appId,
-      client_secret: appSecret,
-      grant_type: "authorization_code",
-      redirect_uri: redirectUri,
-      // Instagram adds "#_" to the code it returns.
-      code: code.replace(/#_$/, ""),
-    });
-    const short = await readJson<{ access_token: string }>(
-      await fetch("https://api.instagram.com/oauth/access_token", { method: "POST", body }),
-      failure,
+    const exchange = new URLSearchParams({ client_id: appId, client_secret: appSecret, redirect_uri: redirectUri, code });
+    const short = await readJson<{ access_token: string }>(await fetch(`${GRAPH}/oauth/access_token?${exchange}`), failure);
+
+    const extend = new URLSearchParams({ grant_type: "fb_exchange_token", client_id: appId, client_secret: appSecret, fb_exchange_token: short.access_token });
+    const long = await readJson<{ access_token: string }>(await fetch(`${GRAPH}/oauth/access_token?${extend}`), failure);
+
+    const fields = "access_token,instagram_business_account{id,username,name,profile_picture_url}";
+    const pages = await readJson<Pages>(
+      await fetch(`${GRAPH}/me/accounts?${new URLSearchParams({ fields, access_token: long.access_token })}`),
+      "Facebook did not list your Pages. Please try again.",
     );
 
-    const exchange = new URLSearchParams({ grant_type: "ig_exchange_token", client_secret: appSecret, access_token: short.access_token });
-    const long = await readJson<{ access_token: string; expires_in: number }>(
-      await fetch(`https://graph.instagram.com/access_token?${exchange}`),
-      failure,
+    const accounts = pages.data.flatMap(({ access_token, instagram_business_account: instagram }) =>
+      instagram
+        ? [
+            {
+              externalId: instagram.id,
+              name: instagram.name || instagram.username,
+              handle: `@${instagram.username}`,
+              avatarUrl: instagram.profile_picture_url ?? null,
+              accessToken: access_token,
+              refreshToken: null,
+              expiresAt: null,
+            },
+          ]
+        : [],
     );
-
-    const fields = new URLSearchParams({ fields: "user_id,username,name,profile_picture_url", access_token: long.access_token });
-    const me = await readJson<Me>(await fetch(`https://graph.instagram.com/me?${fields}`), failure);
-
-    return {
-      externalId: me.user_id,
-      name: me.name || me.username,
-      handle: `@${me.username}`,
-      avatarUrl: me.profile_picture_url ?? null,
-      accessToken: long.access_token,
-      refreshToken: null,
-      expiresAt: new Date(Date.now() + long.expires_in * 1000),
-    };
+    if (accounts.length === 0) {
+      throw new AppError(
+        "invalid",
+        "None of the Facebook Pages you allowed has an Instagram professional account connected. Connect one to a Page, then link again, and allow that Page.",
+      );
+    }
+    return accounts;
   }
 }

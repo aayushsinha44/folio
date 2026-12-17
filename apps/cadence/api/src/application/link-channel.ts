@@ -3,7 +3,7 @@ import type { ChannelProvider } from "./ports/channel-provider";
 import type { ChannelRepository } from "./ports/channel-repository";
 import type { TokenCipher } from "./ports/token-cipher";
 
-/** Saves the account a platform returned the user with, its tokens encrypted. Linking it again refreshes it. */
+/** Saves the accounts a platform returned the user with, their tokens encrypted. Linking one again refreshes it. */
 export class LinkChannel {
   constructor(
     private providers: Record<PlatformId, ChannelProvider>,
@@ -12,11 +12,15 @@ export class LinkChannel {
   ) {}
 
   async execute(userId: string, platform: PlatformId, code: string, redirectUri: string) {
-    const account = await this.providers[platform].link(code, redirectUri);
-    const [accessToken, refreshToken] = await Promise.all([
-      this.cipher.encrypt(account.accessToken),
-      account.refreshToken ? this.cipher.encrypt(account.refreshToken) : null,
-    ]);
-    return this.channels.save(userId, platform, { ...account, accessToken, refreshToken });
+    const accounts = await this.providers[platform].link(code, redirectUri);
+    return Promise.all(
+      accounts.map(async (account) => {
+        const [accessToken, refreshToken] = await Promise.all([
+          this.cipher.encrypt(account.accessToken),
+          account.refreshToken ? this.cipher.encrypt(account.refreshToken) : null,
+        ]);
+        return this.channels.save(userId, platform, { ...account, accessToken, refreshToken });
+      }),
+    );
   }
 }

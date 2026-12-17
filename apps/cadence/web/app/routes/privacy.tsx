@@ -87,11 +87,12 @@ export default function Privacy() {
           <a href="https://myaccount.google.com/connections">Google account's connections</a>.
         </p>
       </LegalSection>
-      <LegalSection title="Instagram and Meta">
+      <LegalSection title="Instagram, Facebook and Meta">
         <p>
-          Cadence uses the Instagram API to publish Reels to the professional account you connect. You
-          can remove its access at any time in Instagram, under{" "}
-          <strong>Settings → Website permissions → Apps and websites</strong>.
+          Cadence uses the Instagram API, through Facebook Login, to publish Reels to the professional
+          account connected to the Facebook Page you allow. You can remove its access at any time in
+          Facebook, under <strong>Settings & privacy → Settings → Apps and websites</strong> (or Business integrations), or
+          in Instagram, under <strong>Settings → Website permissions → Apps and websites</strong>.
         </p>
       </LegalSection>
       <LegalSection title="How long it is kept, and deleting it">
