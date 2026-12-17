@@ -1,8 +1,7 @@
+import { authOptions } from "@foundry/auth";
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { Db } from "../db/db";
 import * as schema from "../db/schema";
-import { createSessionToken } from "./session-token";
 
 type Options = {
   db: Db;
@@ -14,12 +13,11 @@ type Options = {
   welcome: (user: { name: string; email: string }, confirmUrl?: string) => Promise<void>;
 };
 
-export const createAuth = ({ db, baseURL, secret, google, sessionDays, welcome }: Options) =>
-  betterAuth({
-    baseURL,
-    secret,
-    database: drizzleAdapter(db, { provider: "sqlite", schema, usePlural: true }),
-    socialProviders: { google: { ...google, prompt: "select_account" } },
+export const createAuth = ({ welcome, ...options }: Options) => {
+  const shared = authOptions({ ...options, schema });
+
+  return betterAuth({
+    ...shared,
     user: { additionalFields: { currency: { type: "string", required: false, input: false } } },
     emailAndPassword: { enabled: true },
     emailVerification: {
@@ -27,11 +25,8 @@ export const createAuth = ({ db, baseURL, secret, google, sessionDays, welcome }
       expiresIn: 7 * 24 * 60 * 60,
       sendVerificationEmail: ({ user, url }) => welcome(user, url),
     },
-    session: { expiresIn: sessionDays * 24 * 60 * 60, disableSessionRefresh: true },
-    onAPIError: { errorURL: `${baseURL}/sign-in` },
-    rateLimit: { enabled: true },
-    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     databaseHooks: {
+      ...shared.databaseHooks,
       user: {
         create: {
           // Google has already confirmed the address. Others are welcomed by the email above.
@@ -40,12 +35,6 @@ export const createAuth = ({ db, baseURL, secret, google, sessionDays, welcome }
           },
         },
       },
-      session: {
-        create: {
-          before: async (session) => ({
-            data: { token: await createSessionToken(session, secret) },
-          }),
-        },
-      },
     },
   });
+};

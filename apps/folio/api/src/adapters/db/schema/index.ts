@@ -1,4 +1,4 @@
-export * from "./accounts";
+export { accounts, sessions, verifications } from "@foundry/auth";
 export * from "./book-people";
 export * from "./books";
 export * from "./budgets";
@@ -6,7 +6,5 @@ export * from "./categories";
 export * from "./expense-tags";
 export * from "./expenses";
 export * from "./sent-alerts";
-export * from "./sessions";
 export * from "./tags";
 export * from "./users";
-export * from "./verifications";

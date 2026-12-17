@@ -1,9 +1,13 @@
-import type { User } from "@folio/shared";
-import { Avatar, Menu, MenuAction } from "@foundry/ui";
-import { ChevronDown, LogOut, Settings } from "lucide-react";
-import { Link, useSubmit } from "react-router";
+import { ChevronDown, LogOut } from "lucide-react";
+import type { ReactNode } from "react";
+import { useSubmit } from "react-router";
+import { Avatar } from "./avatar";
+import { Menu, MenuAction } from "./menu";
 
-export function UserMenu({ user }: { user: User }) {
+type Props = { user: { name: string; email: string }; children?: ReactNode };
+
+/** The signed-in user's menu: the app's own actions in `children`, then signing out at `/sign-out`. */
+export function UserMenu({ user, children }: Props) {
   const submit = useSubmit();
   const signOut = () => submit(null, { method: "post", action: "/sign-out" });
 
@@ -22,14 +26,7 @@ export function UserMenu({ user }: { user: User }) {
 
   return (
     <Menu label="Your account" trigger={trigger} header={header}>
-      <MenuAction>
-        {(className) => (
-          <Link to="/profile" className={className}>
-            <Settings className="size-4 text-muted" />
-            Profile settings
-          </Link>
-        )}
-      </MenuAction>
+      {children}
       <MenuAction>
         {(className) => (
           <button type="button" onClick={signOut} className={className}>

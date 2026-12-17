@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cadence-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Private in production: only the web Worker can reach it, via a service binding.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "SESSION_DAYS": 30
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cadence-db", "migrations_dir": "migrations" }
+  ],
+  // The owner creates these in the Cloudflare dashboard, see docs/cloudflare.md.
+  "secrets_store_secrets": [
+    { "binding": "BETTER_AUTH_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_BETTER_AUTH_SECRET" },
+    { "binding": "GOOGLE_CLIENT_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_GOOGLE_CLIENT_ID" },
+    { "binding": "GOOGLE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_GOOGLE_CLIENT_SECRET" }
+  ]
+}

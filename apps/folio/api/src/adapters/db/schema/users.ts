@@ -1,14 +1,9 @@
 import { currencies } from "@folio/shared";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { timestamps } from "./columns";
+import { userColumns } from "@foundry/auth";
+import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: integer({ mode: "boolean" }).notNull().default(false),
-  image: text(),
+  ...userColumns,
   /** The default for new books. */
   currency: text({ enum: currencies }),
-  ...timestamps,
 });

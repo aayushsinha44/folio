@@ -1,7 +1,8 @@
+import { SiteHeader, UserMenu } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
 import { PageSkeleton } from "../../components/page-skeleton";
-import { SiteHeader } from "../../components/site-header";
-import { UserMenu } from "../../components/user-menu";
+import { ProfileLink } from "../../components/profile-link";
+import { APP_NAME } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import { ensureCurrency } from "../../lib/first-visit";
 import { rememberPage } from "../../lib/return-to";
@@ -24,8 +25,10 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({ formMethod }) => fo
 export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   return (
     <>
-      <SiteHeader home="/home">
-        <UserMenu user={user} />
+      <SiteHeader name={APP_NAME} home="/home">
+        <UserMenu user={user}>
+          <ProfileLink />
+        </UserMenu>
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         {useOpening("page") ? <PageSkeleton /> : <Outlet />}

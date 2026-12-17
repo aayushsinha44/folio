@@ -1,6 +1,6 @@
 import { budgetKinds, DEFAULT_ALERTS } from "@folio/shared";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { timestamps } from "./columns";
+import { timestamps } from "@foundry/auth";
 
 /** A spending limit for each period of a book. Each thing can have one. */
 export const budgets = sqliteTable(
