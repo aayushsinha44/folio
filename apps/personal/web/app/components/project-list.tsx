@@ -12,7 +12,6 @@ export function ProjectList({ projects }: { projects: Project[] }) {
               <h3 className="font-medium group-hover:text-brand-ink">{project.name}</h3>
               <p className="text-sm text-pretty text-muted">{project.about}</p>
             </div>
-            {project.note && <span className="text-sm text-muted">{project.note}</span>}
             <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted group-hover:text-brand-ink" />
           </a>
         </li>

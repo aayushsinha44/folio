@@ -1,13 +1,12 @@
-import { buttonClass, Card, GithubMark, SiteHeader } from "@foundry/ui";
+import { buttonClass, GithubMark, SiteHeader } from "@foundry/ui";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { FoundryCard } from "../components/foundry-card";
-import { ProjectList } from "../components/project-list";
-import { EMAIL, GITHUB, LINKEDIN, projects } from "../profile";
+import { EMAIL, GITHUB, LINKEDIN } from "../profile";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Aayush Sinha" },
-  { name: "description", content: "Aayush Sinha builds software end to end: Foundry, its apps and other projects." },
+  { name: "description", content: "Aayush Sinha builds software end to end: Foundry and its apps." },
 ];
 
 /** Who I am, what I build, and how to reach me. */
@@ -22,7 +21,7 @@ export default function Home() {
           </h1>
           <p className="text-lg text-pretty text-muted">
             I like taking an idea all the way to something people can use: the interface, the API and the infrastructure
-            it runs on. I studied computer science at Birla Institute of Technology, Mesra.
+            it runs on.
           </p>
           <div className="flex flex-wrap gap-2">
             <a href={`mailto:${EMAIL}`} className={buttonClass()}>
@@ -42,12 +41,6 @@ export default function Home() {
         <section className="space-y-5">
           <h2 className="text-2xl font-semibold tracking-tight">What I'm building now</h2>
           <FoundryCard />
-        </section>
-        <section className="space-y-5">
-          <h2 className="text-2xl font-semibold tracking-tight">Other projects</h2>
-          <Card flush>
-            <ProjectList projects={projects} />
-          </Card>
         </section>
       </main>
     </>
