@@ -71,3 +71,11 @@ resource "cloudflare_r2_bucket_cors" "main" {
     max_age_seconds = 3600
   }]
 }
+
+# Wrangler finds each queue by name and sets up its consumer, see the app's wrangler.jsonc.
+resource "cloudflare_queue" "main" {
+  for_each = var.queues
+
+  account_id = var.account_id
+  queue_name = each.key
+}

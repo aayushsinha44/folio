@@ -5,6 +5,10 @@ module "cadence" {
   workers    = ["cadence-api", "cadence-web"]
   databases  = { "cadence-db" = "apac" }
 
+  # Posts to publish now or at their time, and Instagram's checks while a video processes.
+  # The second keeps messages that failed every try, to look at.
+  queues = ["cadence-publish", "cadence-publish-failed"]
+
   # Videos waiting to be posted.
   buckets = {
     "cadence-media" = {
