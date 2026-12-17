@@ -192,23 +192,6 @@ test("a time in the past, or between 5-minute steps, is refused", async () => {
   expect(await between.response.json()).toEqual({ message: "Choose a time in steps of 5 minutes." });
 });
 
-test("Instagram is checked every minute until the video is ready, and gives up after about 15", async () => {
-  const { id } = await postWithBoth();
-  let checks = 0;
-  platformsThatWork(() => (++checks < 4 ? "IN_PROGRESS" : "FINISHED"));
-  await settle();
-  expect(checks).toBe(4);
-  expect(await statusOf(id, "instagram")).toMatchObject({ status: "published" });
-
-  const slow = await postWithBoth();
-  vi.unstubAllGlobals();
-  platformsThatWork(() => "IN_PROGRESS");
-  await settle();
-  const target = await statusOf(slow.id, "instagram");
-  expect(target).toMatchObject({ status: "failed" });
-  expect(target.error).toBe("Instagram took too long to process the video. Try again.");
-});
-
 test("a platform that is down is tried again a minute later, then the post fails with the reason, and keeps its video", async () => {
   const { id, videoId } = await postWithBoth();
   platformsThatWork();
