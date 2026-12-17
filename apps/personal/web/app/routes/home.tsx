@@ -1,12 +1,13 @@
 import { buttonClass, GithubMark, SiteHeader } from "@foundry/ui";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { FoundryCard } from "../components/foundry-card";
+import { WorkList } from "../components/work-list";
 import { EMAIL, GITHUB, LINKEDIN } from "../profile";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Aayush Sinha" },
-  { name: "description", content: "Aayush Sinha builds software end to end: Foundry and its apps." },
+  { name: "description", content: "Aayush Sinha is a software engineer at OnePay, and builds Foundry, a home for apps on Cloudflare." },
 ];
 
 /** Who I am, what I build, and how to reach me. */
@@ -20,8 +21,8 @@ export default function Home() {
             Hi, I'm Aayush. I build software end to end.
           </h1>
           <p className="text-lg text-pretty text-muted">
-            I like taking an idea all the way to something people can use: the interface, the API and the infrastructure
-            it runs on.
+            I'm a software engineer at OnePay, where I work on how engineers build, test and ship. In my own time I take
+            ideas all the way to something people can use: the interface, the API and the infrastructure they run on.
           </p>
           <div className="flex flex-wrap gap-2">
             <a href={`mailto:${EMAIL}`} className={buttonClass()}>
@@ -39,7 +40,11 @@ export default function Home() {
           </div>
         </section>
         <section className="space-y-5">
-          <h2 className="text-2xl font-semibold tracking-tight">What I'm building now</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Where I've worked</h2>
+          <WorkList />
+        </section>
+        <section className="space-y-5">
+          <h2 className="text-2xl font-semibold tracking-tight">What I'm building</h2>
           <FoundryCard />
         </section>
       </main>
