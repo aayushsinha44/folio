@@ -20,7 +20,8 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - A **post** is one video with its title, caption, tags and time. It has one target per channel, which keeps that channel's status, the platform's id for the post, and its error.
 - **Scheduling:** one Cloudflare Workflow per post. YouTube uploads at once with `publishAt`, and YouTube makes it public on time. Instagram has no scheduling, so the Workflow sleeps until the time and then publishes.
 - Channel tokens are encrypted in the database with `CADENCE_TOKEN_KEY`.
-- YouTube uploads stay private until Google approves the project's audit, see `docs/youtube.md`. Instagram works in development mode, for accounts added as testers.
+- YouTube no longer locks uploads from unaudited projects as private, see `docs/youtube.md`.
+- **Instagram links with the Instagram API with Unified Login,** which Meta gives new apps in place of Instagram Login: Facebook Login for Business with the configuration in `INSTAGRAM_CONFIG_ID` (`api/wrangler.jsonc`), which holds the permissions and the redirect URL. It returns a system-user token for the accounts the user shared (`/me/assigned_instagram_accounts`), which publishes to them through `graph.facebook.com`. No Facebook Page is needed. The Meta app stays in development mode, for Instagram accounts added as testers.
 
 ## Design
 

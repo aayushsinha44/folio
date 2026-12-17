@@ -34,7 +34,11 @@ export async function createContainer(env: Env, origin: string) {
   // Read only when needed, so that most requests do not wait for these secrets.
   const providers = {
     youtube: new YoutubeProvider({ clientId: () => env.YOUTUBE_CLIENT_ID.get(), clientSecret: () => env.YOUTUBE_CLIENT_SECRET.get() }),
-    instagram: new InstagramProvider({ appId: () => env.INSTAGRAM_APP_ID.get(), appSecret: () => env.INSTAGRAM_APP_SECRET.get() }),
+    instagram: new InstagramProvider({
+      appId: () => env.INSTAGRAM_APP_ID.get(),
+      appSecret: () => env.INSTAGRAM_APP_SECRET.get(),
+      configId: env.INSTAGRAM_CONFIG_ID,
+    }),
   };
 
   return {

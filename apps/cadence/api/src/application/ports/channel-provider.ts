@@ -13,6 +13,10 @@ export type LinkedAccount = {
 export interface ChannelProvider {
   /** The platform's page that asks the user to allow Cadence, which then returns to `redirectUri`. */
   authorizeUrl(redirectUri: string, state: string): Promise<string>;
-  /** Trades the code the platform returned for the account and its tokens. */
-  link(code: string, redirectUri: string): Promise<LinkedAccount>;
+  /**
+   * Trades the code the platform returned for the accounts the user allowed, with their tokens.
+   * Several when one sign-in reaches more than one, such as an Instagram account on each of a
+   * person's Facebook Pages.
+   */
+  link(code: string, redirectUri: string): Promise<LinkedAccount[]>;
 }

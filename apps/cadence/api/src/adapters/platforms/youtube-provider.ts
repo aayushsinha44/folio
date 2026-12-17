@@ -52,14 +52,16 @@ export class YoutubeProvider implements ChannelProvider {
     const channel = items?.[0];
     if (!channel) throw new AppError("invalid", "This Google account has no YouTube channel. Create one in YouTube, then link again.");
 
-    return {
-      externalId: channel.id,
+    return [
+      {
+        externalId: channel.id,
       name: channel.snippet.title,
       handle: channel.snippet.customUrl ?? null,
       avatarUrl: channel.snippet.thumbnails?.default?.url ?? null,
       accessToken: token.access_token,
       refreshToken: token.refresh_token,
       expiresAt: new Date(Date.now() + token.expires_in * 1000),
-    };
+      },
+    ];
   }
 }

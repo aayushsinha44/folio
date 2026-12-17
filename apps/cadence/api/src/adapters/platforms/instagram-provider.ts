@@ -1,13 +1,18 @@
+import { AppError } from "@foundry/api";
 import type { ChannelProvider } from "../../application/ports/channel-provider";
 import { readJson } from "./read-json";
 
-type Credentials = { appId: () => Promise<string>; appSecret: () => Promise<string> };
+type Credentials = { appId: () => Promise<string>; appSecret: () => Promise<string>; configId: string };
 
-type Me = { user_id: string; username: string; name?: string; profile_picture_url?: string };
+const GRAPH = "https://graph.facebook.com/v27.0";
+
+type Accounts = { data: { id: string; username: string; name?: string; profile_picture_url?: string }[] };
 
 /**
- * Links a professional Instagram account with Instagram Login. The first token lasts an hour, so it is
- * traded at once for one that lasts 60 days, which is renewed while it is used.
+ * Links Instagram professional accounts with the Instagram API with Unified Login, which Meta gives
+ * new apps in place of Instagram Login. Sign-in is Facebook Login for Business, with a configuration
+ * that holds the permissions and the redirect URL. It returns a system-user token for the accounts
+ * the user shared, which publishes to them, and which does not expire with that configuration.
  */
 export class InstagramProvider implements ChannelProvider {
   constructor(private credentials: Credentials) {}
@@ -15,48 +20,41 @@ export class InstagramProvider implements ChannelProvider {
   async authorizeUrl(redirectUri: string, state: string) {
     const params = new URLSearchParams({
       client_id: await this.credentials.appId(),
+      config_id: this.credentials.configId,
       redirect_uri: redirectUri,
       response_type: "code",
-      scope: "instagram_business_basic,instagram_business_content_publish",
       state,
     });
-    return `https://www.instagram.com/oauth/authorize?${params}`;
+    return `https://www.facebook.com/dialog/oauth?${params}`;
   }
 
   async link(code: string, redirectUri: string) {
     const [appId, appSecret] = await Promise.all([this.credentials.appId(), this.credentials.appSecret()]);
-    const failure = "Instagram did not accept the sign-in. Check that the account is a professional one, then try again.";
 
-    const body = new URLSearchParams({
-      client_id: appId,
-      client_secret: appSecret,
-      grant_type: "authorization_code",
-      redirect_uri: redirectUri,
-      // Instagram adds "#_" to the code it returns.
-      code: code.replace(/#_$/, ""),
-    });
-    const short = await readJson<{ access_token: string }>(
-      await fetch("https://api.instagram.com/oauth/access_token", { method: "POST", body }),
-      failure,
+    const exchange = new URLSearchParams({ client_id: appId, client_secret: appSecret, redirect_uri: redirectUri, code });
+    const token = await readJson<{ access_token: string; expires_in?: number }>(
+      await fetch(`${GRAPH}/oauth/access_token?${exchange}`),
+      "Meta did not accept the sign-in. Please try again.",
     );
 
-    const exchange = new URLSearchParams({ grant_type: "ig_exchange_token", client_secret: appSecret, access_token: short.access_token });
-    const long = await readJson<{ access_token: string; expires_in: number }>(
-      await fetch(`https://graph.instagram.com/access_token?${exchange}`),
-      failure,
+    const fields = new URLSearchParams({ fields: "id,username,name,profile_picture_url", access_token: token.access_token });
+    const { data } = await readJson<Accounts>(
+      await fetch(`${GRAPH}/me/assigned_instagram_accounts?${fields}`),
+      "Meta did not list your Instagram accounts. Please try again.",
     );
+    if (data.length === 0) {
+      throw new AppError("invalid", "No Instagram account was shared. Link again, and choose your Instagram professional account.");
+    }
 
-    const fields = new URLSearchParams({ fields: "user_id,username,name,profile_picture_url", access_token: long.access_token });
-    const me = await readJson<Me>(await fetch(`https://graph.instagram.com/me?${fields}`), failure);
-
-    return {
-      externalId: me.user_id,
-      name: me.name || me.username,
-      handle: `@${me.username}`,
-      avatarUrl: me.profile_picture_url ?? null,
-      accessToken: long.access_token,
+    const expiresAt = token.expires_in ? new Date(Date.now() + token.expires_in * 1000) : null;
+    return data.map((account) => ({
+      externalId: account.id,
+      name: account.name || account.username,
+      handle: `@${account.username}`,
+      avatarUrl: account.profile_picture_url ?? null,
+      accessToken: token.access_token,
       refreshToken: null,
-      expiresAt: new Date(Date.now() + long.expires_in * 1000),
-    };
+      expiresAt,
+    }));
   }
 }

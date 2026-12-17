@@ -1,61 +1,56 @@
 # Instagram
 
-Cadence posts Reels with the Instagram API with Instagram Login. It needs a Meta app, but no App Review, because it only posts to your own account. The app stays in development mode, where it works for accounts added to it as testers.
+Cadence posts Reels with the **Instagram API with Unified Login**, which Meta gives new apps in place of Instagram Login. You sign in through Meta, choose your Instagram professional account, and Cadence gets a token that posts to it. No Facebook Page is needed, and no App Review, because the app stays in development mode, where it works for Instagram accounts added to it as testers.
 
-It needs no Facebook Page. Meta renames these screens often, so a label may differ a little.
+Meta renames these screens often, so a label may differ a little. Meta's own guide is [Instagram API with Unified Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login).
 
-## 1. Switch Instagram to a professional account
+## 1. Make your Instagram account professional
 
-The API cannot post from a personal account.
+In the Instagram app, open **Settings and activity → Account type and tools → Switch to professional account**, and choose **Creator** or **Business**. It is free, and you can switch back.
 
-1. In the Instagram app, open **Settings and activity → Account type and tools → Switch to professional account**.
-2. Choose **Creator**. It is free, and you can switch back.
+## 2. Create the app
 
-## 2. Register as a Meta developer
+1. Open [Meta for Developers](https://developers.facebook.com), log in, and confirm your email and phone number under **Get started**.
+2. Open [My Apps](https://developers.facebook.com/apps) and click **Create App**. Choose the **Manage messaging & content on Instagram** use case, or app type **Business**.
+3. Meta asks for a **business portfolio** to own the app: the **API setup with Unified login** page only appears for apps that have one. A new Facebook account may not be allowed to create one for a few days.
 
-1. Open [Meta for Developers](https://developers.facebook.com) and log in. It asks for a Facebook or Meta account. A new one works, with no Page.
-2. Click **Get started** and confirm your email and phone number.
+## 3. Set up the login configuration
 
-## 3. Create the app
-
-1. Open [My Apps](https://developers.facebook.com/apps) and click **Create app**.
-2. Name it `Cadence`, with your email.
-3. Use case: **Manage messaging & content on Instagram**.
-4. Skip connecting a business portfolio, and create the app.
-
-## 4. Set up Instagram login
-
-1. In the app's dashboard, open **Use cases → Instagram → API setup with Instagram login**.
-2. Copy the **Instagram app ID** and **Instagram app secret** to your password manager. They are not the Meta app ID shown elsewhere.
-3. Under **Set up Instagram business login**, open **Business login settings** and add this to **OAuth redirect URIs**:
+1. Open **Instagram → API setup with Unified login**, then **1. Configure your app**.
+2. Use a configuration labelled **Instagram Login Compatible**, or create one. It needs at least `instagram_basic` and `instagram_content_publish`, and **Instagram account** as the business asset. The default one also asks for messages, comments and ad accounts: you can remove those with **Edit**.
+3. Choose **Use this configuration**, and under **Redirect URL** add exactly, then **Save**:
 
    ```
    https://cadence.aayushsinha.me/api/channels/instagram/callback
    ```
 
-   Meta only accepts `https` addresses, so connecting Instagram works on the live site, not on `localhost`.
+   Meta only accepts `https` addresses, so linking works on the live site, not on `localhost`.
 
-4. Check that the permissions include `instagram_business_basic` and `instagram_business_content_publish`.
+4. Copy the **Configuration ID** into `INSTAGRAM_CONFIG_ID` under `vars` in `api/wrangler.jsonc`, if it differs from the one there. It is not secret: it is part of the sign-in address.
 
-## 5. Add your account as a tester
+## 4. Add your account as a tester
 
-1. Open **App roles → Roles**, click **Add people**, choose **Instagram Tester**, and enter your Instagram username.
+1. Under **Generate access tokens**, add your Instagram account as an **Instagram Tester**.
 2. In Instagram, open **Settings and activity → Website permissions → Apps and websites → Tester invites** and accept it.
 
-Leave the app in **Development** mode. Going live needs App Review and business verification, which are only for posting to other people's accounts.
+Leave the app in **Development** mode. Going live needs App Review, which is only for posting to other people's accounts.
 
-## 6. Add them to the secret store
+## 5. Add the app's ID and secret to the secret store
 
-In Cloudflare **Secrets Store**:
+Open **App settings → Basic** and copy the **App ID** and **App secret**. In Cloudflare **Secrets Store**:
 
 | Name | Value |
 |---|---|
-| `CADENCE_INSTAGRAM_APP_ID` | The Instagram app ID |
-| `CADENCE_INSTAGRAM_APP_SECRET` | The Instagram app secret |
+| `CADENCE_INSTAGRAM_APP_ID` | The App ID |
+| `CADENCE_INSTAGRAM_APP_SECRET` | The App secret |
+
+## 6. Link it in Cadence
+
+Open **Channels → Link Instagram**, sign in, and choose your Instagram account. Every Instagram account you share is linked.
 
 ## Good to know
 
-- Connecting gives a token that lasts 60 days. Cadence renews it by itself while it is used.
+- The token is a system user's, which does not expire with an "Expiration: Never" configuration. It stops working if the app is removed from the business portfolio, or the Instagram account moves to another one: link again then.
 - Instagram downloads each video from a short-lived address that Cadence signs when it is posted, then takes a few minutes to process it.
 - An account can publish 100 posts through the API in any 24 hours. Cadence shows the error if a post goes over it.
 - Reels must be MP4 or MOV (H.264 or HEVC), from 3 seconds to 15 minutes, and 300 MB at most. Vertical (9:16) works best. Cadence turns Instagram off for a video outside these limits.
@@ -64,6 +59,7 @@ In Cloudflare **Secrets Store**:
 
 ## If something goes wrong
 
-- **"Invalid redirect URI":** the address does not match step 4 exactly.
-- **"Insufficient developer role" or the account cannot be connected:** the tester invite was not accepted, see step 5.
-- **"The user is not an Instagram Business":** the account is still personal, see step 1.
+- **"Invalid platform app" or "Sorry, this page isn't available":** Cadence is not using Unified Login, or the App ID in the secret store is not this app's. Check step 5.
+- **The redirect URL resets on save:** press Enter after pasting it so it becomes a tag, then save. It belongs in the configuration (step 3), not under Facebook Login settings or App settings.
+- **"URL blocked" or a redirect error:** the Redirect URL in step 3 is missing or different. Check there is no trailing `/`.
+- **"No Instagram account was shared":** choose your Instagram account during sign-in. If it is not offered, check that it is professional (step 1) and an accepted tester (step 4).

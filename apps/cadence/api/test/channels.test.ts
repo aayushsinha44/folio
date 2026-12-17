@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createClient } from "./client";
-import { instagramAnswers, link, linkBoth, UPLOAD, youtubeAnswers } from "./link";
+import { firstInstagram, instagramAnswers, link, linkBoth, secondInstagram, UPLOAD, youtubeAnswers } from "./link";
 import { upload } from "./upload";
 
 let client: Awaited<ReturnType<typeof createClient>>;
@@ -42,12 +42,35 @@ test("linking the same channel again refreshes it, rather than adding another", 
   expect(await (await meera("/api/channels")).json()).toMatchObject([{ name: "New name" }]);
 });
 
-test("an Instagram account is linked with a token that lasts 60 days", async () => {
+test("linking Instagram signs in with Meta's Unified Login, using the app's configuration", async () => {
   const kiran = await client.signUp("Kiran");
-  const response = await link(kiran, "instagram", instagramAnswers);
+  const meta = new URL((await kiran("/api/channels/instagram/connect")).headers.get("location")!);
+
+  expect(meta.origin + meta.pathname).toBe("https://www.facebook.com/dialog/oauth");
+  expect(meta.searchParams.get("config_id")).toBe("1085763097882211");
+  expect(meta.searchParams.get("response_type")).toBe("code");
+  expect(meta.searchParams.get("redirect_uri")).toBe("http://localhost/api/channels/instagram/callback");
+});
+
+test("every Instagram account the user shared is linked", async () => {
+  const kiran = await client.signUp("Kiran2");
+  const response = await link(kiran, "instagram", instagramAnswers([firstInstagram, secondInstagram]));
 
   expect(response.headers.get("location")).toBe("/channels");
-  expect(await (await kiran("/api/channels")).json()).toMatchObject([{ platform: "instagram", name: "Asha", handle: "@asha.cooks" }]);
+  expect(decodeURIComponent(response.headers.get("set-cookie") ?? "")).toContain("Asha and asha.travels are linked");
+  expect(await (await kiran("/api/channels")).json()).toMatchObject([
+    { platform: "instagram", name: "Asha", handle: "@asha.cooks" },
+    { platform: "instagram", name: "asha.travels", handle: "@asha.travels" },
+  ]);
+});
+
+test("no Instagram account shared links nothing, and says what to do", async () => {
+  const sam = await client.signUp("Sam");
+  const response = await link(sam, "instagram", instagramAnswers([]));
+
+  const error = new URL(response.headers.get("location")!, "http://x").searchParams.get("error");
+  expect(error).toBe("No Instagram account was shared. Link again, and choose your Instagram professional account.");
+  expect(await (await sam("/api/channels")).json()).toEqual([]);
 });
 
 test("nothing is linked when the state does not match, access was refused, or upload was unticked", async () => {
