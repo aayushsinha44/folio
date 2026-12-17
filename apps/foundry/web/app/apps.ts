@@ -1,0 +1,35 @@
+/** The repository, where every app's code is. */
+export const REPOSITORY = "https://github.com/aayushsinha44/foundry";
+
+export type App = { name: string; tagline: string; url: string; source: string; icon: string; points: string[] };
+
+/** Each app in the repository. Add one here when it goes live. */
+export const apps: App[] = [
+  {
+    name: "Folio",
+    tagline: "Track expenses with the people you share them with.",
+    url: "https://folio.aayushsinha.me",
+    source: `${REPOSITORY}/tree/main/apps/folio`,
+    icon: "/apps/folio.svg",
+    points: [
+      "Books for a home, a trip or a team, with the people in them",
+      "Budgets by category, person or tag, with email alerts",
+      "Reports of who paid and where it went, and CSV import and export",
+    ],
+  },
+  {
+    name: "Cadence",
+    tagline: "Post your Shorts and Reels everywhere, on time.",
+    url: "https://cadence.aayushsinha.me",
+    source: `${REPOSITORY}/tree/main/apps/cadence`,
+    icon: "/apps/cadence.svg",
+    points: [
+      "Upload a video once, for YouTube channels and Instagram accounts",
+      "Post now, or schedule it, and see it all in a calendar",
+      "Each channel's status and live link, with Try again",
+    ],
+  },
+];
+
+/** What the apps are built with. */
+export const stack = ["TypeScript", "Cloudflare Workers", "D1", "R2", "Queues", "Terraform", "React Router", "pnpm and moon"];
