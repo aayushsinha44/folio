@@ -39,20 +39,14 @@ export const youtubeAnswers = (channel = { id: "UC-asha", title: "Asha Cooks" },
   },
 });
 
-const page = (id: string, username: string) => ({
-  access_token: `page-token-${id}`,
-  instagram_business_account: { id, username, name: username === "asha.cooks" ? "Asha" : undefined },
+export const firstInstagram = { id: "17841400000", username: "asha.cooks", name: "Asha" };
+export const secondInstagram = { id: "17841400001", username: "asha.travels" };
+
+/** Meta's answers: a system-user token, then the Instagram accounts the user shared with it. */
+export const instagramAnswers = (accounts: object[] = [firstInstagram]): Answers => ({
+  "https://graph.facebook.com/v27.0/oauth/access_token": { access_token: "system-user-token", token_type: "bearer" },
+  "https://graph.facebook.com/v27.0/me/assigned_instagram_accounts": { data: accounts },
 });
-
-/** Facebook's answers: a short token, a 60-day one, then the Pages, each with its Instagram account if any. */
-export const firstInstagram = page("17841400000", "asha.cooks");
-
-export const instagramAnswers = (pages: object[] = [firstInstagram, { access_token: "page-without-instagram" }]): Answers => ({
-  "https://graph.facebook.com/v27.0/oauth/access_token": () => Response.json({ access_token: "fb-token", expires_in: 3600 }),
-  "https://graph.facebook.com/v27.0/me/accounts": { data: pages },
-});
-
-export const secondInstagram = page("17841400001", "asha.travels");
 
 /** Links a YouTube channel and an Instagram account, and returns their ids. */
 export async function linkBoth(as: As) {

@@ -89,9 +89,9 @@ export default function Privacy() {
       </LegalSection>
       <LegalSection title="Instagram, Facebook and Meta">
         <p>
-          Cadence uses the Instagram API, through Facebook Login, to publish Reels to the professional
-          account connected to the Facebook Page you allow. You can remove its access at any time in
-          Facebook, under <strong>Settings & privacy → Settings → Apps and websites</strong> (or Business integrations), or
+          Cadence uses the Instagram API, through Meta's sign-in, to publish Reels to the professional
+          accounts you share with it. You can remove its access at any time in Facebook, under{" "}
+          <strong>Settings & privacy → Settings → Business integrations</strong>, or
           in Instagram, under <strong>Settings → Website permissions → Apps and websites</strong>.
         </p>
       </LegalSection>

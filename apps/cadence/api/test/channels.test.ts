@@ -42,18 +42,19 @@ test("linking the same channel again refreshes it, rather than adding another", 
   expect(await (await meera("/api/channels")).json()).toMatchObject([{ name: "New name" }]);
 });
 
-test("linking Instagram signs in with Facebook, asking for what publishing needs", async () => {
+test("linking Instagram signs in with Meta's Unified Login, using the app's configuration", async () => {
   const kiran = await client.signUp("Kiran");
-  const facebook = new URL((await kiran("/api/channels/instagram/connect")).headers.get("location")!);
+  const meta = new URL((await kiran("/api/channels/instagram/connect")).headers.get("location")!);
 
-  expect(facebook.origin + facebook.pathname).toBe("https://www.facebook.com/v27.0/dialog/oauth");
-  expect(facebook.searchParams.get("scope")).toBe("instagram_basic,instagram_content_publish,pages_show_list,pages_read_engagement");
-  expect(facebook.searchParams.get("redirect_uri")).toBe("http://localhost/api/channels/instagram/callback");
+  expect(meta.origin + meta.pathname).toBe("https://www.facebook.com/dialog/oauth");
+  expect(meta.searchParams.get("config_id")).toBe("1085763097882211");
+  expect(meta.searchParams.get("response_type")).toBe("code");
+  expect(meta.searchParams.get("redirect_uri")).toBe("http://localhost/api/channels/instagram/callback");
 });
 
-test("each Facebook Page's Instagram account is linked, and Pages without one are skipped", async () => {
+test("every Instagram account the user shared is linked", async () => {
   const kiran = await client.signUp("Kiran2");
-  const response = await link(kiran, "instagram", instagramAnswers([firstInstagram, { access_token: "no-instagram" }, secondInstagram]));
+  const response = await link(kiran, "instagram", instagramAnswers([firstInstagram, secondInstagram]));
 
   expect(response.headers.get("location")).toBe("/channels");
   expect(decodeURIComponent(response.headers.get("set-cookie") ?? "")).toContain("Asha and asha.travels are linked");
@@ -63,12 +64,12 @@ test("each Facebook Page's Instagram account is linked, and Pages without one ar
   ]);
 });
 
-test("Pages with no Instagram account link nothing, and say what to do", async () => {
+test("no Instagram account shared links nothing, and says what to do", async () => {
   const sam = await client.signUp("Sam");
-  const response = await link(sam, "instagram", instagramAnswers([{ access_token: "page-without-instagram" }]));
+  const response = await link(sam, "instagram", instagramAnswers([]));
 
   const error = new URL(response.headers.get("location")!, "http://x").searchParams.get("error");
-  expect(error).toContain("has an Instagram professional account connected");
+  expect(error).toBe("No Instagram account was shared. Link again, and choose your Instagram professional account.");
   expect(await (await sam("/api/channels")).json()).toEqual([]);
 });
 
