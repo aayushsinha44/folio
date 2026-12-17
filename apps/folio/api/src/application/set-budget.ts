@@ -1,5 +1,5 @@
 import type { BudgetInput } from "@folio/shared";
-import { AppError } from "../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { BudgetRepository } from "./ports/budget-repository";
 import type { LabelRepository } from "./ports/label-repository";
 import type { PersonRepository } from "./ports/person-repository";

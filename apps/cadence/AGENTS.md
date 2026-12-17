@@ -10,7 +10,11 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - **Emails** are sent by Cloudflare Email Service from `hello@aayushsinha.me`, shared by every app, see `../../docs/email.md`. Replies reach the owner through Email Routing. So far only the welcome, which asks to confirm the address unless Google already has. Its colours are in `api/src/adapters/email/cadence.ts`.
 - **Personal use:** the landing page, sign-up, `/terms` and `/privacy` say that Cadence is a personal project, and that anyone who wants privacy should run their own copy. Keep the privacy policy in step with what is stored, and change `LEGAL_UPDATED` in `web/app/lib/legal.ts` when either page changes. The policy also has what Google's audit asks for: the YouTube terms, the Limited Use statement and how to remove access.
 - **Exception to the secret naming rule, chosen by the owner:** sign-in uses Folio's secrets, `FOLIO_BETTER_AUTH_SECRET` and `FOLIO_GOOGLE_CLIENT_*`, and Folio's Google client. Replacing one affects both apps. Every other Cadence secret starts with `CADENCE_`.
-- Videos go from the browser straight to R2 (`cadence-media`) with a signed address, never through a Worker, which accepts at most 100 MB.
+- **Uploads** go through the API in parts of 20 MB (`PART_BYTES`), as R2 multipart uploads through the Worker's binding: each request stays under the Worker's 100 MB, every part is checked against the user, and no R2 key is needed. Files are kept under `<userId>/<mediaId>` in `cadence-media`. A video is uploaded once, as soon as it is chosen, while the rest of the form is filled in. The browser measures its length and size, as the Worker cannot play it.
+- Thumbnails are a frame of the video or an image, turned into a JPEG in the browser, as Instagram only takes JPEG covers. A file replaced before saving is thrown away by the form, and one replaced or left behind by a saved post by `SavePost` and `DeletePost`.
+- **Platforms** are listed in `shared/src/platforms.ts`, with what each takes (size, length, caption limits), and each has its settings schema in `shared/src/post.ts`. A post has one row in `post_targets` per platform, with those settings as JSON. Common details (title, description, tags, AI) belong to the post. Adding a platform adds its entry, its schema and its fields in `web/app/components/posts`.
+- **Disclosures are questions, never defaults:** whether AI made or changed the video (YouTube `containsSyntheticMedia`, Instagram `is_ai_generated`), and for YouTube whether it is made for kids (`selfDeclaredMadeForKids`). Instagram has no kids setting.
+- Posts are drafts until channels can be connected and posts published.
 - **Channels are generic.** Each platform is one adapter behind a port: connect (OAuth), refresh its token, and publish. Adding a platform adds one adapter and changes nothing else.
 - A **post** is one video with its title, caption, tags and time. It has one target per channel, which keeps that channel's status, the platform's id for the post, and its error.
 - **Scheduling:** one Cloudflare Workflow per post. YouTube uploads at once with `publishAt`, and YouTube makes it public on time. Instagram has no scheduling, so the Workflow sleeps until the time and then publishes.
@@ -18,5 +22,7 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - YouTube uploads stay private until Google approves the project's audit, see `docs/youtube.md`. Instagram works in development mode, for accounts added as testers.
 
 ## Design
+
+- The post form is a full page, not a modal as Folio's rule asks: going back closes a modal, which would stop an upload in progress.
 
 - Cadence's brand colours replace the shared ones in `web/app/app.css`. They are also in `root.tsx` and `web/public/icons/icon.svg`.

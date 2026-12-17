@@ -17,6 +17,8 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 | `packages/ui` | React components any app can use (`@foundry/ui`) |
 | `packages/auth` | What every app's sign-in shares: Better Auth's options and tables (`@foundry/auth`) |
 | `packages/email` | The frame and sender of every app's emails (`@foundry/email`) |
+| `packages/api` | What every API shares: errors the user can be told about (`@foundry/api`) |
+| `packages/validation` | Checking form values with a schema (`@foundry/validation`) |
 | `infra` | Terraform: what each app needs in Cloudflare |
 | `docs` | One-time setup for the repository, and email for every app |
 | `.github` | Checks, the Terraform pipeline and one deploy per app |

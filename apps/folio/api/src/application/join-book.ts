@@ -1,5 +1,5 @@
 import type { User } from "@folio/shared";
-import { AppError } from "../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { GetInvite } from "./get-invite";
 import type { BookRepository } from "./ports/book-repository";
 import type { PersonRepository } from "./ports/person-repository";

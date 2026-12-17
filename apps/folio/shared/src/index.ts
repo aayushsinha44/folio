@@ -1,6 +1,6 @@
 export * from "./book";
 export * from "./budget";
-export * from "./check";
+export { check } from "@foundry/validation";
 export * from "./currency";
 export * from "./expense";
 export * from "./period";

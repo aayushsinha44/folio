@@ -1,0 +1,23 @@
+import { AppError } from "@foundry/api";
+import type { DeleteMedia } from "./delete-media";
+import type { MediaRepository } from "./ports/media-repository";
+import type { PostRepository } from "./ports/post-repository";
+
+/** Deletes a post with its video and thumbnail. */
+export class DeletePost {
+  constructor(
+    private posts: PostRepository,
+    private media: MediaRepository,
+    private deleteMedia: DeleteMedia,
+  ) {}
+
+  async execute(userId: string, postId: string) {
+    const post = await this.posts.find(userId, postId);
+    if (!post) throw new AppError("not_found", "This post no longer exists.");
+
+    await this.posts.delete(postId);
+    const ids = [post.videoId, post.thumbnailId].filter((id) => id !== null);
+    const files = await Promise.all(ids.map((id) => this.media.find(userId, id)));
+    await this.deleteMedia.remove(files.filter((file) => file !== undefined));
+  }
+}

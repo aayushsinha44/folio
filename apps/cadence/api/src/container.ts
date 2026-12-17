@@ -1,7 +1,16 @@
 import { CloudflareEmailSender } from "@foundry/email";
 import { createAuth } from "./adapters/auth/auth";
 import { createDb } from "./adapters/db/db";
+import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
+import { DrizzlePostRepository } from "./adapters/db/drizzle-post-repository";
 import { welcomeEmail } from "./adapters/email/welcome";
+import { R2MediaStore } from "./adapters/storage/r2-media-store";
+import { DeleteMedia } from "./application/delete-media";
+import { DeletePost } from "./application/delete-post";
+import { FinishUpload } from "./application/finish-upload";
+import { SavePost } from "./application/save-post";
+import { StartUpload } from "./application/start-upload";
+import { UploadPart } from "./application/upload-part";
 
 /** Builds everything a request needs. `origin` is the address the user sees. */
 export async function createContainer(env: Env, origin: string) {
@@ -11,10 +20,15 @@ export async function createContainer(env: Env, origin: string) {
     env.GOOGLE_CLIENT_SECRET.get(),
   ]);
   const emails = new CloudflareEmailSender(env.EMAIL, env.EMAIL_FROM, "Cadence");
+  const db = createDb(env.DB);
+  const media = new DrizzleMediaRepository(db);
+  const posts = new DrizzlePostRepository(db);
+  const store = new R2MediaStore(env.MEDIA);
+  const deleteMedia = new DeleteMedia(media, store, posts);
 
   return {
     auth: createAuth({
-      db: createDb(env.DB),
+      db,
       baseURL: origin,
       secret,
       google: { clientId, clientSecret },
@@ -25,6 +39,15 @@ export async function createContainer(env: Env, origin: string) {
           .then((welcome) => emails.send(email, welcome))
           .catch(console.error),
     }),
+    media,
+    posts,
+    store,
+    deleteMedia,
+    deletePost: new DeletePost(posts, media, deleteMedia),
+    finishUpload: new FinishUpload(media, store),
+    savePost: new SavePost(posts, media, deleteMedia),
+    startUpload: new StartUpload(media, store),
+    uploadPart: new UploadPart(media, store),
   };
 }
 

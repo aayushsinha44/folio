@@ -1,5 +1,5 @@
 import { createMiddleware } from "hono/factory";
-import { AppError } from "../../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { BookEnv } from "./app-env";
 
 /** Loads the book in the address. Someone who is not in it is told it does not exist. */

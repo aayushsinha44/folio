@@ -1,6 +1,6 @@
 import type { ErrorHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { AppError } from "../../domain/app-error";
+import { AppError } from "./app-error";
 
 const status = {
   invalid: 400,

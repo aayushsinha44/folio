@@ -24,7 +24,7 @@ export async function createClient() {
   }
 
   let requests = 0;
-  type Options = { method?: string; body?: object; cookie?: string; headers?: Record<string, string> };
+  type Options = { method?: string; body?: object | Uint8Array; cookie?: string; headers?: Record<string, string> };
 
   const request = (path: string, { method, body, cookie = "", headers }: Options = {}) =>
     app.request(
@@ -39,7 +39,7 @@ export async function createClient() {
           "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
           ...headers,
         },
-        body: body && JSON.stringify(body),
+        body: body instanceof Uint8Array ? body : body && JSON.stringify(body),
       },
       env,
     );
@@ -64,7 +64,14 @@ export async function createClient() {
     }
   };
 
-  return { request, signInWithGoogle, sent, db: env.DB, dispose: platform.dispose };
+  /** Creates a user with a password, and returns a function that makes requests as them. */
+  const signUp = async (name: string) => {
+    const body = { name, email: `${name.toLowerCase()}@example.com`, password: "correct-horse" };
+    const cookie = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
+    return (path: string, options: Options = {}) => request(path, { ...options, cookie });
+  };
+
+  return { request, signUp, signInWithGoogle, sent, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { apiRoutes } from "./adapters/http/api-routes";
-import { handleError } from "./adapters/http/handle-error";
+import { handleError } from "@foundry/api";
 
 export const app = new Hono();
 

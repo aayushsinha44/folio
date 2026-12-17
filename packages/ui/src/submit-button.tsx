@@ -11,7 +11,7 @@ export function SubmitButton({ icon, children, ...props }: Props) {
   const busy = useNavigation().state !== "idle";
 
   return (
-    <Button {...props} disabled={busy} onClick={() => setPressed(true)}>
+    <Button {...props} disabled={busy || props.disabled} onClick={() => setPressed(true)}>
       {busy && pressed ? <Spinner /> : icon}
       {children}
     </Button>

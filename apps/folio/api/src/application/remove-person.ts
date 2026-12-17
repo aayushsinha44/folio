@@ -1,4 +1,4 @@
-import { AppError } from "../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { BudgetRepository } from "./ports/budget-repository";
 import type { ExpenseRepository } from "./ports/expense-repository";
 import type { PersonRepository } from "./ports/person-repository";

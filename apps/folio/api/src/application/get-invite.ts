@@ -1,4 +1,4 @@
-import { AppError } from "../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { PersonRepository } from "./ports/person-repository";
 
 export class GetInvite {

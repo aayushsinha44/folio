@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { createContainer } from "../../container";
 import type { AppEnv } from "./app-env";
+import { mediaRoutes } from "./media-routes";
+import { postRoutes } from "./post-routes";
 import { requireUser } from "./require-user";
 
 export const apiRoutes = new Hono<AppEnv>()
@@ -13,4 +15,6 @@ export const apiRoutes = new Hono<AppEnv>()
   })
   .on(["GET", "POST"], "/auth/*", (c) => c.var.container.auth.handler(c.req.raw))
   .use(requireUser)
-  .get("/me", (c) => c.json(c.var.user));
+  .get("/me", (c) => c.json(c.var.user))
+  .route("/media", mediaRoutes)
+  .route("/posts", postRoutes);

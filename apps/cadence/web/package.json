@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@cadence/shared": "workspace:*",
     "@foundry/ui": "workspace:*",
+    "@foundry/validation": "workspace:*",
     "lucide-react": "^1.90.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
