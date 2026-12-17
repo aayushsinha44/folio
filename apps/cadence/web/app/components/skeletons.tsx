@@ -88,6 +88,43 @@ export function ChannelsSkeleton() {
   );
 }
 
+/** The Agents page: the setup steps, then the connected agents. */
+export function AgentsSkeleton() {
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Loading>
+        <Heading action={false} />
+        <Card>
+          <div className="space-y-5">
+            <Skeleton className="h-5 w-40" />
+            {[1, 2, 3].map((step) => (
+              <div key={step} className="flex gap-3">
+                <Skeleton className="size-6 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-48" />
+                  <Skeleton className="h-9 w-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+        <Card flush>
+          <div className="border-b border-line px-5 py-4">
+            <Skeleton className="h-5 w-36" />
+          </div>
+          <div className="flex items-center gap-3 px-5 py-3">
+            <Skeleton className="size-9 rounded-full" />
+            <div className="flex-1 space-y-1.5">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-3 w-1/4" />
+            </div>
+          </div>
+        </Card>
+      </Loading>
+    </div>
+  );
+}
+
 /** A post's page: its video, then its details, as the form or what went out. */
 export function PostSkeleton() {
   return (
@@ -150,7 +187,7 @@ export function pageOf(path: string) {
   const first = path.split("/")[1] ?? "";
   if (first === "") return "landing";
   if (first === "sign-in" || first === "sign-up") return "auth";
-  if (first === "home" || first === "calendar" || first === "channels" || first === "posts") return first;
+  if (first === "home" || first === "calendar" || first === "channels" || first === "posts" || first === "agents") return first;
   return "other";
 }
 
@@ -159,6 +196,7 @@ export function SkeletonFor({ path }: { path: string }) {
   const page = pageOf(path);
   if (page === "calendar") return <CalendarSkeleton />;
   if (page === "channels") return <ChannelsSkeleton />;
+  if (page === "agents") return <AgentsSkeleton />;
   if (page === "posts") return <PostSkeleton />;
   return <PostsSkeleton />;
 }

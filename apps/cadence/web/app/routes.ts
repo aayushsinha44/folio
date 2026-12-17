@@ -14,6 +14,7 @@ export default [
     route("home", "routes/app/home.tsx"),
     route("calendar", "routes/app/calendar.tsx", { id: "calendar" }, [route(":day", "routes/app/calendar-day.tsx")]),
     route("channels", "routes/app/channels.tsx"),
+    route("agents", "routes/app/agents.tsx"),
     route("posts/new", "routes/app/new-post.tsx"),
     route("posts/:postId", "routes/app/edit-post.tsx"),
   ]),

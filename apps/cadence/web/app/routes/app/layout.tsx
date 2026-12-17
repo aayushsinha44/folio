@@ -1,5 +1,6 @@
 import { SiteHeader, UserMenu, useOpening } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction, useNavigation } from "react-router";
+import { AgentsLink } from "../../components/agents-link";
 import { BottomNav, HeaderNav } from "../../components/app-nav";
 import { pageOf, SkeletonFor } from "../../components/skeletons";
 import { APP_NAME } from "../../lib/app-name";
@@ -24,7 +25,9 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   return (
     <>
       <SiteHeader name={APP_NAME} home="/home" nav={<HeaderNav />}>
-        <UserMenu user={user} />
+        <UserMenu user={user}>
+          <AgentsLink />
+        </UserMenu>
       </SiteHeader>
       {/* Room at the bottom of a phone's screen for the tab bar. */}
       <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 sm:py-10">

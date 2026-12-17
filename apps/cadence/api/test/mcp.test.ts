@@ -97,3 +97,20 @@ test("an address that does not say its size is refused", async () => {
   vi.unstubAllGlobals();
   expect(answer).toEqual({ error: true, body: "The file's address must say its size (Content-Length)." });
 });
+
+test("the person sees their connected agents, and disconnecting one ends its access at once", async () => {
+  const meera = await client.signUp("Meera");
+  const meerasAgent = await connectAgent(client, meera);
+  expect((await meerasAgent("list_channels")).error).toBe(false);
+
+  const agents = await (await meera("/api/agents")).json<{ id: string; name: string }[]>();
+  expect(agents).toEqual([expect.objectContaining({ name: "Test agent" })]);
+
+  // Someone else cannot disconnect it.
+  expect((await asha(`/api/agents/${agents[0]!.id}`, { method: "DELETE" })).status).toBe(204);
+  expect((await meerasAgent("list_channels")).error).toBe(false);
+
+  expect((await meera(`/api/agents/${agents[0]!.id}`, { method: "DELETE" })).status).toBe(204);
+  expect(await (await meera("/api/agents")).json()).toEqual([]);
+  await expect(meerasAgent("list_channels")).rejects.toThrow();
+});

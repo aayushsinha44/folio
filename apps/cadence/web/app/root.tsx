@@ -10,7 +10,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
-import { AuthSkeleton, CalendarSkeleton, ChannelsSkeleton, LandingSkeleton, PostSkeleton, PostsSkeleton } from "./components/skeletons";
+import { AgentsSkeleton, AuthSkeleton, CalendarSkeleton, ChannelsSkeleton, LandingSkeleton, PostSkeleton, PostsSkeleton } from "./components/skeletons";
 import { APP_NAME } from "./lib/app-name";
 import { pageScript } from "./lib/page-script";
 import type { Route } from "./+types/root";
@@ -51,7 +51,9 @@ const on = {
   calendar: "hidden [html[data-page=calendar]_&]:block",
   channels: "hidden [html[data-page=channels]_&]:block",
   posts: "hidden [html[data-page=posts]_&]:block",
-  signedIn: "hidden [html[data-page=home]_&]:block [html[data-page=calendar]_&]:block [html[data-page=channels]_&]:block [html[data-page=posts]_&]:block [html[data-page=other]_&]:block",
+  agents: "hidden [html[data-page=agents]_&]:block",
+  signedIn:
+    "hidden [html[data-page=home]_&]:block [html[data-page=calendar]_&]:block [html[data-page=channels]_&]:block [html[data-page=posts]_&]:block [html[data-page=agents]_&]:block [html[data-page=other]_&]:block",
 };
 
 /**
@@ -82,6 +84,9 @@ export function HydrateFallback() {
           </div>
           <div className={on.posts}>
             <PostSkeleton />
+          </div>
+          <div className={on.agents}>
+            <AgentsSkeleton />
           </div>
         </main>
       </div>

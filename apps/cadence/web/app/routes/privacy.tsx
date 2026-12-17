@@ -39,7 +39,7 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Agents you allow:</strong> the name an AI agent gave itself, where it receives its
-            access, and its tokens, stored only as hashes. Its access ends 30 days after you allowed it.
+            access, and its tokens, stored only as hashes. Its access ends 30 days after you allowed it, or when you disconnect it on the Agents page.
           </li>
         </ul>
       </LegalSection>
