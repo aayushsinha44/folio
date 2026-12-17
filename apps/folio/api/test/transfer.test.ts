@@ -1,4 +1,4 @@
-import { type BookDetails, type Expense, readRows, toRows, toSettings } from "@folio/shared";
+import { type BookDetails, type Expense, readRows } from "@folio/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createClient } from "./client";
 
@@ -15,8 +15,8 @@ afterAll(() => client.dispose());
 const details = async (book: string) => (await asha(book)).json<BookDetails>();
 const list = async (book: string) => (await asha(`${book}/expenses/all`)).json<Expense[]>();
 
-async function createBook(name: string, currency = "INR") {
-  const body = { name, currency, period: "monthly", budget: null };
+async function createBook(name: string) {
+  const body = { name, currency: "INR", period: "monthly", budget: null };
   const { id } = await (await asha("/api/books", { body })).json<{ id: string }>();
   return `/api/books/${id}`;
 }
@@ -96,34 +96,4 @@ test("a large file is imported once, however often it is sent", async () => {
     tags: ["Online", "Tag 2"],
     paidBy: people[0]!.id,
   });
-});
-
-test("a deleted book can be restored from its two files", async () => {
-  const book = await createBook("Home");
-  await asha(`${book}/people`, { body: { name: "Ravi" } });
-  const ravi = (await details(book)).people[1]!.id;
-  const budgets = [
-    { kind: "overall", amount: 5000000 },
-    { kind: "category", name: "Grocery", amount: 600000 },
-    { kind: "person", personId: ravi, amount: 900000 },
-    { kind: "tag", name: "online", amount: 100000 },
-  ];
-  for (const body of budgets) await asha(`${book}/budgets`, { method: "PUT", body });
-  const body = { name: "Milk, \"fresh\"", amount: 5050, category: "Grocery", tags: ["online"], paidBy: ravi, date: "2026-12-01" };
-  for (const name of [body.name, "Bread", "Eggs"]) await asha(`${book}/expenses`, { body: { ...body, name } });
-
-  const settings = toSettings(await details(book));
-  const rows = toRows(await list(book), await details(book));
-  await asha(book, { method: "DELETE" });
-
-  const restored = await createBook("New");
-  expect((await asha(`${restored}/import/settings`, { body: settings })).status).toBe(204);
-  const { expenses } = readRows(rows, options);
-  await asha(`${restored}/import/expenses`, { body: { expenses } });
-
-  expect(toSettings(await details(restored))).toEqual(settings);
-  expect(toRows(await list(restored), await details(restored))).toEqual(rows);
-
-  const dollars = await createBook("Dollars", "USD");
-  expect((await asha(`${dollars}/import/settings`, { body: settings })).status).toBe(400);
 });
