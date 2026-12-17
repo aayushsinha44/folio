@@ -2,7 +2,7 @@
 
 **Upload a video once, pick a time, and it is posted to YouTube and Instagram for you.**
 
-Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, and drafts: upload a video once with a thumbnail, title, description and tags, then choose YouTube, Instagram or both, each with its own settings. It is a personal project: anyone who wants privacy should run their own copy. Connecting channels, uploading and scheduling come next.
+Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, linking YouTube channels and Instagram accounts, and drafts: upload a video once with a thumbnail, title, description and tags, then choose which channels it goes to, each with its own settings. It is a personal project: anyone who wants privacy should run their own copy. Connecting channels, uploading and scheduling come next.
 
 ## How it works
 

@@ -1,4 +1,4 @@
-import type { Post } from "@cadence/shared";
+import type { Channel, Post } from "@cadence/shared";
 import { buttonClass, ConfirmEmail, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
 import { CalendarClock, Plus } from "lucide-react";
 import { Link } from "react-router";
@@ -11,7 +11,10 @@ import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
 
-export const clientLoader = () => load<Post[]>("/api/posts");
+export async function clientLoader() {
+  const [posts, channels] = await Promise.all([load<Post[]>("/api/posts"), load<Channel[]>("/api/channels")]);
+  return { posts, channels };
+}
 
 /** PATCH sends a new link to confirm the email. */
 export async function clientAction() {
@@ -20,7 +23,7 @@ export async function clientAction() {
   return error ? { error } : redirectWithFlash("/home", "📬", "Check your inbox");
 }
 
-export default function Home({ loaderData: posts, actionData }: Route.ComponentProps) {
+export default function Home({ loaderData: { posts, channels }, actionData }: Route.ComponentProps) {
   const user = useUser();
   const [firstName] = user.name.split(" ");
   const newPost = (
@@ -43,7 +46,7 @@ export default function Home({ loaderData: posts, actionData }: Route.ComponentP
       </div>
       {!user.emailVerified && <ConfirmEmail why="to make sure it is yours" error={actionData?.error} />}
       {posts.length > 0 ? (
-        <PostList posts={posts} />
+        <PostList posts={posts} channels={channels} />
       ) : (
         <EmptyState
           icon={<CalendarClock />}

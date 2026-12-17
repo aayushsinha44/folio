@@ -1,5 +1,6 @@
 import { PageSkeleton, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
+import { ChannelsLink } from "../../components/channels/channels-link";
 import { APP_NAME } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import type { Route } from "./+types/layout";
@@ -18,7 +19,9 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
   return (
     <>
       <SiteHeader name={APP_NAME} home="/home">
-        <UserMenu user={user} />
+        <UserMenu user={user}>
+          <ChannelsLink />
+        </UserMenu>
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         {useOpening() ? <PageSkeleton /> : <Outlet />}

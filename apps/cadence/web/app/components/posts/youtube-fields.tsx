@@ -4,9 +4,10 @@ import { Baby, BellRing, Eye, Shapes } from "lucide-react";
 import { answerOf, yesNo } from "./yes-no";
 import type { VideoFile } from "./video-field";
 
-type Props = { settings: YoutubeSettings | null; video: VideoFile | null };
+/** `prefix` is the channel's id, so that each channel keeps its own settings. */
+type Props = { prefix: string; settings: YoutubeSettings | null; video: VideoFile | null };
 
-export function YoutubeFields({ settings, video }: Props) {
+export function YoutubeFields({ prefix, settings, video }: Props) {
   return (
     <div className="space-y-5">
       {video && (
@@ -21,7 +22,7 @@ export function YoutubeFields({ settings, video }: Props) {
           label="Visibility"
           icon={<Eye />}
           hint="Unlisted videos are only seen by people with the link."
-          name="youtube.privacy"
+          name={`${prefix}.privacy`}
           options={youtubePrivacy}
           defaultValue={settings?.privacy ?? "public"}
         />
@@ -29,7 +30,7 @@ export function YoutubeFields({ settings, video }: Props) {
           label="Category"
           icon={<Shapes />}
           hint="Helps YouTube suggest the video to the right people."
-          name="youtube.categoryId"
+          name={`${prefix}.categoryId`}
           options={youtubeCategories}
           defaultValue={settings?.categoryId ?? "22"}
         />
@@ -38,7 +39,7 @@ export function YoutubeFields({ settings, video }: Props) {
         label="Made for kids?"
         icon={<Baby />}
         hint="YouTube asks every video, for children's privacy law. Made for kids turns off comments and personalised ads."
-        name="youtube.madeForKids"
+        name={`${prefix}.madeForKids`}
         options={yesNo}
         defaultValue={answerOf(settings?.madeForKids)}
         required
@@ -47,7 +48,7 @@ export function YoutubeFields({ settings, video }: Props) {
         label="Tell subscribers"
         icon={<BellRing />}
         hint="Sends your subscribers a notification when it is posted."
-        name="youtube.notifySubscribers"
+        name={`${prefix}.notifySubscribers`}
         defaultChecked={settings?.notifySubscribers ?? true}
       />
     </div>

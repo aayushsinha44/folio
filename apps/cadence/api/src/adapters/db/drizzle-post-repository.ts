@@ -1,4 +1,4 @@
-import type { InstagramSettings, Post, PostInput, YoutubeSettings } from "@cadence/shared";
+import type { Post, PostInput, Target } from "@cadence/shared";
 import { and, desc, eq, getTableColumns, or } from "drizzle-orm";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
@@ -7,14 +7,10 @@ import { posts, postTargets } from "./schema";
 type PostRow = typeof posts.$inferSelect;
 type TargetRow = typeof postTargets.$inferSelect;
 
-const settingsOf = (targets: TargetRow[], platform: TargetRow["platform"]) =>
-  targets.find((target) => target.platform === platform)?.settings ?? null;
-
 const toPost = ({ userId, createdAt, updatedAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
   ...row,
   createdAt: createdAt.toISOString(),
-  youtube: settingsOf(targets, "youtube") as YoutubeSettings | null,
-  instagram: settingsOf(targets, "instagram") as InstagramSettings | null,
+  targets: targets.map(({ channelId, platform, settings }) => ({ channelId, platform, settings }) as Target),
 });
 
 export class DrizzlePostRepository implements PostRepository {
@@ -40,13 +36,9 @@ export class DrizzlePostRepository implements PostRepository {
     return row && toPost(row, targets);
   }
 
-  async save(userId: string, id: string, { youtube, instagram, ...post }: PostInput) {
+  async save(userId: string, id: string, { targets: chosen, ...post }: PostInput) {
     const values = { id, userId, ...post };
-    const targets = Object.entries({ youtube, instagram }).flatMap(([platform, settings]) =>
-      settings
-        ? [{ id: crypto.randomUUID(), postId: id, platform: platform as TargetRow["platform"], settings, status: "draft" as const }]
-        : [],
-    );
+    const targets = chosen.map((target) => ({ id: crypto.randomUUID(), postId: id, ...target, status: "draft" as const }));
 
     await this.db.batch([
       this.db.insert(posts).values(values).onConflictDoUpdate({ target: posts.id, set: { ...post, updatedAt: new Date() } }),

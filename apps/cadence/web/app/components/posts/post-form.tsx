@@ -1,4 +1,4 @@
-import { mediaUrl, type PlatformId, type PostWithVideo, videoProblem } from "@cadence/shared";
+import { type Channel, type InstagramSettings, mediaUrl, type PostWithVideo, videoProblem, type YoutubeSettings } from "@cadence/shared";
 import { Alert, Card, ChoiceField, CreatableField, SubmitButton, TextAreaField, TextField } from "@foundry/ui";
 import { AlignLeft, Save, Sparkles, Tags, Type } from "lucide-react";
 import { useRef, useState } from "react";
@@ -6,33 +6,34 @@ import { Form } from "react-router";
 import { useFile } from "../../lib/use-file";
 import { useLeaveWarning } from "../../lib/use-leave-warning";
 import { InstagramFields } from "./instagram-fields";
-import { PlatformSection } from "./platform-section";
+import { ChannelSection } from "./channel-section";
 import { ThumbnailField } from "./thumbnail-field";
 import { type VideoFile, VideoField } from "./video-field";
 import { answerOf, yesNo } from "./yes-no";
 import { YoutubeFields } from "./youtube-fields";
 
-type Props = { post?: PostWithVideo; error?: string; submitLabel: string };
+type Props = { post?: PostWithVideo; channels: Channel[]; error?: string; submitLabel: string };
 
 /** Everything about a post: the video once, what is said about it, and each platform's settings. */
-export function PostForm({ post, error, submitLabel }: Props) {
+export function PostForm({ post, channels, error, submitLabel }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const video = useFile<VideoFile>(post ? { ...post.video, url: mediaUrl(post.videoId) } : null);
   const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: mediaUrl(post.thumbnailId) } : null);
-  const [chosen, setChosen] = useState<Record<PlatformId, boolean>>({
-    youtube: post ? post.youtube !== null : true,
-    instagram: post ? post.instagram !== null : true,
-  });
+  // A new post starts with no channel, so that each one is chosen on purpose. With only one, it is that one.
+  const [chosen, setChosen] = useState(
+    () => new Set(post ? post.targets.map(({ channelId }) => channelId) : channels.length === 1 ? [channels[0]!.id] : []),
+  );
   const uploading = video.progress !== null || thumbnail.progress !== null;
   useLeaveWarning(uploading);
 
   const ready = video.file && video.progress === null ? video.file : null;
-  const section = (platform: PlatformId) => ({
-    platform,
-    chosen: chosen[platform],
-    onChoose: (on: boolean) => setChosen({ ...chosen, [platform]: on }),
-    problem: ready ? videoProblem(platform, ready) : undefined,
-  });
+  const choose = (id: string, on: boolean) => {
+    const next = new Set(chosen);
+    if (on) next.add(id);
+    else next.delete(id);
+    setChosen(next);
+  };
+  const settingsOf = (id: string) => post?.targets.find(({ channelId }) => channelId === id)?.settings;
 
   return (
     <Form method="post" className="space-y-6">
@@ -81,12 +82,27 @@ export function PostForm({ post, error, submitLabel }: Props) {
           />
         </div>
       </Card>
-      <PlatformSection {...section("youtube")}>
-        <YoutubeFields settings={post?.youtube ?? null} video={ready} />
-      </PlatformSection>
-      <PlatformSection {...section("instagram")}>
-        <InstagramFields settings={post?.instagram ?? null} />
-      </PlatformSection>
+      <section className="space-y-3">
+        <div>
+          <h2 className="font-semibold">Where it goes</h2>
+          <p className="text-sm text-muted">Choose one or more channels, then each one's settings.</p>
+        </div>
+        {channels.map((channel) => (
+          <ChannelSection
+            key={channel.id}
+            channel={channel}
+            chosen={chosen.has(channel.id)}
+            onChoose={(on) => choose(channel.id, on)}
+            problem={ready ? videoProblem(channel.platform, ready) : undefined}
+          >
+            {channel.platform === "youtube" ? (
+              <YoutubeFields prefix={channel.id} settings={(settingsOf(channel.id) as YoutubeSettings) ?? null} video={ready} />
+            ) : (
+              <InstagramFields prefix={channel.id} settings={(settingsOf(channel.id) as InstagramSettings) ?? null} />
+            )}
+          </ChannelSection>
+        ))}
+      </section>
       <Alert>{error}</Alert>
       <div className="flex items-center justify-end gap-3">
         {uploading && <p className="text-sm text-muted">Saving waits for the upload to finish.</p>}
