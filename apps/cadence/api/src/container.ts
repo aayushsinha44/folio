@@ -14,6 +14,7 @@ import { InstagramProvider } from "./adapters/platforms/instagram-provider";
 import { InstagramPublisher } from "./adapters/platforms/instagram-publisher";
 import { YoutubeProvider } from "./adapters/platforms/youtube-provider";
 import { YoutubePublisher } from "./adapters/platforms/youtube-publisher";
+import { CloudflarePublishQueue } from "./adapters/queue/cloudflare-publish-queue";
 import { R2MediaStore } from "./adapters/storage/r2-media-store";
 import { AccessTokens } from "./application/access-tokens";
 import { CheckChannels } from "./application/check-channels";
@@ -21,15 +22,15 @@ import { DeleteMedia } from "./application/delete-media";
 import { DeletePost } from "./application/delete-post";
 import { FinishUpload } from "./application/finish-upload";
 import { LinkChannel } from "./application/link-channel";
-import { PublishDue } from "./application/publish-due";
+import { EnqueueDue } from "./application/enqueue-due";
+import { PublishTarget } from "./application/publish-target";
 import { RetryPost } from "./application/retry-post";
 import { SavePost } from "./application/save-post";
 import { StartUpload } from "./application/start-upload";
 import { UploadPart } from "./application/upload-part";
 
-/** Builds everything a request needs. `origin` is the address the user sees. */
-/** `instagramPollMs` is Instagram's wait between checks on a video, shortened in tests. */
-export async function createContainer(env: Env, origin: string, { instagramPollMs }: { instagramPollMs?: number } = {}) {
+/** Builds everything a request, a cron run or a queue message needs. `origin` is the address the user sees. */
+export async function createContainer(env: Env, origin: string) {
   const [secret, clientId, clientSecret] = await Promise.all([
     env.BETTER_AUTH_SECRET.get(),
     env.GOOGLE_CLIENT_ID.get(),
@@ -59,7 +60,9 @@ export async function createContainer(env: Env, origin: string, { instagramPollM
     const email = await channelRevokedEmail({ appUrl: env.APP_URL, channel: channel.name, platform: platforms[channel.platform].name });
     await emails.send(channel.ownerEmail, email).catch(console.error);
   });
-  const publishers = { youtube: new YoutubePublisher(store), instagram: new InstagramPublisher(mediaLinks, { pollMs: instagramPollMs }) };
+  const publishers = { youtube: new YoutubePublisher(store), instagram: new InstagramPublisher(mediaLinks) };
+  const queue = new CloudflarePublishQueue(env.PUBLISH);
+  const targets = new DrizzleTargetRepository(db);
 
   return {
     auth: createAuth({
@@ -78,7 +81,8 @@ export async function createContainer(env: Env, origin: string, { instagramPollM
     providers,
     linkChannel: new LinkChannel(providers, channels, cipher),
     mediaLinks,
-    publishDue: new PublishDue(new DrizzleTargetRepository(db), media, tokens, publishers, deleteMedia),
+    publishTarget: new PublishTarget(targets, media, tokens, publishers, deleteMedia, queue),
+    enqueueDue: new EnqueueDue(targets, queue),
     checkChannels: new CheckChannels(channels, tokens),
     media,
     posts,
@@ -86,8 +90,8 @@ export async function createContainer(env: Env, origin: string, { instagramPollM
     deleteMedia,
     deletePost: new DeletePost(posts, media, deleteMedia),
     finishUpload: new FinishUpload(media, store),
-    retryPost: new RetryPost(posts, media),
-    savePost: new SavePost(posts, media, deleteMedia, channels),
+    retryPost: new RetryPost(posts, media, queue),
+    savePost: new SavePost(posts, media, deleteMedia, channels, queue),
     startUpload: new StartUpload(media, store),
     uploadPart: new UploadPart(media, store),
   };

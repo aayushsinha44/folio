@@ -60,8 +60,8 @@ export function WhenField({ post }: { post?: Pick<Post, "publishAt" | "targets">
       )}
       <p className="text-xs text-pretty text-muted">
         {choice === "draft" && "Saved, and not posted until you choose a time."}
-        {choice === "now" && `Goes out within ${SCHEDULE_STEP_MINUTES} minutes.`}
-        {choice === "schedule" && `In your timezone, on the hour or half hour. It goes out within ${SCHEDULE_STEP_MINUTES} minutes of the time.`}
+        {choice === "now" && "Goes out within a minute."}
+        {choice === "schedule" && `In your timezone, in steps of ${SCHEDULE_STEP_MINUTES} minutes. It goes out at that time.`}
       </p>
     </fieldset>
   );

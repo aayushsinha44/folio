@@ -2,6 +2,8 @@ import { isLocked, type PostInput, scheduleProblem, shortProblem, videoProblem }
 import { AppError } from "@foundry/api";
 import type { DeleteMedia } from "./delete-media";
 import type { ChannelRepository } from "./ports/channel-repository";
+import type { PublishQueue } from "./ports/publish-queue";
+import { sendWhenDue } from "./send-when-due";
 import type { MediaRepository } from "./ports/media-repository";
 import type { PostRepository } from "./ports/post-repository";
 
@@ -12,6 +14,7 @@ export class SavePost {
     private media: MediaRepository,
     private deleteMedia: DeleteMedia,
     private channels: ChannelRepository,
+    private queue: PublishQueue,
   ) {}
 
   async execute(userId: string, postId: string | undefined, input: PostInput) {
@@ -34,7 +37,9 @@ export class SavePost {
     }
 
     const id = postId ?? crypto.randomUUID();
-    await this.posts.save(userId, id, input, publishAt);
+    const { targetIds } = await this.posts.save(userId, id, input, publishAt);
+    // Now, or at its time: the queue delivers it then. One further ahead is sent by the cron when near.
+    if (publishAt) await sendWhenDue(this.queue, targetIds, publishAt);
 
     const unused = [before?.videoId, before?.thumbnailId].filter(
       (fileId): fileId is string => !!fileId && fileId !== input.videoId && fileId !== input.thumbnailId,

@@ -54,6 +54,7 @@ export class DrizzlePostRepository implements PostRepository {
       this.db.delete(postTargets).where(eq(postTargets.postId, id)),
       ...targets.map((target) => this.db.insert(postTargets).values(target)),
     ]);
+    return { targetIds: targets.map(({ id }) => id) };
   }
 
   async usesMedia(userId: string, mediaId: string) {
@@ -66,13 +67,15 @@ export class DrizzlePostRepository implements PostRepository {
   }
 
   async retryFailed(id: string, now: Date) {
-    await this.db.batch([
+    const [retried] = await this.db.batch([
       this.db
         .update(postTargets)
         .set({ status: "scheduled", attempts: 0, error: null, containerId: null, updatedAt: now })
-        .where(and(eq(postTargets.postId, id), eq(postTargets.status, "failed"))),
+        .where(and(eq(postTargets.postId, id), eq(postTargets.status, "failed")))
+        .returning({ id: postTargets.id }),
       this.db.update(posts).set({ publishAt: now, updatedAt: now }).where(eq(posts.id, id)),
     ]);
+    return { targetIds: retried.map(({ id: targetId }) => targetId) };
   }
 
   async delete(id: string) {
