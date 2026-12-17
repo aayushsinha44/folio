@@ -40,3 +40,34 @@ resource "cloudflare_d1_database" "main" {
     prevent_destroy = true
   }
 }
+
+# Wrangler finds each bucket by name, see the app's wrangler.jsonc.
+resource "cloudflare_r2_bucket" "main" {
+  for_each = var.buckets
+
+  account_id = var.account_id
+  name       = each.key
+  location   = each.value.location
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Lets the app's pages upload straight to a bucket, with a signed address from the API.
+resource "cloudflare_r2_bucket_cors" "main" {
+  for_each = { for name, bucket in var.buckets : name => bucket if length(bucket.upload_origins) > 0 }
+
+  account_id  = var.account_id
+  bucket_name = cloudflare_r2_bucket.main[each.key].name
+
+  rules = [{
+    id = "browser-upload"
+    allowed = {
+      methods = ["PUT"]
+      origins = each.value.upload_origins
+      headers = ["content-type"]
+    }
+    max_age_seconds = 3600
+  }]
+}
