@@ -5,7 +5,17 @@ import { fakePlatform, instagramAnswers, link, linkBoth, youtubeAnswers } from "
 import { upload } from "./upload";
 
 let client: Awaited<ReturnType<typeof createClient>>;
-beforeAll(async () => void (client = await createClient()));
+/** Built once: building it for every delivery made tests slow on CI. */
+let app: Awaited<ReturnType<typeof createContainer>>;
+/** One user and their two channels, for every post here: signing up and linking for each test made them slow on CI. */
+let as: Awaited<ReturnType<typeof client.signUp>>;
+let channels: Awaited<ReturnType<typeof linkBoth>>;
+beforeAll(async () => {
+  client = await createClient();
+  app = await createContainer(client.env, "http://localhost");
+  as = await client.signUp("Asha");
+  channels = await linkBoth(as);
+});
 beforeEach(() => void client.queued.splice(0));
 afterEach(() => vi.unstubAllGlobals());
 afterAll(() => client.dispose());
@@ -15,27 +25,27 @@ const instagram = { caption: "", shareToFeed: true };
 const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning"], madeWithAi: true };
 const MINUTE = 60 * 1000;
 
-const container = () => createContainer(client.env, "http://localhost");
-
 /** Delivers, as Cloudflare would, the queued messages that are due at `now`, and any they send that are due too. */
 async function deliver(now = new Date()) {
-  const { publishTarget } = await container();
   for (;;) {
     const due = client.queued.filter(({ deliverAt }) => deliverAt <= now.getTime());
     if (due.length === 0) return;
     client.queued.splice(0, client.queued.length, ...client.queued.filter((message) => !due.includes(message)));
-    for (const { body } of due) await publishTarget.handle(body, now);
+    for (const { body } of due) await app.publishTarget.handle(body, now);
   }
 }
 
-/** Lets time pass a minute at a time, delivering what comes due, until the queue is empty. */
-async function settle(from = new Date(), minutes = 40) {
-  for (let minute = 0; minute <= minutes && client.queued.length > 0; minute++) {
-    await deliver(new Date(from.getTime() + minute * MINUTE + 1000));
+/** Lets time pass from message to message, delivering each when it comes due, until the queue is empty. */
+async function settle(from = new Date()) {
+  let now = from;
+  for (let delivery = 0; delivery < 50 && client.queued.length > 0; delivery++) {
+    const next = Math.min(...client.queued.map(({ deliverAt }) => deliverAt));
+    now = new Date(Math.max(now.getTime(), next) + 1000);
+    await deliver(now);
   }
 }
 
-const runCron = async (now = new Date()) => (await container()).enqueueDue.run(now);
+const runCron = (now = new Date()) => app.enqueueDue.run(now);
 
 type Call = { url: string; method: string; body: string };
 
@@ -59,9 +69,7 @@ function platformsThatWork(instagramStatus: () => string = () => "FINISHED") {
   return calls;
 }
 
-async function postWithBoth(name: string, when: object = { type: "now" }) {
-  const as = await client.signUp(name);
-  const channels = await linkBoth(as);
+async function postWithBoth(when: object = { type: "now" }) {
   const videoId = await upload(as, "video");
   const thumbnailId = await upload(as, "image");
   const targets = [
@@ -74,25 +82,23 @@ async function postWithBoth(name: string, when: object = { type: "now" }) {
 }
 
 type Targets = { platform: string; status: string; url: string | null; error: string | null }[];
-const statusesOf = async (as: Awaited<ReturnType<typeof postWithBoth>>["as"], id: string) =>
-  (await (await as(`/api/posts/${id}`)).json<{ targets: Targets }>()).targets;
-const statusOf = async (as: Awaited<ReturnType<typeof postWithBoth>>["as"], id: string, platform: string) =>
-  (await statusesOf(as, id)).find((target) => target.platform === platform)!;
+const statusesOf = async (id: string) => (await (await as(`/api/posts/${id}`)).json<{ targets: Targets }>()).targets;
+const statusOf = async (id: string, platform: string) => (await statusesOf(id)).find((target) => target.platform === platform)!;
 
 test("posting now goes out at once, with every setting, then deletes the video", async () => {
-  const { as, id, videoId, thumbnailId } = await postWithBoth("Asha");
+  const { id, videoId, thumbnailId } = await postWithBoth();
   expect(client.queued.map(({ body, deliverAt }) => [body.kind, deliverAt <= Date.now()])).toEqual([["publish", true], ["publish", true]]);
 
   const calls = platformsThatWork();
   await deliver();
   // YouTube is done in one go. Instagram processes the video, and is checked a minute later.
-  expect(await statusOf(as, id, "youtube")).toMatchObject({ status: "published", url: "https://youtube.com/shorts/yt-video-1" });
-  expect(await statusOf(as, id, "instagram")).toMatchObject({ status: "processing" });
+  expect(await statusOf(id, "youtube")).toMatchObject({ status: "published", url: "https://youtube.com/shorts/yt-video-1" });
+  expect(await statusOf(id, "instagram")).toMatchObject({ status: "processing" });
   expect(client.queued).toEqual([{ body: expect.objectContaining({ kind: "check", checks: 1 }), deliverAt: expect.any(Number) }]);
   expect(client.queued[0]!.deliverAt - Date.now()).toBeGreaterThan(55 * 1000);
 
   await settle();
-  expect(await statusOf(as, id, "instagram")).toMatchObject({ status: "published", url: "https://www.instagram.com/reel/abc/" });
+  expect(await statusOf(id, "instagram")).toMatchObject({ status: "published", url: "https://www.instagram.com/reel/abc/" });
 
   const started = calls.find(({ url }) => url.includes("/upload/youtube/v3/videos"))!;
   expect(started.url).toContain("notifySubscribers=false");
@@ -117,18 +123,18 @@ test("posting now goes out at once, with every setting, then deletes the video",
 });
 
 test("a second message for the same post posts it only once", async () => {
-  const { as, id } = await postWithBoth("Bea");
+  const { id } = await postWithBoth();
   client.queued.push(...client.queued.map((message) => ({ ...message })));
   const calls = platformsThatWork();
 
   await settle();
   expect(calls.filter(({ url }) => url.includes("/upload/youtube/v3/videos"))).toHaveLength(1);
   expect(calls.filter(({ url }) => url.endsWith("/17841400000/media"))).toHaveLength(1);
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["published", "published"]);
 });
 
 test("a published post can no longer change", async () => {
-  const { as, id, videoId, thumbnailId, channels } = await postWithBoth("Ravi");
+  const { id, videoId, thumbnailId, channels } = await postWithBoth();
   platformsThatWork();
   await settle();
 
@@ -140,20 +146,20 @@ test("a published post can no longer change", async () => {
 test("a scheduled post is delivered at its time", async () => {
   const at = new Date(Date.now() + 60 * MINUTE);
   at.setUTCMinutes(Math.ceil(at.getUTCMinutes() / 5) * 5, 0, 0);
-  const { as, id } = await postWithBoth("Meera", { type: "schedule", at: at.toISOString() });
+  const { id } = await postWithBoth({ type: "schedule", at: at.toISOString() });
   platformsThatWork();
 
   await deliver(new Date(at.getTime() - MINUTE));
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["scheduled", "scheduled"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["scheduled", "scheduled"]);
 
   await settle(at);
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["published", "published"]);
 });
 
 test("a post more than 12 hours away is sent to the queue by the cron, once it is near", async () => {
   const at = new Date(Date.now() + 20 * 60 * MINUTE);
   at.setUTCMinutes(0, 0, 0);
-  const { as, id } = await postWithBoth("Noor", { type: "schedule", at: at.toISOString() });
+  const { id } = await postWithBoth({ type: "schedule", at: at.toISOString() });
   expect(client.queued).toEqual([]);
 
   await runCron(new Date(at.getTime() - 60 * MINUTE));
@@ -163,63 +169,63 @@ test("a post more than 12 hours away is sent to the queue by the cron, once it i
 
   platformsThatWork();
   await settle(at);
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["published", "published"]);
 });
 
 test("the cron sends again a due post whose message was lost", async () => {
-  const { as, id } = await postWithBoth("Olu");
+  const { id } = await postWithBoth();
   client.queued.splice(0);
 
   await runCron();
   platformsThatWork();
   await settle();
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["published", "published"]);
 });
 
 test("a time in the past, or between 5-minute steps, is refused", async () => {
-  const past = await postWithBoth("Kiran", { type: "schedule", at: new Date(Date.now() - MINUTE).toISOString() });
+  const past = await postWithBoth({ type: "schedule", at: new Date(Date.now() - MINUTE).toISOString() });
   const odd = new Date(Date.now() + 60 * MINUTE);
   odd.setUTCMinutes(7, 0, 0);
-  const between = await postWithBoth("Dev", { type: "schedule", at: odd.toISOString() });
+  const between = await postWithBoth({ type: "schedule", at: odd.toISOString() });
 
   expect(await past.response.json()).toEqual({ message: "Choose a time in the future, or Post now." });
   expect(await between.response.json()).toEqual({ message: "Choose a time in steps of 5 minutes." });
 });
 
 test("Instagram is checked every minute until the video is ready, and gives up after about 15", async () => {
-  const { as, id } = await postWithBoth("Lena");
+  const { id } = await postWithBoth();
   let checks = 0;
   platformsThatWork(() => (++checks < 4 ? "IN_PROGRESS" : "FINISHED"));
   await settle();
   expect(checks).toBe(4);
-  expect(await statusOf(as, id, "instagram")).toMatchObject({ status: "published" });
+  expect(await statusOf(id, "instagram")).toMatchObject({ status: "published" });
 
-  const slow = await postWithBoth("Lars");
+  const slow = await postWithBoth();
   vi.unstubAllGlobals();
   platformsThatWork(() => "IN_PROGRESS");
-  await settle(new Date(), 30);
-  const target = await statusOf(slow.as, slow.id, "instagram");
+  await settle();
+  const target = await statusOf(slow.id, "instagram");
   expect(target).toMatchObject({ status: "failed" });
   expect(target.error).toBe("Instagram took too long to process the video. Try again.");
 });
 
 test("a platform that is down is tried again a minute later, then the post fails with the reason, and keeps its video", async () => {
-  const { as, id, videoId } = await postWithBoth("Omar");
+  const { id, videoId } = await postWithBoth();
   platformsThatWork();
   fakePlatform({ "https://www.googleapis.com/upload/youtube/v3/videos": () => new Response("Backend Error", { status: 503 }) });
 
   await deliver();
-  expect(await statusOf(as, id, "youtube")).toMatchObject({ status: "scheduled" });
+  expect(await statusOf(id, "youtube")).toMatchObject({ status: "scheduled" });
   await settle();
 
-  const target = await statusOf(as, id, "youtube");
+  const target = await statusOf(id, "youtube");
   expect(target).toMatchObject({ status: "failed" });
   expect(target.error).toContain("YouTube did not answer");
   expect((await as(`/api/media/${videoId}/file`)).status).toBe(200);
 });
 
 test("an expired YouTube token is renewed before posting", async () => {
-  const { as, id } = await postWithBoth("Nia");
+  const { id } = await postWithBoth();
   await client.db.prepare("UPDATE channels SET token_expires_at = 0 WHERE platform = 'youtube'").run();
   let renewed = false;
   platformsThatWork();
@@ -232,18 +238,18 @@ test("an expired YouTube token is renewed before posting", async () => {
 
   await settle();
   expect(renewed).toBe(true);
-  expect(await statusOf(as, id, "youtube")).toMatchObject({ status: "published" });
+  expect(await statusOf(id, "youtube")).toMatchObject({ status: "published" });
 });
 
 test("revoked access fails the post, marks the channel, and tells its owner once", async () => {
-  const { as, id } = await postWithBoth("Sam");
+  const { id } = await postWithBoth();
   await client.db.prepare("UPDATE channels SET token_expires_at = 0 WHERE platform = 'youtube'").run();
   client.sent.length = 0;
   platformsThatWork();
   fakePlatform({ "https://oauth2.googleapis.com/token": () => Response.json({ error: "invalid_grant" }, { status: 400 }) });
 
   await settle();
-  const target = await statusOf(as, id, "youtube");
+  const target = await statusOf(id, "youtube");
   expect(target).toMatchObject({ status: "failed" });
   expect(target.error).toContain("Link it again on the Channels page");
   expect(await (await as("/api/channels")).json()).toContainEqual(expect.objectContaining({ platform: "youtube", status: "revoked" }));
@@ -264,14 +270,16 @@ test("the daily check marks a channel whose access was removed", async () => {
     "https://oauth2.googleapis.com/token": { access_token: "fresh", expires_in: 3600, scope: "" },
   });
 
-  await (await container()).checkChannels.execute();
+  await app.checkChannels.execute();
   expect(await (await tara("/api/channels")).json()).toMatchObject([{ status: "revoked" }]);
+  // Every Instagram channel here has the same made-up token, so link the shared one again for the tests after.
+  await link(as, "instagram", instagramAnswers());
 });
 
 test("a video's public link works only signed and in time", async () => {
   const uma = await client.signUp("Uma");
   const videoId = await upload(uma, "video", new Uint8Array([7, 7, 7]));
-  const { mediaLinks } = await container();
+  const { mediaLinks } = app;
   const signed = new URL(await mediaLinks.sign(videoId));
 
   const ok = await client.request(`${signed.pathname}${signed.search}`);
@@ -284,37 +292,37 @@ test("a video's public link works only signed and in time", async () => {
 });
 
 test("a post that stopped half-way is queued by the cron, and failed rather than posted twice", async () => {
-  const { as, id } = await postWithBoth("Vik");
+  const { id } = await postWithBoth();
   client.queued.splice(0);
   await client.db.prepare("UPDATE post_targets SET status = 'posting', started_at = ? WHERE post_id = ?").bind(Date.now() - 30 * MINUTE, id).run();
 
   await runCron();
   // The cron only queues. Nothing changed yet.
   expect(client.queued.map(({ body }) => body.kind)).toEqual(["publish", "publish"]);
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["posting", "posting"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["posting", "posting"]);
 
   const calls = platformsThatWork();
   await deliver();
   expect(calls).toEqual([]);
-  const targets = await statusesOf(as, id);
+  const targets = await statusesOf(id);
   expect(targets.map(({ status }) => status)).toEqual(["failed", "failed"]);
   expect(targets[0]!.error).toBe("Posting stopped half-way. Check the channel, then choose Try again.");
 });
 
 test("a message for a post that is posting right now does nothing", async () => {
-  const { as, id } = await postWithBoth("Xan");
+  const { id } = await postWithBoth();
   await client.db.prepare("UPDATE post_targets SET status = 'posting', started_at = ? WHERE post_id = ?").bind(Date.now(), id).run();
 
   await deliver();
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["posting", "posting"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["posting", "posting"]);
 });
 
 test("trying again sends only the failed channels at once, and the video goes once all are out", async () => {
-  const { as, id, videoId } = await postWithBoth("Wes");
+  const { id, videoId } = await postWithBoth();
   platformsThatWork();
   fakePlatform({ "https://www.googleapis.com/upload/youtube/v3/videos": () => Response.json({ error: { message: "Bad video" } }, { status: 400 }) });
   await settle();
-  expect((await statusesOf(as, id)).map(({ platform, status }) => [platform, status])).toEqual([["youtube", "failed"], ["instagram", "published"]]);
+  expect((await statusesOf(id)).map(({ platform, status }) => [platform, status])).toEqual([["youtube", "failed"], ["instagram", "published"]]);
   expect((await as(`/api/media/${videoId}/file`)).status).toBe(200);
 
   expect((await as(`/api/posts/${id}/retry`, { body: {} })).status).toBe(204);
@@ -323,6 +331,6 @@ test("trying again sends only the failed channels at once, and the video goes on
   vi.unstubAllGlobals();
   platformsThatWork();
   await settle();
-  expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
+  expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["published", "published"]);
   expect((await as(`/api/media/${videoId}/file`)).status).toBe(404);
 });
