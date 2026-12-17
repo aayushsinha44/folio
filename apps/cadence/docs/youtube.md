@@ -59,7 +59,14 @@ Uploads have their own quota: 100 a day for the project by default, and a custom
 
 For more, fill in the [YouTube API Services audit form](https://support.google.com/youtube/contact/yt_api_form). Describe Cadence as it is: a personal tool that uploads and schedules videos on your own channel, at https://cadence.aayushsinha.me, with its privacy policy at https://cadence.aayushsinha.me/privacy. YouTube may ask for a screen recording of connecting a channel and scheduling a post.
 
-## 6. Add them to the secret store
+## 6. Verify your channel
+
+YouTube only takes custom thumbnails, and links in descriptions, from a channel that has verified a phone number. Without it, Cadence's posts go out with a frame YouTube picks.
+
+1. Open [YouTube Studio](https://studio.youtube.com) with the channel you will connect.
+2. Open **Settings → Channel → Feature eligibility**, and under **Features that require phone verification**, click **Verify phone number**.
+
+## 7. Add them to the secret store
 
 In Cloudflare **Secrets Store**:
 
@@ -72,4 +79,5 @@ In Cloudflare **Secrets Store**:
 
 - **`redirect_uri_mismatch`:** the address does not match exactly. See step 3.
 - **`access_denied` or a blocked app:** the project is still in Testing and your account is not a test user. Publish it, see step 4.
+- **A post has no custom thumbnail:** the channel has not verified a phone number, see step 6.
 - **Videos are "Private (locked)":** YouTube has gone back to locking videos from unaudited projects. Apply for the audit in step 5.
