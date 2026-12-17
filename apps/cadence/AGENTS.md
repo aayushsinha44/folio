@@ -6,7 +6,8 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 
 ## Decisions
 
-- Sign-in is Google only, with no passwords. It uses a copy of Folio's Google client (`CADENCE_GOOGLE_*`), and Cadence's own tables in `cadence-db`. The shared parts of Better Auth are in `../../packages/auth`.
+- Sign-in is Google only, with no passwords, with Cadence's own tables in `cadence-db`. The shared parts of Better Auth are in `../../packages/auth`.
+- **Exception to the secret naming rule, chosen by the owner:** sign-in uses Folio's secrets, `FOLIO_BETTER_AUTH_SECRET` and `FOLIO_GOOGLE_CLIENT_*`, and Folio's Google client. Replacing one affects both apps. Every other Cadence secret starts with `CADENCE_`.
 - Videos go from the browser straight to R2 (`cadence-media`) with a signed address, never through a Worker, which accepts at most 100 MB.
 - **Channels are generic.** Each platform is one adapter behind a port: connect (OAuth), refresh its token, and publish. Adding a platform adds one adapter and changes nothing else.
 - A **post** is one video with its title, caption, tags and time. It has one target per channel, which keeps that channel's status, the platform's id for the post, and its error.

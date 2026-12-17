@@ -14,10 +14,10 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "cadence-db", "migrations_dir": "migrations" }
   ],
-  // The owner creates these in the Cloudflare dashboard, see docs/cloudflare.md.
+  // Folio's secrets, shared on purpose, see AGENTS.md.
   "secrets_store_secrets": [
-    { "binding": "BETTER_AUTH_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_BETTER_AUTH_SECRET" },
-    { "binding": "GOOGLE_CLIENT_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_GOOGLE_CLIENT_ID" },
-    { "binding": "GOOGLE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "CADENCE_GOOGLE_CLIENT_SECRET" }
+    { "binding": "BETTER_AUTH_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_BETTER_AUTH_SECRET" },
+    { "binding": "GOOGLE_CLIENT_ID", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_ID" },
+    { "binding": "GOOGLE_CLIENT_SECRET", "store_id": "09c2b23f9cb146a38d7da8b14d0dc634", "secret_name": "FOLIO_GOOGLE_CLIENT_SECRET" }
   ]
 }

@@ -6,11 +6,10 @@ The repository's own [Cloudflare setup](../../../docs/cloudflare-setup.md) must 
 
 In the Cloudflare dashboard, open **Secrets Store** and create each secret with the scope `workers`. A deploy fails while one that the code uses is missing, so add each before the change that needs it.
 
+Signing in needs nothing new: Cadence uses Folio's `FOLIO_BETTER_AUTH_SECRET`, `FOLIO_GOOGLE_CLIENT_ID` and `FOLIO_GOOGLE_CLIENT_SECRET`.
+
 | Name | Value | Needed for |
 |---|---|---|
-| `CADENCE_BETTER_AUTH_SECRET` | A random value: `openssl rand -base64 32` | Signing in |
-| `CADENCE_GOOGLE_CLIENT_ID` | Folio's Google client ID, see [google-login.md](google-login.md) | Signing in |
-| `CADENCE_GOOGLE_CLIENT_SECRET` | Folio's Google client secret | Signing in |
 | `CADENCE_TOKEN_KEY` | A random value: `openssl rand -base64 32`. Encrypts the channels' tokens in the database | Connecting channels |
 | `CADENCE_R2_ACCESS_KEY_ID` | From step 2 | Uploading videos |
 | `CADENCE_R2_SECRET_ACCESS_KEY` | From step 2 | Uploading videos |
