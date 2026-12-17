@@ -24,6 +24,11 @@ export default function Home() {
             I'm a software engineer at OnePay, where I work on how engineers build, test and ship. In my own time I take
             ideas all the way to something people can use: the interface, the API and the infrastructure they run on.
           </p>
+          <p className="flex items-center gap-2 text-sm text-muted">
+            {/* Not an emoji, as Windows shows flags as letters. */}
+            <img src="/india.svg" alt="" className="h-4 rounded-xs border border-line" />
+            Based in India
+          </p>
           <div className="flex flex-wrap gap-2">
             <a href={`mailto:${EMAIL}`} className={buttonClass()}>
               <Mail className="size-4" />
