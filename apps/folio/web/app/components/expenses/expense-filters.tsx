@@ -1,8 +1,8 @@
 import type { BookDetails } from "@folio/shared";
-import { buttonClass, FilterSelect } from "@foundry/ui";
+import { buttonClass, FilterSelect, withParams } from "@foundry/ui";
 import { X } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { filterNames, withParams } from "../../lib/search";
+import { filterNames } from "../../lib/search";
 
 const named = (name: string) => ({ value: name, label: name });
 

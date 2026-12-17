@@ -1,8 +1,8 @@
-import type { Channel, Post } from "@cadence/shared";
-import { buttonClass, ConfirmEmail, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
+import type { Channel, PostPage } from "@cadence/shared";
+import { buttonClass, ConfirmEmail, CursorPages, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
 import { CalendarClock, Plus } from "lucide-react";
 import { Link } from "react-router";
-import { PostList } from "../../components/posts/post-list";
+import { PostGrid } from "../../components/posts/post-tile";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
@@ -11,9 +11,14 @@ import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
 
-export async function clientLoader() {
-  const [posts, channels] = await Promise.all([load<Post[]>("/api/posts"), load<Channel[]>("/api/channels")]);
-  return { posts, channels };
+/** A page of posts, newest first. `?after=` is the last post of the page before. */
+export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+  const after = new URL(request.url).searchParams.get("after");
+  const [page, channels] = await Promise.all([
+    load<PostPage>(`/api/posts${after ? `?${new URLSearchParams({ after })}` : ""}`),
+    load<Channel[]>("/api/channels"),
+  ]);
+  return { ...page, channels };
 }
 
 /** PATCH sends a new link to confirm the email. */
@@ -23,7 +28,7 @@ export async function clientAction() {
   return error ? { error } : redirectWithFlash("/home", "📬", "Check your inbox");
 }
 
-export default function Home({ loaderData: { posts, channels }, actionData }: Route.ComponentProps) {
+export default function Home({ loaderData: { posts, next, channels }, actionData }: Route.ComponentProps) {
   const user = useUser();
   const [firstName] = user.name.split(" ");
   const newPost = (
@@ -46,7 +51,10 @@ export default function Home({ loaderData: { posts, channels }, actionData }: Ro
       </div>
       {!user.emailVerified && <ConfirmEmail why="to make sure it is yours" error={actionData?.error} />}
       {posts.length > 0 ? (
-        <PostList posts={posts} channels={channels} />
+        <div className="space-y-6">
+          <PostGrid posts={posts} channels={channels} />
+          <CursorPages next={next} />
+        </div>
       ) : (
         <EmptyState
           icon={<CalendarClock />}

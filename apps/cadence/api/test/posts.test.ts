@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { createDb } from "../src/adapters/db/db";
+import { DrizzlePostRepository } from "../src/adapters/db/drizzle-post-repository";
+import { ListPosts } from "../src/application/list-posts";
 import { createClient } from "./client";
 import { linkBoth } from "./link";
 import { upload } from "./upload";
@@ -27,7 +30,7 @@ test("a post goes to the channels chosen, each with its platform's settings", as
 
   const { when, ...saved } = post;
   expect(await (await asha(`/api/posts/${id}`)).json()).toMatchObject({ id, ...saved, publishAt: null, targets: expect.arrayContaining(targets.map((target) => expect.objectContaining(target))) });
-  expect(await (await asha("/api/posts")).json()).toMatchObject([{ id, title: "Morning routine" }]);
+  expect(await (await asha("/api/posts")).json()).toMatchObject({ posts: [{ id, title: "Morning routine" }], next: null });
 });
 
 test("a post needs a channel, and answers about AI and, for YouTube, kids", async () => {
@@ -114,4 +117,32 @@ test("a Short must be upright or square and up to 3 minutes", async () => {
   });
   const regular = await yan("/api/posts", { body: { ...details, videoId, thumbnailId: null, targets: [{ ...yt, settings: { ...youtube, short: false } }] } });
   expect(regular.status).toBe(201);
+});
+
+test("posts come a page at a time, newest first, and a month at a time for the calendar", async () => {
+  const zoe = await client.signUp("Zoe");
+  const [yt] = targetsOf(await linkBoth(zoe));
+  const videoId = await upload(zoe, "video");
+  const ids: string[] = [];
+  for (const title of ["One", "Two", "Three", "Four", "Five"]) {
+    const response = await zoe("/api/posts", { body: { ...details, title, videoId, thumbnailId: null, targets: [yt] } });
+    ids.push((await response.json<{ id: string }>()).id);
+  }
+  const me = await (await zoe("/api/me")).json<{ id: string }>();
+  const pages = new ListPosts(new DrizzlePostRepository(createDb(client.db)), 2);
+
+  const first = await pages.execute(me.id, {});
+  const second = await pages.execute(me.id, { after: first.next! });
+  const last = await pages.execute(me.id, { after: second.next! });
+  // Each post once, in pages of 2. Posts made in the same millisecond may come in either order.
+  const shown = [first, second, last].map(({ posts }) => posts.map(({ id }) => id));
+  expect(shown.map((page) => page.length)).toEqual([2, 2, 1]);
+  expect(shown.flat().sort()).toEqual([...ids].sort());
+  expect(last.next).toBeNull();
+
+  // Only drafts so far, which have no date, so no month has them.
+  const month = { from: new Date(Date.now() - 86_400_000).toISOString(), to: new Date(Date.now() + 86_400_000).toISOString() };
+  expect((await pages.execute(me.id, month)).posts).toEqual([]);
+  await zoe(`/api/posts/${ids[0]}`, { method: "PUT", body: { ...details, title: "One", when: { type: "now" }, videoId, thumbnailId: null, targets: [yt] } });
+  expect((await pages.execute(me.id, month)).posts.map(({ title }) => title)).toEqual(["One"]);
 });

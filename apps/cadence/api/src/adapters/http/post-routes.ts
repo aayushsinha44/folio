@@ -1,4 +1,4 @@
-import { postSchema } from "@cadence/shared";
+import { postQuerySchema, postSchema } from "@cadence/shared";
 import { AppError } from "@foundry/api";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -9,7 +9,7 @@ const validPost = zValidator("json", postSchema, (result) => {
 });
 
 export const postRoutes = new Hono<AppEnv>()
-  .get("/", async (c) => c.json(await c.var.container.posts.list(c.var.user.id)))
+  .get("/", zValidator("query", postQuerySchema), async (c) => c.json(await c.var.container.listPosts.execute(c.var.user.id, c.req.valid("query"))))
   .post("/", validPost, async (c) =>
     c.json(await c.var.container.savePost.execute(c.var.user.id, undefined, c.req.valid("json")), 201),
   )

@@ -1,7 +1,7 @@
 import { type Channel, type InstagramSettings, mediaUrl, type PostWithVideo, videoProblem, type YoutubeSettings } from "@cadence/shared";
 import { Alert, Card, ChoiceField, CreatableField, SubmitButton, TextAreaField, TextField } from "@foundry/ui";
-import { AlignLeft, Save, Sparkles, Tags, Type } from "lucide-react";
-import { useRef, useState } from "react";
+import { AlignLeft, CalendarCheck, PencilLine, Send, Sparkles, Tags, Type } from "lucide-react";
+import { type ReactNode, useRef, useState } from "react";
 import { Form } from "react-router";
 import { useFile } from "../../lib/use-file";
 import { useLeaveWarning } from "../../lib/use-leave-warning";
@@ -9,14 +9,22 @@ import { InstagramFields } from "./instagram-fields";
 import { ChannelSection } from "./channel-section";
 import { ThumbnailField } from "./thumbnail-field";
 import { type VideoFile, VideoField } from "./video-field";
-import { WhenField } from "./when-field";
+import { type Choice, choiceOf, WhenField } from "./when-field";
 import { answerOf, yesNo } from "./yes-no";
 import { YoutubeFields } from "./youtube-fields";
 
-type Props = { post?: PostWithVideo; channels: Channel[]; error?: string; submitLabel: string };
+type Props = { post?: PostWithVideo; channels: Channel[]; error?: string };
+
+/** The button says what saving does, which the When choice decides. */
+const submits: Record<Choice, { label: string; icon: ReactNode }> = {
+  draft: { label: "Save draft", icon: <PencilLine className="size-4" /> },
+  now: { label: "Post now", icon: <Send className="size-4" /> },
+  schedule: { label: "Schedule post", icon: <CalendarCheck className="size-4" /> },
+};
 
 /** Everything about a post: the video once, what is said about it, and each platform's settings. */
-export function PostForm({ post, channels, error, submitLabel }: Props) {
+export function PostForm({ post, channels, error }: Props) {
+  const [when, setWhen] = useState<Choice>(() => choiceOf(post));
   const videoRef = useRef<HTMLVideoElement>(null);
   const video = useFile<VideoFile>(post?.video ? { ...post.video, url: mediaUrl(post.videoId) } : null);
   const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: mediaUrl(post.thumbnailId) } : null);
@@ -104,14 +112,17 @@ export function PostForm({ post, channels, error, submitLabel }: Props) {
           </ChannelSection>
         ))}
       </section>
-      <Card>
-        <WhenField post={post} />
-      </Card>
+      <section className="space-y-3">
+        <h2 className="font-semibold">When it goes out</h2>
+        <Card>
+          <WhenField post={post} choice={when} onChoose={setWhen} />
+        </Card>
+      </section>
       <Alert>{error}</Alert>
       <div className="flex items-center justify-end gap-3">
         {uploading && <p className="text-sm text-muted">Saving waits for the upload to finish.</p>}
-        <SubmitButton icon={<Save className="size-4" />} disabled={uploading}>
-          {submitLabel}
+        <SubmitButton icon={submits[when].icon} disabled={uploading}>
+          {submits[when].label}
         </SubmitButton>
       </div>
     </Form>
