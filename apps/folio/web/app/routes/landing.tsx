@@ -1,9 +1,8 @@
-import { buttonClass } from "@foundry/ui";
+import { buttonClass, SiteHeader } from "@foundry/ui";
 import { Link, redirect } from "react-router";
 import { Extras } from "../components/landing/extras";
 import { Features } from "../components/landing/features";
 import { Hero, SignUpLink } from "../components/landing/hero";
-import { SiteHeader } from "../components/site-header";
 import { getUser } from "../lib/auth";
 import { APP_NAME } from "../lib/app-name";
 import type { Route } from "./+types/landing";
@@ -24,7 +23,7 @@ export async function clientLoader() {
 export default function Landing() {
   return (
     <>
-      <SiteHeader>
+      <SiteHeader name={APP_NAME}>
         <Link to="/sign-in" className={buttonClass({ variant: "secondary" })}>
           Sign in
         </Link>

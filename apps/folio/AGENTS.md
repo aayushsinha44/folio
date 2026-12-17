@@ -23,7 +23,8 @@ Paths here are from this folder.
 ## Packages
 
 - `shared`: schemas and types used by both the API and web. Validate input with them.
-- `../../packages/ui`: generic React components with no knowledge of the app. Its `theme.css` holds Folio's colours. Move them here when another app needs its own.
+- `../../packages/ui`: generic React components with no knowledge of the app. Its `theme.css` holds Folio's colours, which other apps override in their own `app.css`.
+- `../../packages/auth`: what every app's Better Auth shares, and the tables it needs.
 
 ## Stack decisions
 

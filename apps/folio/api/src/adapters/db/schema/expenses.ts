@@ -1,5 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { timestamps } from "./columns";
+import { timestamps } from "@foundry/auth";
 
 export const expenses = sqliteTable(
   "expenses",

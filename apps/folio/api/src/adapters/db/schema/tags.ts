@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { timestamps } from "./columns";
+import { timestamps } from "@foundry/auth";
 
 /** Works like a category, but an expense can have several. */
 export const tags = sqliteTable(

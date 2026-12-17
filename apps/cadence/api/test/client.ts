@@ -1,0 +1,73 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { vi } from "vitest";
+import { getPlatformProxy } from "wrangler";
+import { app } from "../src/app";
+
+const origin = "http://localhost";
+const secret = (value: string) => ({ get: async () => value });
+
+/** Calls the API against an empty, migrated database. Nothing is saved to disk. */
+export async function createClient() {
+  const platform = await getPlatformProxy<Env>({ persist: false });
+  const env = {
+    ...platform.env,
+    BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
+    GOOGLE_CLIENT_ID: secret("test-client-id"),
+    GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
+  } as unknown as Env;
+
+  for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
+    const statements = readFileSync(`migrations/${file}`, "utf8").split("--> statement-breakpoint");
+    await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
+  }
+
+  let requests = 0;
+  type Options = { method?: string; body?: object; cookie?: string; headers?: Record<string, string> };
+
+  const request = (path: string, { method, body, cookie = "", headers }: Options = {}) =>
+    app.request(
+      `${origin}${path}`,
+      {
+        method: method ?? (body ? "POST" : "GET"),
+        headers: {
+          "Content-Type": "application/json",
+          Origin: origin,
+          Cookie: cookie,
+          // A new address each time, so tests do not hit the login rate limit.
+          "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
+          ...headers,
+        },
+        body: body && JSON.stringify(body),
+      },
+      env,
+    );
+
+  /** Signs in with Google as this person, answering for Google, and returns the session's cookies. */
+  const signInWithGoogle = async (person: { sub: string; name: string; email: string }) => {
+    const body = { provider: "google", callbackURL: "/home", errorCallbackURL: "/sign-in" };
+    const start = await request("/api/auth/sign-in/social", { body });
+    const state = new URL((await start.json<{ url: string }>()).url).searchParams.get("state");
+
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const id_token = `${encode({ alg: "RS256" })}.${encode({ ...person, email_verified: true })}.x`;
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ access_token: "token", id_token, token_type: "Bearer", expires_in: 3600 }),
+    );
+    try {
+      return await request(`/api/auth/callback/google?code=code&state=${state}`, {
+        cookie: cookiesFrom(start),
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
+
+  return { request, signInWithGoogle, db: env.DB, dispose: platform.dispose };
+}
+
+/** The cookies a browser would send back after this response. */
+export const cookiesFrom = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(";")[0])
+    .join("; ");

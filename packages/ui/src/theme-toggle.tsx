@@ -1,5 +1,5 @@
 import { Moon, Sun } from "lucide-react";
-import { toggleTheme } from "../lib/theme";
+import { toggleTheme } from "./theme";
 
 /** Switches between light and dark. CSS moves the knob, so it is right before the page is interactive. */
 export function ThemeToggle() {

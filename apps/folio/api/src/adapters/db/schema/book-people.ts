@@ -1,6 +1,6 @@
 import { roles } from "@folio/shared";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { timestamps } from "./columns";
+import { timestamps } from "@foundry/auth";
 
 /**
  * Everyone who can be picked as "paid by" in a book.

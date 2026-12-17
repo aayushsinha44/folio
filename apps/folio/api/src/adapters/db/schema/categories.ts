@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { timestamps } from "./columns";
+import { timestamps } from "@foundry/auth";
 
 /** Created by typing a new name. Each book has its own, and "Grocery" and "grocery" are the same. */
 export const categories = sqliteTable(
