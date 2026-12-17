@@ -1,11 +1,9 @@
 import { check, profileSchema, type SignInMethod } from "@folio/shared";
-import { FormPage } from "../../components/form-page";
-import { ConfirmEmail } from "../../components/profile/confirm-email";
+import { ConfirmEmail, FormPage, redirectWithFlash } from "@foundry/ui";
 import { PasswordForm } from "../../components/profile/password-form";
 import { ProfileForm } from "../../components/profile/profile-form";
 import { load, send } from "../../lib/api";
 import { authenticate, getUser } from "../../lib/auth";
-import { redirectWithFlash } from "../../lib/flash";
 import { useUser } from "../../lib/user-context";
 import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/profile";
@@ -45,7 +43,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
 
   return (
     <div className="space-y-6">
-      {!user.emailVerified && <ConfirmEmail error={errors.emailError} />}
+      {!user.emailVerified && <ConfirmEmail why="so we can send you budget alerts" error={errors.emailError} />}
       <FormPage
         title="Profile settings"
         description={`You are signed in as ${user.email}.`}

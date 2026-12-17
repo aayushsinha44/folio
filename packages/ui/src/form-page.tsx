@@ -1,5 +1,6 @@
-import { Alert, Card } from "@foundry/ui";
 import type { ReactNode } from "react";
+import { Alert } from "./alert";
+import { Card } from "./card";
 
 type Props = { title: string; description: string; error?: string; children: ReactNode };
 

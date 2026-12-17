@@ -1,17 +1,19 @@
-import { TextField } from "@foundry/ui";
 import { Lock, Mail, UserRound } from "lucide-react";
 import { Form } from "react-router";
-import { SubmitButton } from "../submit-button";
+import { TextField } from "./field";
+import { SubmitButton } from "./submit-button";
+
+type Props = { submitLabel: string; isNew?: boolean; /** Who sees the name, for a new account. */ nameHint?: string };
 
 /** Email and password. With `isNew`, also asks for a name. */
-export function AuthForm({ submitLabel, isNew = false }: { submitLabel: string; isNew?: boolean }) {
+export function AuthForm({ submitLabel, isNew = false, nameHint }: Props) {
   return (
     <Form method="post" className="grid gap-4">
       {isNew && (
         <TextField
           label="Name"
           icon={<UserRound />}
-          hint="People you share a book with will see this."
+          hint={nameHint}
           name="name"
           autoComplete="name"
           maxLength={80}

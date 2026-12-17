@@ -1,6 +1,6 @@
+import { EmailLayout, Paragraph, renderEmail } from "@foundry/email";
 import type { InviteContent } from "../../application/ports/email-content";
-import { EmailLayout, Paragraph } from "./layout";
-import { renderEmail } from "./render-email";
+import { folio } from "./folio";
 
 type Props = InviteContent & { appUrl: string };
 
@@ -11,7 +11,7 @@ export default function Invite(props: Props) {
 
   return (
     <EmailLayout
-      appUrl={appUrl}
+      app={folio(appUrl)}
       title={headlineOf(props)}
       preview="Join to see and add expenses together."
       action={{ label: "Join the book", url: `${appUrl}/join/${token}` }}

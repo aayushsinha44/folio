@@ -8,12 +8,14 @@ const secret = (value: string) => ({ get: async () => value });
 
 /** Calls the API against an empty, migrated database. Nothing is saved to disk. */
 export async function createClient() {
+  const sent: { to: string; subject: string; html: string; text: string }[] = [];
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = {
     ...platform.env,
     BETTER_AUTH_SECRET: secret("test-secret-that-is-32-characters-long"),
     GOOGLE_CLIENT_ID: secret("test-client-id"),
     GOOGLE_CLIENT_SECRET: secret("test-client-secret"),
+    EMAIL: { send: async (email: (typeof sent)[number]) => void sent.push(email) },
   } as unknown as Env;
 
   for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
@@ -62,7 +64,7 @@ export async function createClient() {
     }
   };
 
-  return { request, signInWithGoogle, db: env.DB, dispose: platform.dispose };
+  return { request, signInWithGoogle, sent, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

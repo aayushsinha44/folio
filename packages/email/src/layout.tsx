@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { Body, Button, Container, Head, Heading, Html, Img, Link, Preview, Section, Tailwind, Text } from "react-email";
-import { theme } from "./theme";
+import { type Brand, emailTheme } from "./theme";
+
+/** The app an email is from. Its icon is `${url}/icons/icon-192.png`. */
+export type EmailApp = { name: string; url: string; brand: Brand };
 
 type Props = {
-  appUrl: string;
+  app: EmailApp;
   title: string;
   /** Shown next to the subject in the inbox. */
   preview: string;
@@ -13,10 +16,10 @@ type Props = {
 };
 
 /** The frame of every email: one column that fits a phone, with the logo on top and one button. */
-export function EmailLayout({ appUrl, title, preview, action, footer, children }: Props) {
+export function EmailLayout({ app, title, preview, action, footer, children }: Props) {
   return (
     <Html lang="en">
-      <Tailwind config={theme}>
+      <Tailwind config={emailTheme(app.brand)}>
         <Head>
           {/* Without this, phones show the desktop layout, only smaller. */}
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,15 +32,15 @@ export function EmailLayout({ appUrl, title, preview, action, footer, children }
           {/* Body leaves a light cell around its content in dark mode, so this covers it. */}
           <Section className="bg-canvas dark:bg-night-canvas">
             <Container className="max-w-[520px] px-4 py-6">
-              <Link href={appUrl} className="text-lg font-semibold text-ink no-underline dark:text-night-ink">
+              <Link href={app.url} className="text-lg font-semibold text-ink no-underline dark:text-night-ink">
                 <Img
-                  src={`${appUrl}/icons/icon-192.png`}
+                  src={`${app.url}/icons/icon-192.png`}
                   width="32"
                   height="32"
                   alt=""
                   className="mr-2.5 inline-block rounded-lg align-middle"
                 />
-                Folio
+                {app.name}
               </Link>
               <Section className="mt-5 rounded-xl border border-solid border-line bg-surface p-6 dark:border-night-line dark:bg-night-surface">
                 <Heading className="m-0 mb-4 text-[22px] leading-7 font-semibold text-ink dark:text-night-ink">{title}</Heading>

@@ -2,20 +2,21 @@
 
 **Upload a video once, pick a time, and it is posted to YouTube and Instagram for you.**
 
-Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page and sign-in with Google. Connecting channels, uploading and scheduling come next.
+Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, and its terms and privacy policy. It is a personal project: anyone who wants privacy should run their own copy. Connecting channels, uploading and scheduling come next.
 
 ## How it works
 
 ```
 Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 database
-            (app files)
+            (app files)             │
+                                    └──▶ Cloudflare Email Service
 ```
 
 | Path | What it is |
 |---|---|
-| `api` | API Worker: Hono, Drizzle, D1, Better Auth |
+| `api` | API Worker: Hono, Drizzle, D1, Better Auth, React Email |
 | `web` | The app: React, React Router, Tailwind |
-| `docs` | One-time setup: Cloudflare, Google, YouTube and Instagram |
+| `docs` | One-time setup: Cloudflare, email, Google, YouTube and Instagram |
 
 ## Run locally
 
@@ -26,13 +27,14 @@ pnpm moon run cadence-api:local-secrets   # first time only
 pnpm moon run cadence-web:dev
 ```
 
-Open http://localhost:5174. It runs next to Folio, which uses ports 5173 and 8787. Signing in needs Google, which does not work locally because the local secrets are placeholders. The API tests sign in with a stand-in for Google.
+Open http://localhost:5174 and create an account with any email and password. It runs next to Folio, which uses ports 5173 and 8787. Google sign-in does not work locally, because the local secrets are placeholders.
 
 ## Tasks
 
 | Command | Does |
 |---|---|
 | `pnpm moon run cadence-api:test` | Runs the API tests, on a temporary database |
+| `pnpm moon run cadence-api:email-preview` | Shows the emails in the browser, on port 3002 |
 | `pnpm moon run cadence-api:db-generate` | Creates a migration after a change to the database schema |
 | `pnpm moon run cadence-api:dev` | Runs the API alone, on port 8788. `cadence-web:dev` already starts it |
 

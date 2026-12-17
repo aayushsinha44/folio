@@ -1,5 +1,5 @@
 import { budgetName } from "@folio/shared";
-import { ConfirmButton } from "@foundry/ui";
+import { ConfirmButton, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Navigate } from "react-router";
 import { BudgetForm } from "../../../../components/budgets/budget-form";
@@ -7,7 +7,6 @@ import { ModalPage } from "../../../../components/modal-page";
 import { send } from "../../../../lib/api";
 import { useBook } from "../../../../lib/book";
 import { saveBudget } from "../../../../lib/budget-form";
-import { redirectWithFlash } from "../../../../lib/flash";
 import type { Route } from "./+types/edit-budget";
 
 export async function clientAction({ request, params }: Route.ClientActionArgs) {

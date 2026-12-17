@@ -4,6 +4,10 @@ export default [
   index("routes/landing.tsx"),
   route("sign-in", "routes/sign-in.tsx"),
   route("sign-in/google", "routes/sign-in-google.ts"),
+  route("sign-up", "routes/sign-up.tsx"),
   route("sign-out", "routes/sign-out.ts"),
+  route("email-confirmed", "routes/email-confirmed.ts"),
+  route("terms", "routes/terms.tsx"),
+  route("privacy", "routes/privacy.tsx"),
   layout("routes/app/layout.tsx", { id: "app" }, [route("home", "routes/app/home.tsx")]),
 ] satisfies RouteConfig;

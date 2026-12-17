@@ -1,7 +1,7 @@
 import { redirect } from "react-router";
 import { callApi, change } from "./api";
 
-export type User = { id: string; name: string; email: string; image: string | null };
+export type User = { id: string; name: string; email: string; emailVerified: boolean; image: string | null };
 
 export async function getUser() {
   const response = await callApi("/api/me");

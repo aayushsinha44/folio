@@ -1,9 +1,8 @@
 import type { Profile } from "@folio/shared";
-import { SelectField, TextField } from "@foundry/ui";
+import { SelectField, SubmitButton, TextField } from "@foundry/ui";
 import { Coins, UserRound } from "lucide-react";
 import { Form } from "react-router";
 import { currencyOptions } from "../../lib/options";
-import { SubmitButton } from "../submit-button";
 
 export function ProfileForm({ name, currency }: Profile) {
   return (

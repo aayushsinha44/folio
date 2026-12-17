@@ -6,7 +6,7 @@ export const requireUser = createMiddleware<AppEnv>(async (c, next) => {
   const session = await c.var.container.auth.api.getSession({ headers: c.req.raw.headers });
   if (!session) return c.json({ message: "Sign in required" }, 401);
 
-  const { id, name, email, image } = session.user;
-  c.set("user", { id, name, email, image: image ?? null });
+  const { id, name, email, emailVerified, image } = session.user;
+  c.set("user", { id, name, email, emailVerified, image: image ?? null });
   await next();
 });

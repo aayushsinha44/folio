@@ -1,3 +1,4 @@
+import { CloudflareEmailSender } from "@foundry/email";
 import { createAuth } from "./adapters/auth/auth";
 import { createDb } from "./adapters/db/db";
 import { DrizzleAlertRepository } from "./adapters/db/drizzle-alert-repository";
@@ -8,7 +9,6 @@ import { DrizzleLabelRepository } from "./adapters/db/drizzle-label-repository";
 import { DrizzlePersonRepository } from "./adapters/db/drizzle-person-repository";
 import { DrizzleUserRepository } from "./adapters/db/drizzle-user-repository";
 import { budgetAlertEmail } from "./adapters/email/budget-alert";
-import { CloudflareEmailSender } from "./adapters/email/cloudflare-email-sender";
 import { inviteEmail } from "./adapters/email/invite";
 import { welcomeEmail } from "./adapters/email/welcome";
 import { CreateBook } from "./application/create-book";
@@ -37,7 +37,7 @@ export async function createContainer(env: Env, origin: string) {
   const db = createDb(env.DB);
   const books = new DrizzleBookRepository(db);
   const budgets = new DrizzleBudgetRepository(db);
-  const emails = new CloudflareEmailSender(env.EMAIL, env.EMAIL_FROM);
+  const emails = new CloudflareEmailSender(env.EMAIL, env.EMAIL_FROM, "Folio");
   const expenses = new DrizzleExpenseRepository(db);
   const people = new DrizzlePersonRepository(db);
   const labels = new DrizzleLabelRepository(db);

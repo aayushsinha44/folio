@@ -1,8 +1,8 @@
 import { type Book, bookSettingsSchema, check } from "@folio/shared";
+import { redirectWithFlash } from "@foundry/ui";
 import { ModalPage } from "../../components/modal-page";
 import { SettingsFileForm } from "../../components/transfer/settings-file-form";
 import { change, send } from "../../lib/api";
-import { redirectWithFlash } from "../../lib/flash";
 import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/restore-book";
 

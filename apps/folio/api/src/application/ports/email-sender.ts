@@ -1,4 +1,6 @@
-export type Email = { subject: string; html: string; text: string };
+import type { Email } from "@foundry/email";
+
+export type { Email };
 
 export interface EmailSender {
   send(to: string, email: Email): Promise<void>;

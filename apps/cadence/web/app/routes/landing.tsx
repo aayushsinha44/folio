@@ -1,7 +1,9 @@
 import { buttonClass, GoogleButton, SiteHeader } from "@foundry/ui";
 import { Link, redirect } from "react-router";
 import { Features } from "../components/landing/features";
+import { LegalLinks } from "../components/legal-links";
 import { SampleQueue } from "../components/landing/sample-queue";
+import { SiteFooter } from "../components/site-footer";
 import { APP_NAME } from "../lib/app-name";
 import { getUser } from "../lib/auth";
 import type { Route } from "./+types/landing";
@@ -37,9 +39,15 @@ export default function Landing() {
               Upload a video once with its title, caption and tags. Pick a time, and {APP_NAME} posts
               it to YouTube and Instagram for you.
             </p>
-            <div className="max-w-xs">
+            <div className="max-w-xs space-y-3">
               <GoogleButton />
+              <Link to="/sign-up" className={`${buttonClass({ variant: "quiet" })} w-full`}>
+                Or create an account with email
+              </Link>
             </div>
+            <p className="text-xs text-muted">
+              By continuing you agree to the <LegalLinks />.
+            </p>
           </div>
           <div className="min-w-0 space-y-3">
             <SampleQueue />
@@ -48,6 +56,7 @@ export default function Landing() {
         </section>
         <Features />
       </main>
+      <SiteFooter />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Alert } from "./alert";
 import { Card } from "./card";
+import { GoogleButton } from "./google-button";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -10,11 +11,11 @@ type Props = {
   subtitle: string;
   error?: string;
   footer?: ReactNode;
-  /** The ways to sign in. */
+  /** The email and password form. */
   children: ReactNode;
 };
 
-/** A page for signing in or up: the app's name, then a card with the ways to do it. */
+/** A page for signing in or up: the app's name, then a card with Google and the email form. */
 export function AuthPage({ name, title, subtitle, error, footer, children }: Props) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 px-4 py-12">
@@ -30,6 +31,12 @@ export function AuthPage({ name, title, subtitle, error, footer, children }: Pro
               <p className="text-sm text-muted">{subtitle}</p>
             </div>
             <Alert>{error}</Alert>
+            <GoogleButton />
+            <div className="flex items-center gap-3 text-xs text-muted">
+              <span className="h-px flex-1 bg-line" />
+              or use your email
+              <span className="h-px flex-1 bg-line" />
+            </div>
             {children}
           </div>
         </Card>
