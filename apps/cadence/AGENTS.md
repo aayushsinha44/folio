@@ -39,6 +39,7 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 
 ## Design
 
+- **Videos play in `VideoPlayer`** (`@foundry/ui`), never the browser's own controls: a frame of the video's shape, a play button in the middle, and a bar with time, seeking, sound and full screen.
 - The post form is a full page, not a modal as Folio's rule asks: going back closes a modal, which would stop an upload in progress.
 - Every click answers at once: another page shows `PageSkeleton` while its data loads (`useOpening` in `routes/app/layout.tsx`), with the loading bar at the top.
 
