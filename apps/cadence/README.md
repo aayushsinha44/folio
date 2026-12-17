@@ -24,7 +24,7 @@ Browser or agent ──▶ web Worker ──/api/*, /mcp──▶ API Worker ─
 
 ## Agents
 
-Agents can see the calendar and create, change, move and delete posts through Cadence's MCP server. Add `https://cadence.aayushsinha.me/mcp` to an MCP client, such as Claude or Claude Code (`claude mcp add --transport http cadence https://cadence.aayushsinha.me/mcp`). The browser opens to sign in to Cadence and allow it.
+Agents can see the calendar and create, change, move and delete posts through Cadence's MCP server. The Agents page, in the menu under your picture, has the steps and the agents you connected, which you can disconnect. In short: add `https://cadence.aayushsinha.me/mcp` to an MCP client, such as Claude or Claude Code (`claude mcp add --transport http cadence https://cadence.aayushsinha.me/mcp`). The browser opens to sign in to Cadence and allow it.
 
 ## Run locally
 
