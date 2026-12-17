@@ -18,7 +18,7 @@ A home for my apps on Cloudflare. They live in one repository, share their build
 | `packages/auth` | What every app's sign-in shares: Better Auth's options and tables (`@foundry/auth`) |
 | `packages/email` | The frame and sender of every app's emails (`@foundry/email`) |
 | `infra` | Terraform: what each app needs in Cloudflare |
-| `docs` | One-time setup for the repository |
+| `docs` | One-time setup for the repository, and email for every app |
 | `.github` | Checks, the Terraform pipeline and one deploy per app |
 
 **Built with** TypeScript, Cloudflare Workers, D1 and R2, Terraform, [pnpm](https://pnpm.io) and [moon](https://moonrepo.dev).

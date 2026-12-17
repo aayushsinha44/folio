@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { APP_NAME } from "../lib/app-name";
-import { SOURCE_URL } from "../lib/legal";
+import { CONTACT_EMAIL, SOURCE_URL } from "../lib/legal";
 
 const linkClass = "hover:text-ink hover:underline";
 
@@ -16,6 +16,9 @@ export function SiteFooter() {
           <Link to="/privacy" className={linkClass}>
             Privacy
           </Link>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+            Contact
+          </a>
           <a href={SOURCE_URL} className={linkClass}>
             Source code
           </a>

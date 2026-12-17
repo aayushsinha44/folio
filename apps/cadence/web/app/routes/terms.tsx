@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { LegalPage, LegalSection, PersonalUseNote } from "../components/legal-page";
+import { ContactEmail, LegalPage, LegalSection, PersonalUseNote } from "../components/legal-page";
 import { titleOf } from "../lib/app-name";
-import { CONTACT_URL, SOURCE_URL } from "../lib/legal";
+import { SOURCE_URL } from "../lib/legal";
 import type { Route } from "./+types/terms";
 
 export const meta: Route.MetaFunction = () => titleOf("Terms of use");
@@ -56,7 +56,8 @@ export default function Terms() {
       <LegalSection title="Changes and contact">
         <p>
           These terms may change, and the date at the top shows when they last did. Using Cadence
-          after a change means you accept it. For questions, <a href={CONTACT_URL}>contact the owner</a>.
+          after a change means you accept it. For questions, email{" "}
+          <ContactEmail />.
         </p>
       </LegalSection>
     </LegalPage>

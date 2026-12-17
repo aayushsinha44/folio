@@ -1,6 +1,6 @@
-import { LegalPage, LegalSection, PersonalUseNote } from "../components/legal-page";
+import { ContactEmail, LegalPage, LegalSection, PersonalUseNote } from "../components/legal-page";
 import { titleOf } from "../lib/app-name";
-import { CONTACT_URL, SOURCE_URL } from "../lib/legal";
+import { SOURCE_URL } from "../lib/legal";
 import type { Route } from "./+types/privacy";
 
 export const meta: Route.MetaFunction = () => titleOf("Privacy policy");
@@ -101,8 +101,8 @@ export default function Privacy() {
           account or data at any time, as the app is not a service.
         </p>
         <p>
-          To have your account and everything in it deleted,{" "}
-          <a href={CONTACT_URL}>contact the owner</a>. Removing Cadence's access in Google or Instagram stops it from posting at once.
+          To have your account and everything in it deleted, email <ContactEmail /> from the address
+          you signed up with. Removing Cadence's access in Google or Instagram stops it from posting at once.
         </p>
       </LegalSection>
       <LegalSection title="Keeping it safe">
@@ -117,8 +117,11 @@ export default function Privacy() {
           and Meta app, nobody but you holds your data.
         </p>
       </LegalSection>
-      <LegalSection title="Changes">
-        <p>This policy may change. The date at the top shows when it last did.</p>
+      <LegalSection title="Changes and contact">
+        <p>
+          This policy may change. The date at the top shows when it last did. For any question about
+          it, email <ContactEmail />.
+        </p>
       </LegalSection>
     </LegalPage>
   );

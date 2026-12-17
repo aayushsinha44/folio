@@ -1,7 +1,7 @@
 import { SiteHeader } from "@foundry/ui";
 import type { ReactNode } from "react";
 import { APP_NAME } from "../lib/app-name";
-import { LEGAL_UPDATED } from "../lib/legal";
+import { CONTACT_EMAIL, LEGAL_UPDATED } from "../lib/legal";
 import { SiteFooter } from "./site-footer";
 
 type Props = { title: string; children: ReactNode };
@@ -31,6 +31,11 @@ export function LegalSection({ title, children }: { title: string; children: Rea
       {children}
     </section>
   );
+}
+
+/** The owner's address, as a link that opens an email to it. */
+export function ContactEmail() {
+  return <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 }
 
 /** The box at the top of each legal page: this is a personal app. */
