@@ -2,7 +2,6 @@ import type { Channel } from "@cadence/shared";
 import { Card } from "@foundry/ui";
 import type { ReactNode } from "react";
 import { ChannelLabel } from "../channels/channel-label";
-import { platformStyle } from "../platforms/platform-style";
 
 type Props = {
   channel: Channel;
@@ -26,7 +25,7 @@ export function ChannelSection({ channel, chosen, onChoose, problem, children }:
           <input
             type="checkbox"
             aria-label={`Post to ${channel.name}`}
-            className={`size-5 shrink-0 ${platformStyle[channel.platform].accent}`}
+            className="size-5 shrink-0 accent-brand"
             checked={on}
             disabled={!!problem}
             onChange={(event) => onChoose(event.target.checked)}

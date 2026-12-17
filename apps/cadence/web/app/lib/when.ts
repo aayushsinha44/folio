@@ -12,6 +12,12 @@ export const formatTime = (iso: string) =>
 export const toLocalInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
+/** When to schedule a post for a day: the next step today, or 10:00 on a later day. */
+export function timeOnDay(day: string) {
+  const at = new Date(`${day}T10:00`);
+  return at > new Date() ? at : nextSlot();
+}
+
 /** The first step at least one step away, to start a schedule from. */
 export function nextSlot(now = new Date()) {
   const step = SCHEDULE_STEP_MINUTES * 60 * 1000;

@@ -29,6 +29,7 @@ export * from "./logo";
 export * from "./menu";
 export * from "./meter";
 export * from "./modal";
+export * from "./modal-page";
 export * from "./page-skeleton";
 export * from "./progress-bar";
 export * from "./redirect-with-flash";

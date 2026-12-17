@@ -1,4 +1,5 @@
 import { mediaUrl, type Post } from "@cadence/shared";
+import { Link, useSearchParams } from "react-router";
 import { dayKey } from "../../lib/calendar";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -10,11 +11,12 @@ export function outlineOf(post: Post) {
   return "border-2 border-dashed border-brand";
 }
 
-type Props = { days: Date[]; month: Date; postsByDay: Map<string, Post[]>; selected: string; onSelect: (day: string) => void };
+type Props = { days: Date[]; month: Date; postsByDay: Map<string, Post[]> };
 
-/** A month, a week to a row from Monday, with each day's posts as small thumbnails. Choosing a day lists its posts. */
-export function MonthGrid({ days, month, postsByDay, selected, onSelect }: Props) {
+/** A month, a week to a row from Monday, with each day's posts as small thumbnails. A day opens its posts over it. */
+export function MonthGrid({ days, month, postsByDay }: Props) {
   const today = dayKey(new Date());
+  const [params] = useSearchParams();
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
@@ -31,15 +33,12 @@ export function MonthGrid({ days, month, postsByDay, selected, onSelect }: Props
           const posts = postsByDay.get(key) ?? [];
           const outside = day.getMonth() !== month.getMonth();
           return (
-            <button
+            <Link
               key={key}
-              type="button"
-              onClick={() => onSelect(key)}
+              to={{ pathname: key, search: params.toString() }}
+              preventScrollReset
               aria-label={`${day.toDateString()}, ${posts.length} posts`}
-              aria-pressed={key === selected}
-              className={`flex min-h-20 flex-col gap-1 border-r border-b border-line p-1 text-left [&:nth-child(7n)]:border-r-0 ${
-                key === selected ? "bg-brand-soft" : "hover:bg-subtle"
-              } ${outside ? "text-muted/60" : ""}`}
+              className={`flex min-h-20 flex-col gap-1 border-r border-b border-line p-1 hover:bg-subtle [&:nth-child(7n)]:border-r-0 ${outside ? "text-muted/60" : ""}`}
             >
               <span className={`flex size-6 items-center justify-center rounded-full text-xs font-medium ${key === today ? "bg-brand text-white" : ""}`}>
                 {day.getDate()}
@@ -54,7 +53,7 @@ export function MonthGrid({ days, month, postsByDay, selected, onSelect }: Props
                 )}
                 {posts.length > 2 && <span className="self-end text-[10px] text-muted">+{posts.length - 2}</span>}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>

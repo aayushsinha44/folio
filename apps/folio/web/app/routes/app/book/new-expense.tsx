@@ -1,6 +1,5 @@
-import { redirectWithFlash } from "@foundry/ui";
+import { ModalPage, redirectWithFlash } from "@foundry/ui";
 import { ExpenseForm } from "../../../components/expenses/expense-form";
-import { ModalPage } from "../../../components/modal-page";
 import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form";

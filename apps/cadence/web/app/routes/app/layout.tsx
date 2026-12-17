@@ -1,6 +1,7 @@
-import { PageSkeleton, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
-import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
-import { AppNav } from "../../components/app-nav";
+import { SiteHeader, UserMenu, useOpening } from "@foundry/ui";
+import { Outlet, redirect, type ShouldRevalidateFunction, useNavigation } from "react-router";
+import { BottomNav, HeaderNav } from "../../components/app-nav";
+import { pageOf, SkeletonFor } from "../../components/skeletons";
 import { APP_NAME } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import type { Route } from "./+types/layout";
@@ -16,15 +17,20 @@ export async function clientLoader() {
 export const shouldRevalidate: ShouldRevalidateFunction = ({ formMethod }) => formMethod !== undefined;
 
 export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
+  const next = useNavigation().location?.pathname;
+  // Going to another page shows its outline at once, until its data arrives.
+  const opening = useOpening(pageOf) && next !== undefined;
+
   return (
     <>
-      <SiteHeader name={APP_NAME} home="/home">
+      <SiteHeader name={APP_NAME} home="/home" nav={<HeaderNav />}>
         <UserMenu user={user} />
       </SiteHeader>
-      <AppNav />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        {useOpening() ? <PageSkeleton /> : <Outlet />}
+      {/* Room at the bottom of a phone's screen for the tab bar. */}
+      <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 sm:py-10">
+        {opening ? <SkeletonFor path={next} /> : <Outlet />}
       </main>
+      <BottomNav />
     </>
   );
 }

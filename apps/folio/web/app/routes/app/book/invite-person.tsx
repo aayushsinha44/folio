@@ -1,8 +1,7 @@
 import { check, inviteEmailSchema } from "@folio/shared";
-import { redirectWithFlash, SubmitButton, TextField } from "@foundry/ui";
+import { ModalPage, redirectWithFlash, SubmitButton, TextField } from "@foundry/ui";
 import { Link2, Mail, Send } from "lucide-react";
 import { Form, Navigate } from "react-router";
-import { ModalPage } from "../../../components/modal-page";
 import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
 import type { Route } from "./+types/invite-person";

@@ -1,4 +1,5 @@
-import { Alert, Modal } from "@foundry/ui";
+import { Alert } from "./alert";
+import { Modal } from "./modal";
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 

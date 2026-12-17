@@ -1,24 +1,38 @@
 import type { PlatformId } from "@cadence/shared";
+import { useId } from "react";
 
 type Props = { platform: PlatformId; className?: string };
 
 /**
- * Each platform's logo, in its colour, to tell at a glance where a post goes. YouTube's play button is the
- * shape from Simple Icons, which is free to use. Instagram's is its camera outline.
+ * Each platform's logo as its app icon looks, in its own colours, which the design's colour names do not
+ * cover: YouTube's red box with a white play button, and Instagram's gradient square with a white camera.
  */
 export function PlatformLogo({ platform, className = "size-4" }: Props) {
+  const gradient = useId();
+
   if (platform === "youtube") {
     return (
-      <svg viewBox="0 0 24 24" className={`shrink-0 text-youtube ${className}`} aria-hidden fill="currentColor">
-        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden>
+        <rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#ff0000" />
+        <path d="M9.75 8.6v6.8L15.6 12z" fill="#fff" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 24 24" className={`shrink-0 text-instagram ${className}`} aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2}>
-      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-      <circle cx="12" cy="12" r="4.3" />
-      <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden>
+      <defs>
+        <radialGradient id={gradient} cx="0.3" cy="1.07" r="1.5">
+          <stop offset="0" stopColor="#fdf497" />
+          <stop offset="0.08" stopColor="#fdf497" />
+          <stop offset="0.45" stopColor="#fd5949" />
+          <stop offset="0.6" stopColor="#d6249f" />
+          <stop offset="0.9" stopColor="#285aeb" />
+        </radialGradient>
+      </defs>
+      <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill={`url(#${gradient})`} />
+      <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3.5" fill="none" stroke="#fff" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" strokeWidth="1.6" />
+      <circle cx="15.5" cy="8.5" r="0.85" fill="#fff" />
     </svg>
   );
 }

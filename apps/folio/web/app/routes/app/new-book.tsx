@@ -1,8 +1,7 @@
 import { type Book, check, newBookSchema, toMinorUnits } from "@folio/shared";
-import { redirectWithFlash } from "@foundry/ui";
+import { ModalPage, redirectWithFlash } from "@foundry/ui";
 import { Link } from "react-router";
 import { BookForm } from "../../components/books/book-form";
-import { ModalPage } from "../../components/modal-page";
 import { change } from "../../lib/api";
 import { useUser } from "../../lib/user-context";
 import { titleOf } from "../../lib/app-name";

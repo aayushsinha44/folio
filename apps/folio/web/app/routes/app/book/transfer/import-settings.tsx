@@ -1,5 +1,4 @@
-import { redirectWithFlash } from "@foundry/ui";
-import { ModalPage } from "../../../../components/modal-page";
+import { ModalPage, redirectWithFlash } from "@foundry/ui";
 import { SettingsFileForm } from "../../../../components/transfer/settings-file-form";
 import { send } from "../../../../lib/api";
 import type { Route } from "./+types/import-settings";

@@ -1,11 +1,12 @@
 import type { Channel } from "@cadence/shared";
 import { BackLink, buttonClass, EmptyState, redirectWithFlash } from "@foundry/ui";
 import { Radio } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { PostForm } from "../../components/posts/post-form";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { readPost } from "../../lib/post-form";
+import { timeOnDay } from "../../lib/when";
 import type { Route } from "./+types/new-post";
 
 export const meta: Route.MetaFunction = () => titleOf("New post");
@@ -21,6 +22,8 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
 /** A full page, not a modal: going back would close a modal, and stop the upload with it. */
 export default function NewPost({ loaderData: channels, actionData }: Route.ComponentProps) {
+  // From a day in the calendar.
+  const day = useSearchParams()[0].get("day");
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="space-y-3">
@@ -29,7 +32,7 @@ export default function NewPost({ loaderData: channels, actionData }: Route.Comp
         <p className="text-muted">Upload the video once, then choose where it goes.</p>
       </div>
       {channels.length > 0 ? (
-        <PostForm channels={channels} error={actionData?.error} />
+        <PostForm channels={channels} scheduleAt={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? timeOnDay(day) : undefined} error={actionData?.error} />
       ) : (
         <EmptyState
           icon={<Radio />}

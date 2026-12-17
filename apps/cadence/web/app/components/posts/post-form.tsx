@@ -13,7 +13,8 @@ import { type Choice, choiceOf, WhenField } from "./when-field";
 import { answerOf, yesNo } from "./yes-no";
 import { YoutubeFields } from "./youtube-fields";
 
-type Props = { post?: PostWithVideo; channels: Channel[]; error?: string };
+/** `scheduleAt` starts a new post on Schedule at that time, as from a day in the calendar. */
+type Props = { post?: PostWithVideo; channels: Channel[]; scheduleAt?: Date; error?: string };
 
 /** The button says what saving does, which the When choice decides. */
 const submits: Record<Choice, { label: string; icon: ReactNode }> = {
@@ -23,8 +24,8 @@ const submits: Record<Choice, { label: string; icon: ReactNode }> = {
 };
 
 /** Everything about a post: the video once, what is said about it, and each platform's settings. */
-export function PostForm({ post, channels, error }: Props) {
-  const [when, setWhen] = useState<Choice>(() => choiceOf(post));
+export function PostForm({ post, channels, scheduleAt, error }: Props) {
+  const [when, setWhen] = useState<Choice>(() => (scheduleAt ? "schedule" : choiceOf(post)));
   const videoRef = useRef<HTMLVideoElement>(null);
   const video = useFile<VideoFile>(post?.video ? { ...post.video, url: mediaUrl(post.videoId) } : null);
   const thumbnail = useFile(post?.thumbnailId ? { id: post.thumbnailId, url: mediaUrl(post.thumbnailId) } : null);
@@ -115,7 +116,7 @@ export function PostForm({ post, channels, error }: Props) {
       <section className="space-y-3">
         <h2 className="font-semibold">When it goes out</h2>
         <Card>
-          <WhenField post={post} choice={when} onChoose={setWhen} />
+          <WhenField post={post} at={scheduleAt} choice={when} onChoose={setWhen} />
         </Card>
       </section>
       <Alert>{error}</Alert>
