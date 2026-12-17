@@ -21,6 +21,8 @@ import { CheckChannels } from "./application/check-channels";
 import { DeleteMedia } from "./application/delete-media";
 import { DeletePost } from "./application/delete-post";
 import { FinishUpload } from "./application/finish-upload";
+import { GetPost } from "./application/get-post";
+import { ImportMedia } from "./application/import-media";
 import { LinkChannel } from "./application/link-channel";
 import { ListPosts } from "./application/list-posts";
 import { EnqueueDue } from "./application/enqueue-due";
@@ -61,6 +63,9 @@ export async function createContainer(env: Env, origin: string) {
     const email = await channelRevokedEmail({ appUrl: env.APP_URL, channel: channel.name, platform: platforms[channel.platform].name });
     await emails.send(channel.ownerEmail, email).catch(console.error);
   });
+  const startUpload = new StartUpload(media, store);
+  const uploadPart = new UploadPart(media, store);
+  const finishUpload = new FinishUpload(media, store);
   const publishers = { youtube: new YoutubePublisher(store), instagram: new InstagramPublisher(mediaLinks) };
   const queue = new CloudflarePublishQueue(env.PUBLISH);
   const targets = new DrizzleTargetRepository(db);
@@ -91,11 +96,13 @@ export async function createContainer(env: Env, origin: string) {
     store,
     deleteMedia,
     deletePost: new DeletePost(posts, media, deleteMedia),
-    finishUpload: new FinishUpload(media, store),
+    finishUpload,
+    getPost: new GetPost(posts, media),
+    importMedia: new ImportMedia(startUpload, uploadPart, finishUpload),
     retryPost: new RetryPost(posts, media, queue),
     savePost: new SavePost(posts, media, deleteMedia, channels, queue),
-    startUpload: new StartUpload(media, store),
-    uploadPart: new UploadPart(media, store),
+    startUpload,
+    uploadPart,
   };
 }
 

@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@cadence/shared": "workspace:*",
+    "@foundry/mcp": "workspace:*",
     "@foundry/ui": "workspace:*",
     "@foundry/validation": "workspace:*",
     "lucide-react": "^1.90.0",
