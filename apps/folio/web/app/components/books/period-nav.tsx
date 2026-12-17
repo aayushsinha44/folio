@@ -1,8 +1,7 @@
 import type { periodAt } from "@folio/shared";
-import { buttonClass } from "@foundry/ui";
+import { buttonClass, withParams } from "@foundry/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
-import { withParams } from "../../lib/search";
 
 const arrow = buttonClass({ variant: "quiet", size: "icon" });
 

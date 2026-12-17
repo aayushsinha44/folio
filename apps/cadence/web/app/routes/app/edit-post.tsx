@@ -59,7 +59,7 @@ export default function EditPost({ loaderData: { post, channels }, actionData }:
       {isLocked(post) ? (
         <PostDetails post={post} />
       ) : (
-        <PostForm key={post.id} post={post} channels={channels} error={actionData?.error} submitLabel="Save changes" />
+        <PostForm key={post.id} post={post} channels={channels} error={actionData?.error} />
       )}
     </div>
   );

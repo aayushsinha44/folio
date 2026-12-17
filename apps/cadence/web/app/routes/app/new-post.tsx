@@ -29,7 +29,7 @@ export default function NewPost({ loaderData: channels, actionData }: Route.Comp
         <p className="text-muted">Upload the video once, then choose where it goes.</p>
       </div>
       {channels.length > 0 ? (
-        <PostForm channels={channels} error={actionData?.error} submitLabel="Save post" />
+        <PostForm channels={channels} error={actionData?.error} />
       ) : (
         <EmptyState
           icon={<Radio />}

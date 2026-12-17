@@ -22,6 +22,7 @@ import { DeleteMedia } from "./application/delete-media";
 import { DeletePost } from "./application/delete-post";
 import { FinishUpload } from "./application/finish-upload";
 import { LinkChannel } from "./application/link-channel";
+import { ListPosts } from "./application/list-posts";
 import { EnqueueDue } from "./application/enqueue-due";
 import { PublishTarget } from "./application/publish-target";
 import { RetryPost } from "./application/retry-post";
@@ -80,6 +81,7 @@ export async function createContainer(env: Env, origin: string) {
     channels,
     providers,
     linkChannel: new LinkChannel(providers, channels, cipher),
+    listPosts: new ListPosts(posts),
     mediaLinks,
     publishTarget: new PublishTarget(targets, media, tokens, publishers, deleteMedia, queue),
     enqueueDue: new EnqueueDue(targets, queue),

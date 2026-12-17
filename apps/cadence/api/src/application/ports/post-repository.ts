@@ -1,7 +1,8 @@
-import type { Post, PostInput } from "@cadence/shared";
+import type { Post, PostInput, PostQuery } from "@cadence/shared";
 
 export interface PostRepository {
-  list(userId: string): Promise<Post[]>;
+  /** Newest first, up to `size`, after the post `after`, or going out between `from` and `to`. */
+  list(userId: string, query: PostQuery & { size: number }): Promise<Post[]>;
   /** Only the user's own. */
   find(userId: string, id: string): Promise<Post | undefined>;
   /** Creates the post, or replaces it and its channels, which are scheduled if it has a time. */

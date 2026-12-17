@@ -79,6 +79,24 @@ export type Post = Omit<PostInput, "when" | "targets"> & {
 export const isLocked = (post: Pick<Post, "targets">) =>
   post.targets.some(({ status }) => status === "posting" || status === "processing" || status === "published");
 
+/** Posts on a page of the home grid. */
+export const POSTS_PER_PAGE = 30;
+
+/**
+ * Which posts to list: a page after the post with the id `after`, newest first, or every post that goes out
+ * between `from` and `to`, for the calendar.
+ */
+export const postQuerySchema = z.object({
+  after: z.string().optional(),
+  from: z.iso.datetime({ offset: true }).optional(),
+  to: z.iso.datetime({ offset: true }).optional(),
+});
+
+export type PostQuery = z.infer<typeof postQuerySchema>;
+
+/** A page of posts. `next` is the id of the last one, to ask for the page after it, or null on the last page. */
+export type PostPage = { posts: Post[]; next: string | null };
+
 /** A post with what is known about its video, for editing it. No video once it is out on every channel. */
 export type PostWithVideo = Post & { video: Media | null };
 

@@ -1,12 +1,11 @@
 import { measureBudgets } from "@folio/shared";
-import { buttonClass, EmptyState } from "@foundry/ui";
+import { buttonClass, CursorPages, EmptyState } from "@foundry/ui";
 import { Plus, ReceiptText } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router";
 import { PeriodNav } from "../../../components/books/period-nav";
 import { BudgetSummary } from "../../../components/budgets/budget-summary";
 import { OverBudgetToast } from "../../../components/budgets/over-budget-toast";
 import { ExpenseFilters } from "../../../components/expenses/expense-filters";
-import { ExpensePages } from "../../../components/expenses/expense-pages";
 import { ExpenseTable } from "../../../components/expenses/expense-table";
 import { useBook } from "../../../lib/book";
 import { keepUnderModal } from "../../../lib/pages";
@@ -39,7 +38,7 @@ export default function Expenses({ loaderData }: Route.ComponentProps) {
       {count > 0 && (
         <>
           <ExpenseTable page={loaderData} book={book} />
-          <ExpensePages next={next} />
+          <CursorPages next={next} />
         </>
       )}
       {count === 0 && (

@@ -1,7 +1,4 @@
 import { type Post, SCHEDULE_STEP_MINUTES } from "@cadence/shared";
-import { LabelText } from "@foundry/ui";
-import { CalendarClock } from "lucide-react";
-import { useState } from "react";
 import { nextSlot, toLocalInput } from "../../lib/when";
 
 const choices = [
@@ -10,25 +7,24 @@ const choices = [
   { value: "schedule", label: "Schedule" },
 ] as const;
 
-type Choice = (typeof choices)[number]["value"];
+export type Choice = (typeof choices)[number]["value"];
 
 /** What a post's own time says to pick: a future time is still scheduled, a past or failed one posts now. */
-function choiceOf(post?: Pick<Post, "publishAt" | "targets">): Choice {
+export function choiceOf(post?: Pick<Post, "publishAt" | "targets">): Choice {
   if (!post?.publishAt) return "draft";
   const failed = post.targets.some(({ status }) => status === "failed");
   return !failed && new Date(post.publishAt) > new Date() ? "schedule" : "now";
 }
 
-/** When the post goes out. A scheduled time is in the person's timezone, in the scheduler's steps. */
-export function WhenField({ post }: { post?: Pick<Post, "publishAt" | "targets"> }) {
-  const [choice, setChoice] = useState<Choice>(() => choiceOf(post));
+type Props = { post?: Pick<Post, "publishAt" | "targets">; choice: Choice; onChoose: (choice: Choice) => void };
+
+/** When the post goes out. A scheduled time is in the person's timezone, in 5-minute steps. */
+export function WhenField({ post, choice, onChoose: setChoice }: Props) {
   const scheduled = post?.publishAt && new Date(post.publishAt) > new Date() ? new Date(post.publishAt) : nextSlot();
 
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-1.5">
-        <LabelText label="When" icon={<CalendarClock />} />
-      </legend>
+      <legend className="sr-only">When it goes out</legend>
       <div className="flex flex-wrap gap-2">
         {choices.map(({ value, label }) => (
           <label key={value} className="cursor-pointer">

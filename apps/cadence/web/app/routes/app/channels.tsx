@@ -1,9 +1,7 @@
-import type { Channel } from "@cadence/shared";
-import { Alert, buttonClass, Card, Chip, ConfirmButton, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { Radio, Unlink } from "lucide-react";
-import { Form, useSearchParams } from "react-router";
-import { ChannelLabel } from "../../components/channels/channel-label";
-import { LinkButtons } from "../../components/channels/link-buttons";
+import { type Channel, platformIds } from "@cadence/shared";
+import { Alert, redirectWithFlash } from "@foundry/ui";
+import { useSearchParams } from "react-router";
+import { PlatformChannels } from "../../components/channels/platform-channels";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/channels";
@@ -19,6 +17,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   return error ? { error } : redirectWithFlash("/channels", "🔌", `${form.get("name")} is unlinked`);
 }
 
+/** The accounts posts can go to, a platform at a time. */
 export default function Channels({ loaderData: channels, actionData }: Route.ComponentProps) {
   const [params] = useSearchParams();
 
@@ -29,49 +28,9 @@ export default function Channels({ loaderData: channels, actionData }: Route.Com
         <p className="text-muted">The accounts your posts can go to. Link each one once.</p>
       </div>
       <Alert>{actionData?.error ?? params.get("error") ?? undefined}</Alert>
-      {channels.length > 0 ? (
-        <Card flush>
-          <ul className="divide-y divide-line">
-            {channels.map((channel) => (
-              <li key={channel.id} className="space-y-3 px-5 py-3">
-                <div className="flex items-center justify-between gap-4">
-                  <ChannelLabel channel={channel} />
-                  <ConfirmButton
-                    label="Unlink"
-                    size="small"
-                    icon={<Unlink className="size-4" />}
-                    title={`Unlink ${channel.name}?`}
-                    text="Drafts stop going to it. To link it again, use the buttons below. To remove Cadence's access entirely, also remove it in the platform's settings."
-                  >
-                    {(buttons) => (
-                      <Form method="delete">
-                        <input type="hidden" name="channelId" value={channel.id} />
-                        <input type="hidden" name="name" value={channel.name} />
-                        {buttons}
-                      </Form>
-                    )}
-                  </ConfirmButton>
-                </div>
-                {channel.status === "revoked" && (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Chip tone="danger">Needs linking again</Chip>
-                    <a href={`/api/channels/${channel.platform}/connect`} className={buttonClass({ size: "small" })}>
-                      Link again
-                    </a>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : (
-        <EmptyState
-          icon={<Radio />}
-          title="Link your first channel"
-          text="Cadence posts to YouTube channels and professional Instagram accounts that you link here."
-        />
-      )}
-      <LinkButtons />
+      {platformIds.map((platform) => (
+        <PlatformChannels key={platform} platform={platform} channels={channels.filter((channel) => channel.platform === platform)} />
+      ))}
     </div>
   );
 }

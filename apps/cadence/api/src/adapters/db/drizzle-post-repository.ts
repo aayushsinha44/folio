@@ -1,5 +1,6 @@
-import type { Post, PostInput, Target, TargetState } from "@cadence/shared";
-import { and, desc, eq, getTableColumns, or, sql } from "drizzle-orm";
+import type { Post, PostInput, PostQuery, Target, TargetState } from "@cadence/shared";
+import { and, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
 import { posts, postTargets } from "./schema";
@@ -22,17 +23,38 @@ const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, ta
 export class DrizzlePostRepository implements PostRepository {
   constructor(private db: Db) {}
 
-  async list(userId: string) {
-    const [rows, targets] = await Promise.all([
-      this.db.select().from(posts).where(eq(posts.userId, userId)).orderBy(desc(posts.createdAt), posts.id),
-      this.db
-        .select(getTableColumns(postTargets))
-        .from(postTargets)
-        .innerJoin(posts, eq(posts.id, postTargets.postId))
-        .where(eq(posts.userId, userId))
-        .orderBy(chosenOrder),
-    ]);
+  async list(userId: string, { after, from, to, size }: PostQuery & { size: number }) {
+    const rows = await this.db
+      .select()
+      .from(posts)
+      .where(
+        and(
+          eq(posts.userId, userId),
+          from ? gte(posts.publishAt, new Date(from)) : undefined,
+          to ? lt(posts.publishAt, new Date(to)) : undefined,
+          after ? this.isAfter(userId, after) : undefined,
+        ),
+      )
+      .orderBy(desc(posts.createdAt), desc(posts.id))
+      .limit(size);
+
+    // D1 takes 100 values in a statement, so the targets come a part at a time.
+    const ids = rows.map(({ id }) => id);
+    const parts = Array.from({ length: Math.ceil(ids.length / 90) }, (_, i) => ids.slice(i * 90, i * 90 + 90));
+    const targets = (
+      await Promise.all(parts.map((part) => this.db.select().from(postTargets).where(inArray(postTargets.postId, part)).orderBy(chosenOrder)))
+    ).flat();
     return rows.map((row) => toPost(row, targets.filter((target) => target.postId === row.id)));
+  }
+
+  /** Posts listed after the post `id`: newest first, then by id, as ids are random. Never an offset. */
+  private isAfter(userId: string, id: string) {
+    const last = alias(posts, "last");
+    const position = this.db
+      .select({ createdAt: last.createdAt, id: last.id })
+      .from(last)
+      .where(and(eq(last.userId, userId), eq(last.id, id)));
+    return sql`(${posts.createdAt}, ${posts.id}) < ${position}`;
   }
 
   async find(userId: string, id: string) {

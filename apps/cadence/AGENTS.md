@@ -40,3 +40,7 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - Every click answers at once: another page shows `PageSkeleton` while its data loads (`useOpening` in `routes/app/layout.tsx`), with the loading bar at the top.
 
 - Cadence's brand colours replace the shared ones in `web/app/app.css`. They are also in `root.tsx` and `web/public/icons/icon.svg`.
+- **Each platform has its colour and logo everywhere it shows:** YouTube red and Instagram pink (`youtube-*`, `instagram-*` in `app.css`, `platformStyle`), with `PlatformLogo` beside its name, on a channel's picture, on a post's status, and on Link buttons.
+- **Posts are upright tiles,** as Shorts and Reels are (`PostGrid`): three across on a phone, each with a logo and status icon per channel, and when it went or goes out. The home grid shows 30 at a time, paged by cursor (`?after=`, `CursorPages`), never by offset.
+- **Pages are tabs under the header:** Posts, Calendar and Channels. The calendar shows a month from Monday, with each day's posts (solid once posted, dashed while going out, red if a channel failed), and lists the day chosen. It loads only the weeks shown.
+- **The post form asks when it goes out as its own step,** and the save button says what saving does: Save draft, Post now or Schedule post. A post's page has no tabs: what went out, then what it said, is short enough for one page.

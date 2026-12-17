@@ -1,12 +1,15 @@
-import { buttonClass } from "@foundry/ui";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
-import { withParams } from "../../lib/search";
+import { buttonClass } from "./button";
+import { withParams } from "./with-params";
 
 const look = buttonClass({ variant: "secondary", size: "small" });
 
-/** Moves to older expenses, and back to the newest. `next` is the last expense on this page. */
-export function ExpensePages({ next }: { next: string | null }) {
+/**
+ * Moves to older items of a list paged by cursor, and back to the newest. `next` is the id of the last item on
+ * this page, which becomes `after` in the address. Never an offset, so pages stay right while items are added.
+ */
+export function CursorPages({ next }: { next: string | null }) {
   const [params] = useSearchParams();
   const isFirst = !params.has("after");
   if (isFirst && !next) return null;
