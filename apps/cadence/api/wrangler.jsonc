@@ -35,7 +35,7 @@
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cadence-media" }],
   // Sign-in for MCP clients: registrations, grants and tokens. Terraform creates it, and outputs its id
   // (cadence_kv_namespace_ids), as Wrangler needs the id, not the name.
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "set-to-cadence-oauth-id-from-terraform" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "7d5a84af5424437f82cd71faff7bfb2f" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "cadence-db", "migrations_dir": "migrations" }
   ],
