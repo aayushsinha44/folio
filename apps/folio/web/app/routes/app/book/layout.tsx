@@ -1,9 +1,8 @@
+import { ContentSkeleton, useOpening } from "@foundry/ui";
 import { Outlet, useNavigation } from "react-router";
 import { BookTabs } from "../../../components/books/book-tabs";
-import { ContentSkeleton } from "../../../components/page-skeleton";
 import { fetchBook } from "../../../lib/book";
-import { keepUnderModal } from "../../../lib/pages";
-import { useOpening } from "../../../lib/use-opening";
+import { keepUnderModal, tabOf } from "../../../lib/pages";
 import { titleOf } from "../../../lib/app-name";
 import type { Route } from "./+types/layout";
 
@@ -22,7 +21,7 @@ export default function BookLayout({ loaderData: book }: Route.ComponentProps) {
       <h1 className="truncate text-2xl font-semibold tracking-tight">{book.name}</h1>
       <BookTabs />
       <div aria-busy={loading} className="transition-opacity delay-100 aria-busy:opacity-50">
-        {useOpening("tab") ? <ContentSkeleton /> : <Outlet />}
+        {useOpening(tabOf) ? <ContentSkeleton /> : <Outlet />}
       </div>
     </div>
   );

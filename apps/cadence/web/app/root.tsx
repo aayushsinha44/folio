@@ -1,4 +1,4 @@
-import { FlashMessage, Spinner, themeScript } from "@foundry/ui";
+import { FlashMessage, PageSkeleton, ProgressBar, themeScript } from "@foundry/ui";
 import type { ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -43,8 +43,8 @@ export function Layout({ children }: { children: ReactNode }) {
 /** Shown while the first page loads. */
 export function HydrateFallback() {
   return (
-    <main className="flex min-h-dvh items-center justify-center text-muted">
-      <Spinner />
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <PageSkeleton />
     </main>
   );
 }
@@ -52,6 +52,7 @@ export function HydrateFallback() {
 export default function App() {
   return (
     <>
+      <ProgressBar />
       <FlashMessage />
       <Outlet />
     </>

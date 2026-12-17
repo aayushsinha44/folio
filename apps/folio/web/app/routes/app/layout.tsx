@@ -1,12 +1,11 @@
-import { SiteHeader, UserMenu } from "@foundry/ui";
+import { PageSkeleton, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
-import { PageSkeleton } from "../../components/page-skeleton";
 import { ProfileLink } from "../../components/profile-link";
 import { APP_NAME } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import { ensureCurrency } from "../../lib/first-visit";
+import { pageOf } from "../../lib/pages";
 import { rememberPage } from "../../lib/return-to";
-import { useOpening } from "../../lib/use-opening";
 import type { Route } from "./+types/layout";
 
 /** Every route inside this layout needs a signed-in user. */
@@ -31,7 +30,7 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
         </UserMenu>
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        {useOpening("page") ? <PageSkeleton /> : <Outlet />}
+        {useOpening(pageOf) ? <PageSkeleton /> : <Outlet />}
       </main>
     </>
   );

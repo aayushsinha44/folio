@@ -65,7 +65,7 @@ Paths here are from this folder.
 - Icons come from `lucide-react`. Pair them with text, or an `aria-label` when they stand alone.
 - Be personal: use the person's name where it helps.
 - After something is saved, end the action with `redirectWithFlash` and one emoji. Keep emojis to greetings and good news, never in errors, warnings or labels, where icons are used.
-- Never leave a click without a response. Another page or tab shows a skeleton at once (`use-opening.ts`), forms use `SubmitButton`, and modals take their data from the page they open over instead of having a loader.
+- Never leave a click without a response. Another page or tab shows a skeleton at once (`useOpening` in `@foundry/ui`, with `lib/pages.ts`), forms use `SubmitButton`, and modals take their data from the page they open over instead of having a loader.
 - Ask with `ConfirmButton` before anything that cannot be undone.
 - Most expenses are added on phones. Check every page at 375px wide.
 - The logo is `web/public/icons/icon.svg`. Files for other uses are in `brand/`.
