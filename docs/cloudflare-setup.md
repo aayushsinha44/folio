@@ -13,7 +13,7 @@ In the [Cloudflare dashboard](https://dash.cloudflare.com):
 
 ## 2. Create an API token
 
-Create an API token limited to this account. It needs all of these permissions. The last five are for the zone `aayushsinha.me`:
+Create an API token limited to this account. It needs all of these permissions. The last seven are for the zone `aayushsinha.me`:
 
 | Permission | Access |
 |---|---|
@@ -21,11 +21,14 @@ Create an API token limited to this account. It needs all of these permissions. 
 | D1 | Edit |
 | Workers R2 Storage | Edit |
 | Secrets Store | Edit |
+| Email Routing Addresses | Edit |
 | Workers Routes | Edit |
 | Zone | Read |
 | Zone WAF | Edit |
 | Single Redirect | Edit |
 | Transform Rules | Edit |
+| Email Routing Rules | Edit |
+| DNS | Edit |
 
 Cloudflare shows the token, an S3 access key ID and an S3 secret access key. Copy all three now, because they are shown only once. You do not need the S3 endpoint: it is built from the account ID.
 
@@ -49,6 +52,7 @@ Add these **environment secrets** to both, each with the values of its own token
 | `CLOUDFLARE_API_TOKEN` | The token |
 | `R2_ACCESS_KEY_ID` | The S3 access key ID |
 | `R2_SECRET_ACCESS_KEY` | The S3 secret access key |
+| `EMAIL_FORWARD_TO` | The inbox that mail to `hello@aayushsinha.me` goes to, see [email.md](email.md). Not secret, but kept out of public logs |
 
 Do not add them as repository secrets: a workflow on any branch can read those. The account ID is not a secret. Add it under **Settings → Secrets and variables → Actions → Variables** as `CLOUDFLARE_ACCOUNT_ID`.
 
