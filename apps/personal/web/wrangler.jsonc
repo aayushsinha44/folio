@@ -4,7 +4,10 @@
   "compatibility_date": "2026-12-01",
   // Only files, with no code: the page is built to HTML. Terraform creates the Worker, see infra/personal.tf.
   "assets": { "directory": "./build/client" },
-  "routes": [{ "pattern": "aayushsinha.me", "custom_domain": true }],
+  "routes": [
+    { "pattern": "aayushsinha.me", "custom_domain": true },
+    { "pattern": "www.aayushsinha.me", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true }
