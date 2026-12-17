@@ -1,4 +1,4 @@
-import { Spinner, themeScript } from "@foundry/ui";
+import { FlashMessage, Spinner, themeScript } from "@foundry/ui";
 import type { ReactNode } from "react";
 import {
   isRouteErrorResponse,
@@ -50,7 +50,12 @@ export function HydrateFallback() {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <FlashMessage />
+      <Outlet />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

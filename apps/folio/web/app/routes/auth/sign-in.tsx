@@ -1,9 +1,7 @@
-import { Emoji } from "@foundry/ui";
+import { AuthForm, AuthPage, Emoji } from "@foundry/ui";
 import { Link, useSearchParams } from "react-router";
-import { AuthForm } from "../../components/auth/auth-form";
-import { AuthPage } from "../../components/auth/auth-page";
 import { authenticate } from "../../lib/auth";
-import { titleOf } from "../../lib/app-name";
+import { APP_NAME, titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = () => titleOf("Sign in");
@@ -23,6 +21,7 @@ export default function SignIn({ actionData }: Route.ComponentProps) {
 
   return (
     <AuthPage
+      name={APP_NAME}
       title={
         <>
           Welcome back <Emoji wave>👋</Emoji>

@@ -1,10 +1,9 @@
 import type { Book } from "@folio/shared";
-import { SelectField, TextField } from "@foundry/ui";
+import { SelectField, SubmitButton, TextField } from "@foundry/ui";
 import { BookOpen, CalendarRange, Coins } from "lucide-react";
 import { Form } from "react-router";
 import { currencyOptions, periodOptions } from "../../lib/options";
 import { AmountField } from "../amount-field";
-import { SubmitButton } from "../submit-button";
 
 type Props = { defaults: Partial<Book>; submitLabel: string };
 

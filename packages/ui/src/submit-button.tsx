@@ -1,6 +1,7 @@
-import { Button, Spinner } from "@foundry/ui";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useNavigation } from "react-router";
+import { Button } from "./button";
+import { Spinner } from "./spinner";
 
 type Props = ComponentProps<typeof Button> & { icon?: ReactNode };
 

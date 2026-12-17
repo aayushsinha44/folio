@@ -1,14 +1,12 @@
 import { bookChangesSchema, check } from "@folio/shared";
-import { Card, ConfirmButton } from "@foundry/ui";
+import { Card, ConfirmButton, FormPage, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form, Outlet } from "react-router";
 import { BookForm } from "../../../components/books/book-form";
 import { EmailChoices } from "../../../components/books/email-choices";
-import { FormPage } from "../../../components/form-page";
 import { TransferCard } from "../../../components/transfer/transfer-card";
 import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
-import { redirectWithFlash } from "../../../lib/flash";
 import type { Route } from "./+types/settings";
 
 /** PATCH saves the person's own choices, the others are about the whole book. */

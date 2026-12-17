@@ -1,9 +1,8 @@
 import { type BookDetails, type Expense, MAX_EXPENSE_NAME } from "@folio/shared";
-import { CreatableField, SelectField, TextField } from "@foundry/ui";
+import { CreatableField, SelectField, SubmitButton, TextField } from "@foundry/ui";
 import { CalendarDays, Hash, ReceiptText, Shapes, UserRound } from "lucide-react";
 import { Form } from "react-router";
 import { AmountField } from "../amount-field";
-import { SubmitButton } from "../submit-button";
 
 type Props = { book: BookDetails; defaults: Partial<Expense>; submitLabel: string };
 

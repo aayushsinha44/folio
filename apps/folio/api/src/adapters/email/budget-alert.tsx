@@ -1,9 +1,9 @@
 import { type BudgetUse, budgetName, toPercent } from "@folio/shared";
+import { EmailLayout, Paragraph, renderEmail } from "@foundry/email";
 import { Link } from "react-email";
 import type { BudgetAlertContent } from "../../application/ports/email-content";
 import { BudgetRow } from "./budget-row";
-import { EmailLayout, Paragraph } from "./layout";
-import { renderEmail } from "./render-email";
+import { folio } from "./folio";
 
 type Props = BudgetAlertContent & { appUrl: string };
 
@@ -19,7 +19,7 @@ export default function BudgetAlert({ appUrl, book, name, period, uses }: Props)
 
   return (
     <EmailLayout
-      appUrl={appUrl}
+      app={folio(appUrl)}
       title={headlineOf(uses)}
       preview={`Your budgets in ${book.name} for ${period}`}
       action={{ label: "See your budgets", url: `${bookUrl}/budgets` }}

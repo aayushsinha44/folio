@@ -1,6 +1,6 @@
 import { budgetSchema, check, toMinorUnits } from "@folio/shared";
+import { redirectWithFlash } from "@foundry/ui";
 import { send } from "./api";
-import { redirectWithFlash } from "./flash";
 
 /** Saves the budget form, for a new budget or an existing one. */
 export async function saveBudget(request: Request, bookId: string) {

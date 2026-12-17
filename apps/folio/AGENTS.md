@@ -58,7 +58,7 @@ Paths here are from this folder.
 ## Design
 
 - Use only the colour names in `../../packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value. The device decides which is used, unless the person used the toggle in the nav bar (`lib/theme.ts`). Check both, in the built app too (`vite preview`), because the build rewrites `light-dark()`.
-- Emails are React Email templates in `api/src/adapters/email`. Build them from `EmailLayout`, and look at them with `pnpm moon run folio-api:email-preview`. Email apps ignore CSS variables, so a colour changed in `theme.css` must be changed in `theme.ts` there too. Give every element its dark colour.
+- Emails are React Email templates in `api/src/adapters/email`. Build them from `EmailLayout` in `../../packages/email`, and look at them with `pnpm moon run folio-api:email-preview`. Email apps ignore CSS variables, so a colour changed in `theme.css` must be changed in `packages/email/src/theme.ts` too, and a brand colour in `api/src/adapters/email/folio.ts`. Give every element its dark colour.
 - Build pages from `../../packages/ui`: `Card`, `Chip`, `Button`, `EmptyState`, `ConfirmButton`. Extend those before styling something by hand.
 - Creating and editing happens in a modal. Make it a route inside the page it opens over, using `ModalPage`, so it has its own address and the back button closes it.
 - Give every form field an icon and a `hint` in plain words that says what it means.

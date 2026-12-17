@@ -1,6 +1,6 @@
+import { EmailLayout, Paragraph, renderEmail } from "@foundry/email";
 import type { WelcomeContent } from "../../application/ports/email-content";
-import { EmailLayout, Paragraph } from "./layout";
-import { renderEmail } from "./render-email";
+import { folio } from "./folio";
 
 type Props = WelcomeContent & { appUrl: string };
 
@@ -13,7 +13,7 @@ const about = "Folio helps you track what you spend, see where it goes, and make
 export default function Welcome({ appUrl, name, confirmUrl }: Props) {
   return (
     <EmailLayout
-      appUrl={appUrl}
+      app={folio(appUrl)}
       title={confirmUrl ? "Welcome to Folio 👋" : `Welcome to Folio, ${name} 👋`}
       preview={about}
       action={

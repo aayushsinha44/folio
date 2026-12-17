@@ -1,5 +1,5 @@
+import { redirectWithFlash } from "@foundry/ui";
 import { redirect } from "react-router";
-import { redirectWithFlash } from "../../lib/flash";
 import type { Route } from "./+types/email-confirmed";
 
 /** Where the link in the welcome email ends up. If it no longer works, the profile page offers a new one. */

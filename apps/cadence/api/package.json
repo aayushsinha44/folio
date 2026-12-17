@@ -4,11 +4,17 @@
   "type": "module",
   "dependencies": {
     "@foundry/auth": "workspace:*",
+    "@foundry/email": "workspace:*",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
-    "hono": "^5.0.1"
+    "hono": "^5.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.20"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.11.20",
+    "@types/react": "^19.3.3",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",

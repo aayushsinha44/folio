@@ -1,9 +1,7 @@
 import type { InvitePreview } from "@folio/shared";
+import { FormPage, redirectWithFlash, SubmitButton } from "@foundry/ui";
 import { Form } from "react-router";
-import { FormPage } from "../../components/form-page";
-import { SubmitButton } from "../../components/submit-button";
 import { load, send } from "../../lib/api";
-import { redirectWithFlash } from "../../lib/flash";
 import { useUser } from "../../lib/user-context";
 import { titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/join";

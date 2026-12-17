@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { render } from "react-email";
-import type { Email } from "../../application/ports/email-sender";
+import type { Email } from "./email";
 
 /** Turns a template into an email. The plain text is for apps that do not show HTML. */
 export async function renderEmail(subject: string, template: ReactElement): Promise<Email> {

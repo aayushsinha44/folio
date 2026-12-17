@@ -1,9 +1,9 @@
+import { redirectWithFlash } from "@foundry/ui";
 import { ExpenseForm } from "../../../components/expenses/expense-form";
 import { ModalPage } from "../../../components/modal-page";
 import { send } from "../../../lib/api";
 import { useBook } from "../../../lib/book";
 import { readExpense } from "../../../lib/expense-form";
-import { redirectWithFlash } from "../../../lib/flash";
 import { today } from "../../../lib/today";
 import type { Route } from "./+types/new-expense";
 
