@@ -65,7 +65,7 @@ export function PostForm({ post, channels, error, submitLabel }: Props) {
           <CreatableField
             label="Tags"
             icon={<Tags />}
-            hint="YouTube's tags, and hashtags on Instagram. Up to 500 characters in all."
+            hint="YouTube's tags, and hashtags on Instagram. Separate them with commas, up to 500 characters in all."
             name="tags"
             options={[]}
             defaultValue={post?.tags}
