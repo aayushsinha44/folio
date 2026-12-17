@@ -1,10 +1,13 @@
 import type { Post, PostInput, Target, TargetState } from "@cadence/shared";
-import { and, desc, eq, getTableColumns, or } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, or, sql } from "drizzle-orm";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
 import { posts, postTargets } from "./schema";
 
 type PostRow = typeof posts.$inferSelect;
+
+/** The order the channels were chosen in: SQLite keeps rows in the order they were added. */
+const chosenOrder = sql`${postTargets}.rowid`;
 type TargetRow = typeof postTargets.$inferSelect;
 
 const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
@@ -26,7 +29,8 @@ export class DrizzlePostRepository implements PostRepository {
         .select(getTableColumns(postTargets))
         .from(postTargets)
         .innerJoin(posts, eq(posts.id, postTargets.postId))
-        .where(eq(posts.userId, userId)),
+        .where(eq(posts.userId, userId))
+        .orderBy(chosenOrder),
     ]);
     return rows.map((row) => toPost(row, targets.filter((target) => target.postId === row.id)));
   }
@@ -34,7 +38,7 @@ export class DrizzlePostRepository implements PostRepository {
   async find(userId: string, id: string) {
     const [[row], targets] = await Promise.all([
       this.db.select().from(posts).where(and(eq(posts.userId, userId), eq(posts.id, id))),
-      this.db.select().from(postTargets).where(eq(postTargets.postId, id)),
+      this.db.select().from(postTargets).where(eq(postTargets.postId, id)).orderBy(chosenOrder),
     ]);
     return row && toPost(row, targets);
   }

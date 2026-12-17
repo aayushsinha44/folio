@@ -22,6 +22,7 @@ export async function readPost(request: Request) {
             categoryId: text(field("categoryId")),
             madeForKids: yesNo(form.get(field("madeForKids"))),
             notifySubscribers: form.has(field("notifySubscribers")),
+            short: form.has(field("short")),
           }
         : { caption: text(field("caption")), shareToFeed: form.has(field("shareToFeed")) };
     return { channelId, platform, settings };

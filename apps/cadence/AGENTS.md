@@ -17,8 +17,10 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - **Disclosures are questions, never defaults:** whether AI made or changed the video (YouTube `containsSyntheticMedia`, Instagram `is_ai_generated`), and for YouTube whether it is made for kids (`selfDeclaredMadeForKids`). Instagram has no kids setting.
 - **Channels are generic.** Each platform is one adapter behind a port: connect (OAuth), refresh its token, and publish. Adding a platform adds one adapter and changes nothing else.
 - A **post** is one video with its title, caption, tags and time. It has one target per channel, which keeps that channel's status, the platform's id for the post, and its error.
-- **When:** a post is kept as a draft, posted now, or scheduled at a time in 5-minute steps (`SCHEDULE_STEP_MINUTES`), in the person's timezone and stored in UTC. "Now" is the scheduler's next run.
-- **Scheduler:** a cron every 5 minutes (`api/wrangler.jsonc`, `PublishDue`), chosen by the owner over one Cloudflare Workflow per post. Each run publishes what Instagram finished processing, then claims up to 3 due posts (marking them `posting`, so that no other run takes them). Each channel of a post goes on its own: `scheduled → posting → (processing) → published`, or `failed` with the platform's reason in words. Each platform is one `Publisher` in `api/src/adapters/platforms`.
+- **When:** a post is kept as a draft, posted now, or scheduled on the hour or half hour (`SCHEDULE_STEP_MINUTES`), in the person's timezone and stored in UTC. "Now" is the scheduler's next run.
+- **Scheduler:** a cron every 30 minutes (`api/wrangler.jsonc`, `PublishDue`), chosen by the owner over one Cloudflare Workflow per post, and over every 5 minutes. Cloudflare can take up to 15 minutes to start a changed cron after a deploy. Each run publishes what Instagram finished processing, then claims up to 5 due posts (marking them `posting`, so that no other run takes them). Each channel of a post goes on its own: `scheduled → posting → (processing) → published`, or `failed` with the platform's reason in words. Each platform is one `Publisher` in `api/src/adapters/platforms`.
+- **Shorts:** YouTube's API has no Short setting: YouTube decides, for upright or square videos of up to 3 minutes. "Post as a Short" (on by default when the video can be one) adds `#Shorts` to the description unless the title or description has it, and the link is `/shorts/`. It is refused for a video that cannot be a Short.
+- **A post that has gone out** shows everything it said, read-only, with each channel's settings, status and link (`PostDetails`, `PostOutcome`). Only the video is gone.
 - **YouTube** uploads in one run: a resumable upload streamed from R2, then the thumbnail, best effort. **Instagram** creates a Reel container from a signed link to the video (`HmacMediaLinks`, 2 hours, served by `/api/public/media`), waits for processing within the run, and leaves a slow one for the next run.
 - **Failures:** a platform that is down is tried again, 3 times in all. A run that stopped half-way fails the post, as trying again could post twice. **Try again** sends a post's failed channels again. A post that started going out cannot be edited, and one going out right now cannot be deleted.
 - **Storage costs money:** a post's video is deleted once it is published on every channel, and only the thumbnail is kept. A channel that failed keeps the video, to try again.
@@ -26,6 +28,10 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - Channel tokens are encrypted in the database with `CADENCE_TOKEN_KEY`.
 - YouTube no longer locks uploads from unaudited projects as private, see `docs/youtube.md`.
 - **Instagram links with the Instagram API with Unified Login,** which Meta gives new apps in place of Instagram Login: Facebook Login for Business with the configuration in `INSTAGRAM_CONFIG_ID` (`api/wrangler.jsonc`), which holds the permissions and the redirect URL. It returns a system-user token for the accounts the user shared (`/me/assigned_instagram_accounts`), which publishes to them through `graph.facebook.com`. No Facebook Page is needed. The Meta app stays in development mode, for Instagram accounts added as testers.
+
+## Tests
+
+- Tests never reach the internet: `api/test/no-network.ts` refuses any call that is not to this machine. Fake each platform's answers with `fakePlatform` in `api/test/link.ts`. Credentials in tests are made up, in `api/test/client.ts`.
 
 ## Design
 

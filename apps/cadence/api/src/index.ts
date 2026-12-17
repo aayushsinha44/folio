@@ -1,7 +1,7 @@
 import { app } from "./app";
 import { createContainer } from "./container";
 
-/** The daily check of every channel's tokens. The other cron is the scheduler, every 5 minutes. */
+/** The daily check of every channel's tokens. The other cron is the scheduler, every 30 minutes. */
 const DAILY = "30 3 * * *";
 
 export default {

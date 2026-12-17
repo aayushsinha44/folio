@@ -9,7 +9,7 @@ beforeAll(async () => void (client = await createClient()));
 afterEach(() => vi.unstubAllGlobals());
 afterAll(() => client.dispose());
 
-const youtube = { privacy: "unlisted", categoryId: "22", madeForKids: false, notifySubscribers: false };
+const youtube = { privacy: "unlisted", categoryId: "22", madeForKids: false, notifySubscribers: false, short: true };
 const instagram = { caption: "", shareToFeed: true };
 const details = { title: "Morning routine", description: "In 30 seconds", tags: ["morning"], madeWithAi: true };
 
@@ -71,7 +71,7 @@ test("posting now sends it to YouTube and Instagram with every setting, then del
   const started = calls.find(({ url }) => url.includes("/upload/youtube/v3/videos"))!;
   expect(started.url).toContain("notifySubscribers=false");
   expect(JSON.parse(started.body)).toEqual({
-    snippet: { title: "Morning routine", description: "In 30 seconds", tags: ["morning"], categoryId: "22" },
+    snippet: { title: "Morning routine", description: "In 30 seconds\n\n#Shorts", tags: ["morning"], categoryId: "22" },
     status: { privacyStatus: "unlisted", selfDeclaredMadeForKids: false, containsSyntheticMedia: true },
   });
   expect(calls.some(({ url }) => url.includes("thumbnails/set?videoId=yt-video-1"))).toBe(true);
@@ -102,25 +102,25 @@ test("a published post can no longer change", async () => {
 
 test("a scheduled post waits for its time", async () => {
   const at = new Date(Date.now() + 60 * 60 * 1000);
-  at.setUTCMinutes(Math.ceil(at.getUTCMinutes() / 5) * 5 % 60, 0, 0);
+  at.setUTCMinutes(30, 0, 0);
   const { as, id } = await postWithBoth("Meera", { type: "schedule", at: at.toISOString() });
 
   platformsThatWork();
-  await runScheduler(new Date(at.getTime() - 5 * 60 * 1000));
+  await runScheduler(new Date(at.getTime() - 30 * 60 * 1000));
   expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["scheduled", "scheduled"]);
 
   await runScheduler(at);
   expect((await statusesOf(as, id)).map(({ status }) => status)).toEqual(["published", "published"]);
 });
 
-test("a time in the past, or between 5-minute steps, is refused", async () => {
+test("a time in the past, or not on the hour or half hour, is refused", async () => {
   const past = await postWithBoth("Kiran", { type: "schedule", at: new Date(Date.now() - 60_000).toISOString() });
   const odd = new Date(Date.now() + 60 * 60 * 1000);
   odd.setUTCMinutes(7, 0, 0);
   const between = await postWithBoth("Dev", { type: "schedule", at: odd.toISOString() });
 
   expect(await past.response.json()).toEqual({ message: "Choose a time in the future, or Post now." });
-  expect(await between.response.json()).toEqual({ message: "Choose a time in steps of 5 minutes." });
+  expect(await between.response.json()).toEqual({ message: "Choose a time in steps of 30 minutes." });
 });
 
 test("an Instagram video still processing is published on a later run", async () => {
@@ -157,13 +157,11 @@ test("an expired YouTube token is renewed before posting", async () => {
   await client.db.prepare("UPDATE channels SET token_expires_at = 0 WHERE platform = 'youtube'").run();
   let renewed = false;
   platformsThatWork();
-  const real = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input) === "https://oauth2.googleapis.com/token") {
+  fakePlatform({
+    "https://oauth2.googleapis.com/token": () => {
       renewed = true;
-      return Promise.resolve(Response.json({ access_token: "fresh", expires_in: 3600, scope: "" }));
-    }
-    return real(input, init);
+      return Response.json({ access_token: "fresh", expires_in: 3600, scope: "" });
+    },
   });
 
   await runScheduler();
@@ -176,12 +174,7 @@ test("revoked access fails the post, marks the channel, and tells its owner once
   await client.db.prepare("UPDATE channels SET token_expires_at = 0 WHERE platform = 'youtube'").run();
   client.sent.length = 0;
   platformsThatWork();
-  const real = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
-    String(input) === "https://oauth2.googleapis.com/token"
-      ? Promise.resolve(Response.json({ error: "invalid_grant" }, { status: 400 }))
-      : real(input, init),
-  );
+  fakePlatform({ "https://oauth2.googleapis.com/token": () => Response.json({ error: "invalid_grant" }, { status: 400 }) });
 
   await runScheduler();
   const target = (await statusesOf(as, id)).find(({ platform }) => platform === "youtube");
@@ -198,12 +191,12 @@ test("revoked access fails the post, marks the channel, and tells its owner once
 test("the daily check marks a channel whose access was removed", async () => {
   const tara = await client.signUp("Tara");
   await link(tara, "instagram", instagramAnswers());
-  const real = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
-    String(input).startsWith("https://graph.facebook.com/v27.0/me/assigned_instagram_accounts")
-      ? Promise.resolve(Response.json({ error: { message: "Session has expired", code: 190 } }, { status: 400 }))
-      : real(input, init),
-  );
+  // Other tests' YouTube channels are checked too, and still work.
+  fakePlatform({
+    "https://graph.facebook.com/v27.0/me/assigned_instagram_accounts": () =>
+      Response.json({ error: { message: "Session has expired", code: 190 } }, { status: 400 }),
+    "https://oauth2.googleapis.com/token": { access_token: "fresh", expires_in: 3600, scope: "" },
+  });
 
   await (await container()).checkChannels.execute();
   expect(await (await tara("/api/channels")).json()).toMatchObject([{ status: "revoked" }]);

@@ -6,14 +6,14 @@ import { PublishError, type Publisher } from "./ports/publisher";
 import type { DueTarget, TargetRepository } from "./ports/target-repository";
 
 /** How many posts one run starts. A run may last 15 minutes, and a large upload takes a few. */
-const STARTS_PER_RUN = 3;
+const STARTS_PER_RUN = 5;
 /** A run that took a post this long ago and did not finish has stopped. */
 const STUCK_AFTER_MS = 20 * 60 * 1000;
 /** Tries for a post that failed in a way worth trying again, such as the platform being down. */
 const MAX_ATTEMPTS = 3;
 
 /**
- * The scheduler, every 5 minutes: publishes posts that Instagram has finished processing, then starts
+ * The scheduler, every 30 minutes: publishes posts that Instagram has finished processing, then starts
  * the posts that are due. Each channel of a post goes on its own, so one can fail while another works.
  */
 export class PublishDue {

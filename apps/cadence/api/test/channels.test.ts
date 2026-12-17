@@ -93,7 +93,7 @@ test("unlinking takes the channel off posts, and nobody else can unlink it", asy
   const post = {
     title: "Morning", description: "", tags: [], madeWithAi: false, when: { type: "draft" }, videoId: await upload(lena, "video"), thumbnailId: null,
     targets: [
-      { channelId: youtube, platform: "youtube", settings: { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true } },
+      { channelId: youtube, platform: "youtube", settings: { privacy: "public", categoryId: "22", madeForKids: false, notifySubscribers: true, short: true } },
       { channelId: instagram, platform: "instagram", settings: { caption: "", shareToFeed: true } },
     ],
   };

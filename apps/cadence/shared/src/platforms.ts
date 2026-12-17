@@ -26,6 +26,18 @@ export function videoProblem(platform: PlatformId, video: Pick<Media, "size" | "
 export const isShort = ({ durationMs, width, height }: Pick<Media, "durationMs" | "width" | "height">) =>
   durationMs !== null && durationMs <= 180_000 && (width ?? 0) <= (height ?? 0);
 
+const minutesOf = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.round((ms % 60_000) / 1000)).padStart(2, "0")}`;
+
+/** Why YouTube would not make this video a Short, or nothing. */
+export function shortProblem(video: Pick<Media, "durationMs" | "width" | "height">) {
+  if (isShort(video)) return undefined;
+  return `YouTube only makes upright or square videos of up to 3 minutes into Shorts. This one is ${video.width}×${video.height}, ${minutesOf(video.durationMs ?? 0)} long.`;
+}
+
+/** YouTube has no setting for Shorts, so "#Shorts" in the description asks for one, unless the title or description has it. */
+export const withShortsTag = (title: string, description: string) =>
+  /#shorts\b/i.test(`${title} ${description}`) ? description : [description, "#Shorts"].filter(Boolean).join("\n\n");
+
 /** The categories YouTube offers for uploads. "People & Blogs" is its own default. */
 export const youtubeCategories = [
   { value: "1", label: "Film & Animation" },

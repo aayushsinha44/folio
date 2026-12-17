@@ -14,6 +14,8 @@ export const youtubeSettingsSchema = z.object({
   /** Required by YouTube, for children's privacy law. Instagram has no such setting. */
   madeForKids: answer("Say whether the video is made for kids"),
   notifySubscribers: z.boolean(),
+  /** Asks YouTube to show it as a Short: only for upright or square videos of up to 3 minutes. */
+  short: z.boolean(),
 });
 
 export const instagramSettingsSchema = z.object({

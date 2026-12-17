@@ -5,13 +5,16 @@ export type As = Awaited<ReturnType<Awaited<ReturnType<typeof createClient>>["si
 
 type Answers = Record<string, object | ((url: string, init?: RequestInit) => Response)>;
 
-/** Answers the platform's calls whose address starts with a key, as the platform would. */
+/**
+ * Answers the platform's calls whose address starts with a key, as the platform would. Other calls go
+ * to the fake set up before it, and in the end to test/no-network.ts, which refuses them.
+ */
 export function fakePlatform(answers: Answers) {
-  const real = globalThis.fetch;
+  const before = globalThis.fetch;
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     const answer = Object.entries(answers).find(([prefix]) => url.startsWith(prefix))?.[1];
-    if (!answer) return real(input, init);
+    if (!answer) return before(input, init);
     return typeof answer === "function" ? answer(url, init) : Response.json(answer);
   });
 }

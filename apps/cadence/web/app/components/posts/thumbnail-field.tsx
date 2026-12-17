@@ -32,8 +32,8 @@ export function ThumbnailField({ thumbnail, videoRef, hasVideo }: Props) {
       <input type="hidden" name="thumbnailId" value={thumbnail.file?.id ?? ""} />
       <LabelText label="Thumbnail" icon={<ImageIcon />} />
       {thumbnail.file && (
-        <div className="flex items-end gap-3">
-          <img src={thumbnail.file.url} alt="The thumbnail" className="h-40 rounded-lg border border-line object-cover" />
+        <div className="flex flex-wrap items-end gap-3">
+          <img src={thumbnail.file.url} alt="The thumbnail" className="h-40 max-w-full rounded-lg border border-line object-cover" />
           <Button type="button" variant="quiet" size="small" onClick={thumbnail.clear}>
             <X className="size-4" />
             Remove
