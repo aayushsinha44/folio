@@ -1,4 +1,5 @@
-import { Card, Skeleton } from "@foundry/ui";
+import { Card } from "./card";
+import { Skeleton } from "./skeleton";
 
 const ROWS = [1, 2, 3, 4];
 

@@ -24,5 +24,6 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 ## Design
 
 - The post form is a full page, not a modal as Folio's rule asks: going back closes a modal, which would stop an upload in progress.
+- Every click answers at once: another page shows `PageSkeleton` while its data loads (`useOpening` in `routes/app/layout.tsx`), with the loading bar at the top.
 
 - Cadence's brand colours replace the shared ones in `web/app/app.css`. They are also in `root.tsx` and `web/public/icons/icon.svg`.

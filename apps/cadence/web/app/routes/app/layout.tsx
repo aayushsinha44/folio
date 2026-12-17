@@ -1,4 +1,4 @@
-import { SiteHeader, UserMenu } from "@foundry/ui";
+import { PageSkeleton, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
 import { APP_NAME } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
@@ -21,7 +21,7 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
         <UserMenu user={user} />
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        <Outlet />
+        {useOpening() ? <PageSkeleton /> : <Outlet />}
       </main>
     </>
   );
