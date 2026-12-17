@@ -4,7 +4,7 @@ Do these once, by hand, in this order. Everything else is created by Terraform a
 
 | Step | Needed for | Guide |
 |---|---|---|
-| 1. Cloudflare secrets and an R2 key | Deploying at all | [cloudflare.md](cloudflare.md) |
+| 1. Cloudflare secrets | Deploying at all | [cloudflare.md](cloudflare.md) |
 | 2. Google sign-in, with Folio's client | Signing in | [google-login.md](google-login.md) |
 | 3. Sending email from `aayushsinha.me`, shared by every app | Welcome emails | [docs/email.md](../../../docs/email.md) |
 | 4. YouTube, in its own Google project | Posting to YouTube | [youtube.md](youtube.md) |

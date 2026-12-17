@@ -5,7 +5,7 @@ Cadence uploads to YouTube with the YouTube Data API. It needs its own Google pr
 This is free. Two things are worth knowing first:
 
 - **The sign-in screen needs no approval for personal use.** Google shows "Google hasn't verified this app" when you connect your channel, and you click **Advanced → Go to Cadence**. An unverified app is limited to 100 users.
-- **Videos stay private until YouTube audits the project.** YouTube locks every video uploaded from an unaudited project as private, and they cannot be made public later. Apply for the audit in step 5 as soon as the project exists.
+- **Uploads can be public without an audit.** YouTube used to lock videos from unaudited projects as private. Its [video reference](https://developers.google.com/youtube/v3/docs/videos#status.privacyStatus) now says they are not restricted, as of December 2026. The audit in step 5 is only needed for more quota.
 
 ## 1. Create a project
 
@@ -53,16 +53,11 @@ Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publ
 
 Do not leave it in **Testing**. Google then ends the connection to your channel after 7 days, and scheduled posts would fail until you connect again.
 
-## 5. Apply for the YouTube audit
+## 5. Quota, and the audit if you need more
 
-This lets uploads go public. Without it, every upload is locked as private.
+Uploads have their own quota: 100 a day for the project by default, and a custom thumbnail is a separate call. Check the current numbers under [Quotas](https://console.cloud.google.com/apis/api/youtube.googleapis.com/quotas).
 
-1. Open the [YouTube API Services audit form](https://support.google.com/youtube/contact/yt_api_form).
-2. Choose the audit, and give the `cadence` project's number, which is on the console's dashboard.
-3. Describe it as it is: a personal tool that uploads and schedules videos on your own channel, at https://cadence.aayushsinha.me. Its privacy policy will be at https://cadence.aayushsinha.me/privacy.
-4. Answer YouTube's emails. They may ask for a screen recording of connecting a channel and scheduling a post.
-
-Uploads cost quota: 10,000 units a day by default, and one upload has cost 1,600 of them, about 6 a day. Check the current numbers under [Quotas](https://console.cloud.google.com/apis/api/youtube.googleapis.com/quotas). The same form asks for more if you need it.
+For more, fill in the [YouTube API Services audit form](https://support.google.com/youtube/contact/yt_api_form). Describe Cadence as it is: a personal tool that uploads and schedules videos on your own channel, at https://cadence.aayushsinha.me, with its privacy policy at https://cadence.aayushsinha.me/privacy. YouTube may ask for a screen recording of connecting a channel and scheduling a post.
 
 ## 6. Add them to the secret store
 
@@ -77,4 +72,4 @@ In Cloudflare **Secrets Store**:
 
 - **`redirect_uri_mismatch`:** the address does not match exactly. See step 3.
 - **`access_denied` or a blocked app:** the project is still in Testing and your account is not a test user. Publish it, see step 4.
-- **Videos are "Private (locked)":** the audit has not been approved yet, see step 5.
+- **Videos are "Private (locked)":** YouTube has gone back to locking videos from unaudited projects. Apply for the audit in step 5.

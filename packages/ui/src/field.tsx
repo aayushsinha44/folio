@@ -43,6 +43,25 @@ export function TextField({ label, hint, icon, ...props }: ComponentProps<"input
   );
 }
 
+/** Text that can run over several lines, such as a description. Grows with what is typed. */
+export function TextAreaField({ label, hint, icon, ...props }: ComponentProps<"textarea"> & FieldText) {
+  const { describedBy, hintText } = useHint(hint);
+
+  return (
+    <div className="space-y-1.5">
+      <label className="block space-y-1.5">
+        <LabelText label={label} icon={icon} />
+        <textarea
+          className={`${controlClass} field-sizing-content h-auto min-h-24 py-2`}
+          aria-describedby={describedBy}
+          {...props}
+        />
+      </label>
+      {hintText}
+    </div>
+  );
+}
+
 /** A small select without a visible label, for narrowing down a list. Stands out while it is used. */
 export function FilterSelect({
   label,

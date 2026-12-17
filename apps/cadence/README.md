@@ -2,13 +2,14 @@
 
 **Upload a video once, pick a time, and it is posted to YouTube and Instagram for you.**
 
-Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, and its terms and privacy policy. It is a personal project: anyone who wants privacy should run their own copy. Connecting channels, uploading and scheduling come next.
+Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, and drafts: upload a video once with a thumbnail, title, description and tags, then choose YouTube, Instagram or both, each with its own settings. It is a personal project: anyone who wants privacy should run their own copy. Connecting channels, uploading and scheduling come next.
 
 ## How it works
 
 ```
 Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 database
             (app files)             │
+                                    ├──▶ R2 bucket (videos, thumbnails)
                                     └──▶ Cloudflare Email Service
 ```
 
@@ -16,6 +17,7 @@ Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 datab
 |---|---|
 | `api` | API Worker: Hono, Drizzle, D1, Better Auth, React Email |
 | `web` | The app: React, React Router, Tailwind |
+| `shared` | What the API and web share: the platforms, what each takes, and the post's rules |
 | `docs` | One-time setup: Cloudflare, email, Google, YouTube and Instagram |
 
 ## Run locally

@@ -1,7 +1,7 @@
 import { dateRangeSchema, expenseQuerySchema, expenseSchema } from "@folio/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { AppError } from "../../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { BookEnv } from "./app-env";
 
 const validExpense = zValidator("json", expenseSchema);

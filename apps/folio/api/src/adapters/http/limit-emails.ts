@@ -1,5 +1,5 @@
 import { createMiddleware } from "hono/factory";
-import { AppError } from "../../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { AppEnv } from "./app-env";
 
 /** Keeps anyone from using the app to send emails to many strangers. */

@@ -1,5 +1,5 @@
 import type { Book, BookSettings } from "@folio/shared";
-import { AppError } from "../domain/app-error";
+import { AppError } from "@foundry/api";
 import { addMissingPeople } from "./add-missing-people";
 import type { BookRepository } from "./ports/book-repository";
 import type { BudgetRepository } from "./ports/budget-repository";

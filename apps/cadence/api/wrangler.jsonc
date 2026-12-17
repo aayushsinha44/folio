@@ -13,6 +13,8 @@
     "EMAIL_FROM": "hello@aayushsinha.me"
   },
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
+  // Videos and thumbnails, under the user's id.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cadence-media" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "cadence-db", "migrations_dir": "migrations" }
   ],

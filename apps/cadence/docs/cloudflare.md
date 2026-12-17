@@ -11,8 +11,6 @@ Signing in needs nothing new: Cadence uses Folio's `FOLIO_BETTER_AUTH_SECRET`, `
 | Name | Value | Needed for |
 |---|---|---|
 | `CADENCE_TOKEN_KEY` | A random value: `openssl rand -base64 32`. Encrypts the channels' tokens in the database | Connecting channels |
-| `CADENCE_R2_ACCESS_KEY_ID` | From step 2 | Uploading videos |
-| `CADENCE_R2_SECRET_ACCESS_KEY` | From step 2 | Uploading videos |
 | `CADENCE_YOUTUBE_CLIENT_ID` | See [youtube.md](youtube.md) | Posting to YouTube |
 | `CADENCE_YOUTUBE_CLIENT_SECRET` | See [youtube.md](youtube.md) | Posting to YouTube |
 | `CADENCE_INSTAGRAM_APP_ID` | See [instagram.md](instagram.md) | Posting to Instagram |
@@ -20,14 +18,6 @@ Signing in needs nothing new: Cadence uses Folio's `FOLIO_BETTER_AUTH_SECRET`, `
 
 Cloudflare never shows a value again after you save it, so keep a copy in your password manager. Changing `CADENCE_TOKEN_KEY` later disconnects every channel.
 
-## 2. Create a key for the video bucket
+## The video bucket needs no key
 
-Browsers upload videos straight to R2, and Instagram downloads them from it, each with a short-lived signed address. The API signs those addresses with this key.
-
-1. Open **R2 → Manage API tokens** and choose **Create Account API token**.
-2. Name it `cadence-media`.
-3. Permissions: **Object Read & Write**.
-4. Under **Specify bucket(s)**, choose **Apply to specific buckets only** and pick `cadence-media`. Create the token after Terraform has created the bucket.
-5. Create it, and copy the **Access Key ID** and **Secret Access Key** into the two secrets above. They are shown only once.
-
-The token can only reach that one bucket, so it cannot change anything else in the account.
+Videos are sent through the API, in parts of 20 MB, so the API reaches the bucket through its own binding and no R2 API token is needed. Instagram will fetch videos from an address that the API signs itself.

@@ -1,0 +1,73 @@
+import type { InstagramSettings, Post, PostInput, YoutubeSettings } from "@cadence/shared";
+import { and, desc, eq, getTableColumns, or } from "drizzle-orm";
+import type { PostRepository } from "../../application/ports/post-repository";
+import type { Db } from "./db";
+import { posts, postTargets } from "./schema";
+
+type PostRow = typeof posts.$inferSelect;
+type TargetRow = typeof postTargets.$inferSelect;
+
+const settingsOf = (targets: TargetRow[], platform: TargetRow["platform"]) =>
+  targets.find((target) => target.platform === platform)?.settings ?? null;
+
+const toPost = ({ userId, createdAt, updatedAt, ...row }: PostRow, targets: TargetRow[]): Post => ({
+  ...row,
+  createdAt: createdAt.toISOString(),
+  youtube: settingsOf(targets, "youtube") as YoutubeSettings | null,
+  instagram: settingsOf(targets, "instagram") as InstagramSettings | null,
+});
+
+export class DrizzlePostRepository implements PostRepository {
+  constructor(private db: Db) {}
+
+  async list(userId: string) {
+    const [rows, targets] = await Promise.all([
+      this.db.select().from(posts).where(eq(posts.userId, userId)).orderBy(desc(posts.createdAt), posts.id),
+      this.db
+        .select(getTableColumns(postTargets))
+        .from(postTargets)
+        .innerJoin(posts, eq(posts.id, postTargets.postId))
+        .where(eq(posts.userId, userId)),
+    ]);
+    return rows.map((row) => toPost(row, targets.filter((target) => target.postId === row.id)));
+  }
+
+  async find(userId: string, id: string) {
+    const [[row], targets] = await Promise.all([
+      this.db.select().from(posts).where(and(eq(posts.userId, userId), eq(posts.id, id))),
+      this.db.select().from(postTargets).where(eq(postTargets.postId, id)),
+    ]);
+    return row && toPost(row, targets);
+  }
+
+  async save(userId: string, id: string, { youtube, instagram, ...post }: PostInput) {
+    const values = { id, userId, ...post };
+    const targets = Object.entries({ youtube, instagram }).flatMap(([platform, settings]) =>
+      settings
+        ? [{ id: crypto.randomUUID(), postId: id, platform: platform as TargetRow["platform"], settings, status: "draft" as const }]
+        : [],
+    );
+
+    await this.db.batch([
+      this.db.insert(posts).values(values).onConflictDoUpdate({ target: posts.id, set: { ...post, updatedAt: new Date() } }),
+      this.db.delete(postTargets).where(eq(postTargets.postId, id)),
+      ...targets.map((target) => this.db.insert(postTargets).values(target)),
+    ]);
+  }
+
+  async usesMedia(userId: string, mediaId: string) {
+    const [row] = await this.db
+      .select({ id: posts.id })
+      .from(posts)
+      .where(and(eq(posts.userId, userId), or(eq(posts.videoId, mediaId), eq(posts.thumbnailId, mediaId))))
+      .limit(1);
+    return row !== undefined;
+  }
+
+  async delete(id: string) {
+    await this.db.batch([
+      this.db.delete(postTargets).where(eq(postTargets.postId, id)),
+      this.db.delete(posts).where(eq(posts.id, id)),
+    ]);
+  }
+}

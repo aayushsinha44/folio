@@ -1,12 +1,17 @@
-import { ConfirmEmail, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { CalendarClock } from "lucide-react";
-import { change } from "../../lib/api";
+import type { Post } from "@cadence/shared";
+import { buttonClass, ConfirmEmail, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
+import { CalendarClock, Plus } from "lucide-react";
+import { Link } from "react-router";
+import { PostList } from "../../components/posts/post-list";
+import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
 import { getUser } from "../../lib/auth";
 import { useUser } from "../../lib/user";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
+
+export const clientLoader = () => load<Post[]>("/api/posts");
 
 /** PATCH sends a new link to confirm the email. */
 export async function clientAction() {
@@ -15,24 +20,38 @@ export async function clientAction() {
   return error ? { error } : redirectWithFlash("/home", "📬", "Check your inbox");
 }
 
-export default function Home({ actionData }: Route.ComponentProps) {
+export default function Home({ loaderData: posts, actionData }: Route.ComponentProps) {
   const user = useUser();
   const [firstName] = user.name.split(" ");
+  const newPost = (
+    <Link to="/posts/new" className={buttonClass()}>
+      <Plus className="size-4" />
+      New post
+    </Link>
+  );
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Hi {firstName} <Emoji wave>👋</Emoji>
-        </h1>
-        <p className="text-muted">Your scheduled posts will show up here.</p>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Hi {firstName} <Emoji wave>👋</Emoji>
+          </h1>
+          <p className="text-muted">Here are your posts.</p>
+        </div>
+        {posts.length > 0 && newPost}
       </div>
       {!user.emailVerified && <ConfirmEmail why="to make sure it is yours" error={actionData?.error} />}
-      <EmptyState
-        icon={<CalendarClock />}
-        title="Nothing scheduled yet"
-        text="Connecting YouTube and Instagram, and scheduling posts, are on the way."
-      />
+      {posts.length > 0 ? (
+        <PostList posts={posts} />
+      ) : (
+        <EmptyState
+          icon={<CalendarClock />}
+          title="Create your first post"
+          text="Upload a video once, then choose whether it goes to YouTube, Instagram or both."
+          action={newPost}
+        />
+      )}
     </div>
   );
 }

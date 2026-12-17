@@ -17,12 +17,21 @@ importers:
 
   apps/cadence/api:
     dependencies:
+      '@cadence/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@foundry/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@foundry/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
       '@foundry/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@hono/zod-validator':
+        specifier: ^0.9.1
+        version: 0.9.1(hono@5.0.1)(zod@4.6.7)
       better-auth:
         specifier: ^1.7.30
         version: 1.7.30(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261208.1)(kysely@0.29.9))(next@16.5.0(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
@@ -41,6 +50,9 @@ importers:
       react-email:
         specifier: ^6.11.20
         version: 6.11.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@react-email/ui':
         specifier: ^6.11.20
@@ -61,11 +73,27 @@ importers:
         specifier: ^4.173.1
         version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
 
+  apps/cadence/shared:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   apps/cadence/web:
     dependencies:
+      '@cadence/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@foundry/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      '@foundry/validation':
+        specifier: workspace:*
+        version: link:../../../packages/validation
       lucide-react:
         specifier: ^1.90.0
         version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
@@ -109,6 +137,9 @@ importers:
       '@folio/shared':
         specifier: workspace:*
         version: link:../shared
+      '@foundry/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@foundry/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
@@ -161,6 +192,9 @@ importers:
 
   apps/folio/shared:
     dependencies:
+      '@foundry/validation':
+        specifier: workspace:*
+        version: link:../../../packages/validation
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -221,6 +255,16 @@ importers:
         specifier: ^4.173.1
         version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
 
+  packages/api:
+    dependencies:
+      hono:
+        specifier: ^5.0.1
+        version: 5.0.1
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/auth:
     dependencies:
       better-auth:
@@ -280,6 +324,16 @@ importers:
       react-router:
         specifier: ^8.5.4
         version: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/validation:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

@@ -1,3 +1,5 @@
+import { data, redirect } from "react-router";
+
 type Options = { method?: string; body?: object };
 
 const fallback = "Something went wrong. Please try again.";
@@ -10,10 +12,20 @@ export const callApi = (path: string, { method, body }: Options = {}) =>
     body: body && JSON.stringify(body),
   });
 
+export const messageFrom = async (response: Response) =>
+  (await response.json<{ message?: string }>().catch(() => undefined))?.message ?? fallback;
+
+/** Loads data for a page. A failure shows the error page, or the sign-in page if the session is over. */
+export async function load<T>(path: string) {
+  const response = await callApi(path);
+  if (response.status === 401) throw redirect("/sign-in");
+  if (!response.ok) throw data(await messageFrom(response), { status: response.status });
+  return response.json<T>();
+}
+
 /** Makes a change and returns the answer, or a message to show next to the form. */
 export async function change<T>(path: string, options: Options) {
   const response = await callApi(path, options);
-  if (response.ok) return { data: await response.json<T>(), error: undefined };
-  const { message } = await response.json<{ message?: string }>().catch(() => ({ message: undefined }));
-  return { data: undefined, error: message ?? fallback };
+  if (response.ok) return { data: (response.status === 204 ? undefined : await response.json<T>()) as T, error: undefined };
+  return { data: undefined, error: await messageFrom(response) };
 }

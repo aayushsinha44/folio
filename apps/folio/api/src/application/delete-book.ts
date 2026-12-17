@@ -1,4 +1,4 @@
-import { AppError } from "../domain/app-error";
+import { AppError } from "@foundry/api";
 import type { BookRepository, MemberBook } from "./ports/book-repository";
 
 export class DeleteBook {
