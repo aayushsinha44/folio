@@ -157,13 +157,11 @@ test("an expired YouTube token is renewed before posting", async () => {
   await client.db.prepare("UPDATE channels SET token_expires_at = 0 WHERE platform = 'youtube'").run();
   let renewed = false;
   platformsThatWork();
-  const real = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
-    if (String(input) === "https://oauth2.googleapis.com/token") {
+  fakePlatform({
+    "https://oauth2.googleapis.com/token": () => {
       renewed = true;
-      return Promise.resolve(Response.json({ access_token: "fresh", expires_in: 3600, scope: "" }));
-    }
-    return real(input, init);
+      return Response.json({ access_token: "fresh", expires_in: 3600, scope: "" });
+    },
   });
 
   await runScheduler();
@@ -176,12 +174,7 @@ test("revoked access fails the post, marks the channel, and tells its owner once
   await client.db.prepare("UPDATE channels SET token_expires_at = 0 WHERE platform = 'youtube'").run();
   client.sent.length = 0;
   platformsThatWork();
-  const real = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
-    String(input) === "https://oauth2.googleapis.com/token"
-      ? Promise.resolve(Response.json({ error: "invalid_grant" }, { status: 400 }))
-      : real(input, init),
-  );
+  fakePlatform({ "https://oauth2.googleapis.com/token": () => Response.json({ error: "invalid_grant" }, { status: 400 }) });
 
   await runScheduler();
   const target = (await statusesOf(as, id)).find(({ platform }) => platform === "youtube");
@@ -198,12 +191,12 @@ test("revoked access fails the post, marks the channel, and tells its owner once
 test("the daily check marks a channel whose access was removed", async () => {
   const tara = await client.signUp("Tara");
   await link(tara, "instagram", instagramAnswers());
-  const real = globalThis.fetch;
-  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
-    String(input).startsWith("https://graph.facebook.com/v27.0/me/assigned_instagram_accounts")
-      ? Promise.resolve(Response.json({ error: { message: "Session has expired", code: 190 } }, { status: 400 }))
-      : real(input, init),
-  );
+  // Other tests' YouTube channels are checked too, and still work.
+  fakePlatform({
+    "https://graph.facebook.com/v27.0/me/assigned_instagram_accounts": () =>
+      Response.json({ error: { message: "Session has expired", code: 190 } }, { status: 400 }),
+    "https://oauth2.googleapis.com/token": { access_token: "fresh", expires_in: 3600, scope: "" },
+  });
 
   await (await container()).checkChannels.execute();
   expect(await (await tara("/api/channels")).json()).toMatchObject([{ status: "revoked" }]);

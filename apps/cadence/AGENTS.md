@@ -29,6 +29,10 @@ Paths here are from this folder. Cadence is built like Folio: read [Folio's guid
 - YouTube no longer locks uploads from unaudited projects as private, see `docs/youtube.md`.
 - **Instagram links with the Instagram API with Unified Login,** which Meta gives new apps in place of Instagram Login: Facebook Login for Business with the configuration in `INSTAGRAM_CONFIG_ID` (`api/wrangler.jsonc`), which holds the permissions and the redirect URL. It returns a system-user token for the accounts the user shared (`/me/assigned_instagram_accounts`), which publishes to them through `graph.facebook.com`. No Facebook Page is needed. The Meta app stays in development mode, for Instagram accounts added as testers.
 
+## Tests
+
+- Tests never reach the internet: `api/test/no-network.ts` refuses any call that is not to this machine. Fake each platform's answers with `fakePlatform` in `api/test/link.ts`. Credentials in tests are made up, in `api/test/client.ts`.
+
 ## Design
 
 - The post form is a full page, not a modal as Folio's rule asks: going back closes a modal, which would stop an upload in progress.
