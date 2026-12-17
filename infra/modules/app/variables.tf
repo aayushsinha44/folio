@@ -13,3 +13,12 @@ variable "databases" {
   type        = map(string)
   default     = {}
 }
+
+variable "buckets" {
+  description = "The app's R2 buckets, by name. Browsers on upload_origins may upload to them."
+  type = map(object({
+    location       = string
+    upload_origins = optional(list(string), [])
+  }))
+  default = {}
+}
