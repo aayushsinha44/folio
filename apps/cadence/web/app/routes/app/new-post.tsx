@@ -1,4 +1,4 @@
-import { redirectWithFlash } from "@foundry/ui";
+import { BackLink, redirectWithFlash } from "@foundry/ui";
 import { PostForm } from "../../components/posts/post-form";
 import { change } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
@@ -18,7 +18,8 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 export default function NewPost({ actionData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div>
+      <div className="space-y-3">
+        <BackLink to="/home" label="Back to posts" />
         <h1 className="text-2xl font-semibold tracking-tight">New post</h1>
         <p className="text-muted">Upload the video once, then choose where it goes.</p>
       </div>

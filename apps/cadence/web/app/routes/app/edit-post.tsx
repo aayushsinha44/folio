@@ -1,5 +1,5 @@
 import type { PostWithVideo } from "@cadence/shared";
-import { ConfirmButton, redirectWithFlash } from "@foundry/ui";
+import { BackLink, ConfirmButton, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form } from "react-router";
 import { PostForm } from "../../components/posts/post-form";
@@ -30,6 +30,7 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
 export default function EditPost({ loaderData: post, actionData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      <BackLink to="/home" label="Back to posts" />
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{post.title}</h1>

@@ -2,6 +2,7 @@ export * from "./alert";
 export * from "./auth-form";
 export * from "./auth-page";
 export * from "./avatar";
+export * from "./back-link";
 export * from "./button";
 export * from "./card";
 export * from "./charts/bar-list";
