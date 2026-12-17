@@ -44,4 +44,5 @@ export * from "./theme-toggle";
 export * from "./toast";
 export * from "./use-opening";
 export * from "./user-menu";
+export * from "./video-player";
 export * from "./with-params";

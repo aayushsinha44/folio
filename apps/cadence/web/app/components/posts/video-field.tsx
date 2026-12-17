@@ -1,7 +1,7 @@
 import { type Media, videoTypes } from "@cadence/shared";
-import { Alert, Button, FileField } from "@foundry/ui";
+import { Alert, Button, FileField, VideoPlayer } from "@foundry/ui";
 import { Clapperboard, X } from "lucide-react";
-import type { Ref } from "react";
+import type { RefObject } from "react";
 import { readVideo } from "../../lib/media";
 import { upload } from "../../lib/upload";
 import type { useFile } from "../../lib/use-file";
@@ -9,7 +9,7 @@ import { UploadProgress } from "./upload-progress";
 
 export type VideoFile = Pick<Media, "id" | "size" | "durationMs" | "width" | "height"> & { url: string };
 
-type Props = { video: ReturnType<typeof useFile<VideoFile>>; videoRef: Ref<HTMLVideoElement> };
+type Props = { video: ReturnType<typeof useFile<VideoFile>>; videoRef: RefObject<HTMLVideoElement | null> };
 
 const minutes = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.round((ms % 60_000) / 1000)).padStart(2, "0")}`;
 
@@ -28,7 +28,7 @@ export function VideoField({ video, videoRef }: Props) {
       <input type="hidden" name="videoId" value={video.file?.id ?? ""} />
       {video.file && video.progress === null ? (
         <div className="space-y-2">
-          <video ref={videoRef} src={video.file.url} controls playsInline className="max-h-96 w-full rounded-lg bg-black" />
+          <VideoPlayer src={video.file.url} width={video.file.width ?? 9} height={video.file.height ?? 16} videoRef={videoRef} />
           <div className="flex items-center justify-between gap-2 text-xs text-muted">
             <span className="tabular-nums">
               {video.file.width}×{video.file.height}, {minutes(video.file.durationMs ?? 0)},{" "}
