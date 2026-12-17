@@ -6,7 +6,7 @@ Do these once, by hand, in this order. Everything else is created by Terraform a
 |---|---|---|
 | 1. Cloudflare secrets and an R2 key | Deploying at all | [cloudflare.md](cloudflare.md) |
 | 2. Google sign-in, with Folio's client | Signing in | [google-login.md](google-login.md) |
-| 3. Sending email from `cadence.aayushsinha.me` | Welcome emails | [email.md](email.md) |
+| 3. Sending email from `aayushsinha.me`, shared by every app | Welcome emails | [docs/email.md](../../../docs/email.md) |
 | 4. YouTube, in its own Google project | Posting to YouTube | [youtube.md](youtube.md) |
 | 5. Instagram, with a Meta app | Posting to Instagram | [instagram.md](instagram.md) |
 
