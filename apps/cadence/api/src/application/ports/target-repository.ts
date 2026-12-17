@@ -18,15 +18,24 @@ export type TargetChanges = Partial<{
   error: string | null;
 }>;
 
-/** What the scheduler reads and changes. Every post is anyone's here, as it runs without a user. */
+/** What publishing reads and changes. Every post is anyone's here, as it runs without a user. */
 export interface TargetRepository {
-  /** Takes up to `limit` targets that are due, marking them `posting`, so that no other run takes them. */
-  claimDue(now: Date, limit: number): Promise<DueTarget[]>;
-  /** Targets still processing on their platform. */
-  processing(limit: number): Promise<DueTarget[]>;
+  /**
+   * Takes the target if it is still scheduled and due, marking it `posting`, so that a second message for
+   * it does nothing. Undefined if it was taken, changed, or is not due yet.
+   */
+  claim(id: string, now: Date): Promise<DueTarget | undefined>;
+  /** The target, if it is still processing on its platform. */
+  findProcessing(id: string): Promise<DueTarget | undefined>;
+  /** Scheduled targets due by `until`, with when, for the cron to send to the queue. */
+  dueBy(until: Date): Promise<{ id: string; publishAt: Date }[]>;
+  /** Targets processing that nothing has looked at since `before`, as a check may have been lost. */
+  staleProcessing(before: Date): Promise<string[]>;
   update(id: string, changes: TargetChanges): Promise<void>;
   /** Whether the post went out on every channel it was for. */
   allPublished(postId: string): Promise<boolean>;
-  /** Fails targets whose run stopped while posting before `startedBefore`, as trying again could post twice. */
-  failStuck(startedBefore: Date, error: string): Promise<void>;
+  /** Targets still posting since before `startedBefore`: their run stopped half-way. */
+  stuckPosting(startedBefore: Date): Promise<string[]>;
+  /** Fails the target if it is still posting since before `startedBefore`. True if it did. */
+  failIfStuck(id: string, startedBefore: Date, error: string): Promise<boolean>;
 }

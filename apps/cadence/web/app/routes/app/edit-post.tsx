@@ -1,4 +1,4 @@
-import { type Channel, isLocked, type PostWithVideo, SCHEDULE_STEP_MINUTES } from "@cadence/shared";
+import { type Channel, isLocked, type PostWithVideo } from "@cadence/shared";
 import { BackLink, ConfirmButton, redirectWithFlash } from "@foundry/ui";
 import { Trash2 } from "lucide-react";
 import { Form } from "react-router";
@@ -23,7 +23,7 @@ export async function clientAction({ request, params }: Route.ClientActionArgs) 
 
   if (request.method === "PATCH") {
     const { error } = await change(`${path}/retry`, { body: {} });
-    return error ? { error } : redirectWithFlash(path.replace("/api", ""), "🔁", `It goes out again within ${SCHEDULE_STEP_MINUTES} minutes`);
+    return error ? { error } : redirectWithFlash(path.replace("/api", ""), "🔁", "It goes out again within a minute");
   }
 
   if (request.method === "DELETE") {

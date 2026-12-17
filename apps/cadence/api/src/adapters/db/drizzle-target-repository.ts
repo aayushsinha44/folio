@@ -29,26 +29,39 @@ const toDue = ({ title, description, tags, madeWithAi, videoId, thumbnailId, ...
 export class DrizzleTargetRepository implements TargetRepository {
   constructor(private db: Db) {}
 
-  async claimDue(now: Date, limit: number) {
-    const candidates = await selectDue(this.db)
-      .where(and(eq(postTargets.status, "scheduled"), lte(posts.publishAt, now)))
-      .orderBy(asc(posts.publishAt))
-      .limit(limit);
-    if (candidates.length === 0) return [];
-
-    // Only the targets still scheduled are taken, so two runs never post the same one.
-    const claimed = await this.db
+  async claim(id: string, now: Date) {
+    const due = this.db.select({ id: posts.id }).from(posts).where(lte(posts.publishAt, now));
+    const [claimed] = await this.db
       .update(postTargets)
       .set({ status: "posting", startedAt: now, updatedAt: now })
-      .where(and(inArray(postTargets.id, candidates.map(({ id }) => id)), eq(postTargets.status, "scheduled")))
+      .where(and(eq(postTargets.id, id), eq(postTargets.status, "scheduled"), inArray(postTargets.postId, due)))
       .returning({ id: postTargets.id });
-    const ids = new Set(claimed.map(({ id }) => id));
-    return candidates.filter(({ id }) => ids.has(id)).map(toDue);
+    if (!claimed) return undefined;
+    const [row] = await selectDue(this.db).where(eq(postTargets.id, id));
+    return row && toDue(row);
   }
 
-  async processing(limit: number) {
-    const rows = await selectDue(this.db).where(eq(postTargets.status, "processing")).limit(limit);
-    return rows.map(toDue);
+  async findProcessing(id: string) {
+    const [row] = await selectDue(this.db).where(and(eq(postTargets.id, id), eq(postTargets.status, "processing")));
+    return row && toDue(row);
+  }
+
+  async dueBy(until: Date) {
+    const rows = await this.db
+      .select({ id: postTargets.id, publishAt: posts.publishAt })
+      .from(postTargets)
+      .innerJoin(posts, eq(posts.id, postTargets.postId))
+      .where(and(eq(postTargets.status, "scheduled"), lte(posts.publishAt, until)))
+      .orderBy(asc(posts.publishAt));
+    return rows.flatMap(({ id, publishAt }) => (publishAt ? [{ id, publishAt }] : []));
+  }
+
+  async staleProcessing(before: Date) {
+    const rows = await this.db
+      .select({ id: postTargets.id })
+      .from(postTargets)
+      .where(and(eq(postTargets.status, "processing"), lt(postTargets.updatedAt, before)));
+    return rows.map(({ id }) => id);
   }
 
   async update(id: string, changes: TargetChanges) {
@@ -60,10 +73,20 @@ export class DrizzleTargetRepository implements TargetRepository {
     return rows.length > 0 && rows.every(({ status }) => status === "published");
   }
 
-  async failStuck(startedBefore: Date, error: string) {
-    await this.db
+  async stuckPosting(startedBefore: Date) {
+    const rows = await this.db
+      .select({ id: postTargets.id })
+      .from(postTargets)
+      .where(and(eq(postTargets.status, "posting"), lt(postTargets.startedAt, startedBefore)));
+    return rows.map(({ id }) => id);
+  }
+
+  async failIfStuck(id: string, startedBefore: Date, error: string) {
+    const failed = await this.db
       .update(postTargets)
       .set({ status: "failed", error, updatedAt: new Date() })
-      .where(and(eq(postTargets.status, "posting"), lt(postTargets.startedAt, startedBefore)));
+      .where(and(eq(postTargets.id, id), eq(postTargets.status, "posting"), lt(postTargets.startedAt, startedBefore)))
+      .returning({ id: postTargets.id });
+    return failed.length > 0;
   }
 }

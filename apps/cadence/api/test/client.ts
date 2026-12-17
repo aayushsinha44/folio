@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import { app } from "../src/app";
+import type { PublishMessage } from "../src/application/ports/publish-queue";
 
 const origin = "http://localhost";
 const secret = (value: string) => ({ get: async () => value });
@@ -9,6 +10,8 @@ const secret = (value: string) => ({ get: async () => value });
 /** Calls the API against an empty, migrated database. Nothing is saved to disk. */
 export async function createClient() {
   const sent: { to: string; subject: string; html: string; text: string }[] = [];
+  /** What was sent to the publish queue, and when Cloudflare would deliver it. Tests deliver it themselves. */
+  const queued: { body: PublishMessage; deliverAt: number }[] = [];
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = {
     ...platform.env,
@@ -21,6 +24,10 @@ export async function createClient() {
     INSTAGRAM_APP_ID: secret("test-instagram-app-id"),
     INSTAGRAM_APP_SECRET: secret("test-instagram-app-secret"),
     EMAIL: { send: async (email: (typeof sent)[number]) => void sent.push(email) },
+    PUBLISH: {
+      send: async (body: PublishMessage, options?: { delaySeconds?: number }) =>
+        void queued.push({ body, deliverAt: Date.now() + (options?.delaySeconds ?? 0) * 1000 }),
+    },
   } as unknown as Env;
 
   for (const file of readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort()) {
@@ -77,7 +84,7 @@ export async function createClient() {
       request(path, { ...options, cookie: [session, cookie].filter(Boolean).join("; ") });
   };
 
-  return { request, signUp, signInWithGoogle, sent, env, db: env.DB, dispose: platform.dispose };
+  return { request, signUp, signInWithGoogle, sent, queued, env, db: env.DB, dispose: platform.dispose };
 }
 
 /** The cookies a browser would send back after this response. */

@@ -2,7 +2,7 @@
 
 **Upload a video once, pick a time, and it is posted to YouTube and Instagram for you.**
 
-Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, linking YouTube channels and Instagram accounts, and posts: upload a video once with a thumbnail, title, description and tags, choose which channels it goes to, each with its own settings, and post it now or at a time. A scheduler every 30 minutes posts it, shows each channel's live link, and deletes the video from storage once it is out everywhere. It is a personal project: anyone who wants privacy should run their own copy.
+Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://cadence.aayushsinha.me). So far it has the landing page, sign-in with Google or an email and password, a welcome email, its terms and privacy policy, linking YouTube channels and Instagram accounts, and posts: upload a video once with a thumbnail, title, description and tags, choose which channels it goes to, each with its own settings, and post it now or at a time. It goes out through a queue within seconds of its time, shows each channel's live link, and deletes the video from storage once it is out everywhere. It is a personal project: anyone who wants privacy should run their own copy.
 
 ## How it works
 
@@ -10,7 +10,7 @@ Cadence schedules Reels and Shorts. It runs at [cadence.aayushsinha.me](https://
 Browser ──▶ web Worker ──/api/*──▶ API Worker ──▶ D1 database
             (app files)             │
                                     ├──▶ R2 bucket (videos until posted, thumbnails)
-                                    ├──▶ YouTube and Instagram (scheduler, every 30 minutes)
+                                    ├──▶ Queue ──▶ YouTube and Instagram (a cron every 30 minutes queues what is due)
                                     └──▶ Cloudflare Email Service
 ```
 
