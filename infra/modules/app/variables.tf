@@ -28,3 +28,9 @@ variable "queues" {
   type        = set(string)
   default     = []
 }
+
+variable "kv_namespaces" {
+  description = "The app's Workers KV namespaces, by name. Start each with the app's name."
+  type        = set(string)
+  default     = []
+}

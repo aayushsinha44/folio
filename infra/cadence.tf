@@ -9,6 +9,9 @@ module "cadence" {
   # The second keeps messages that failed every try, to look at.
   queues = ["cadence-publish", "cadence-publish-failed"]
 
+  # Sign-in for MCP clients, such as AI agents: their registrations, grants and tokens.
+  kv_namespaces = ["cadence-oauth"]
+
   # Videos waiting to be posted.
   buckets = {
     "cadence-media" = {
@@ -16,4 +19,9 @@ module "cadence" {
       upload_origins = ["https://cadence.aayushsinha.me", "http://localhost:5174"]
     }
   }
+}
+
+# Put in apps/cadence/api/wrangler.jsonc, under kv_namespaces.
+output "cadence_kv_namespace_ids" {
+  value = module.cadence.kv_namespace_ids
 }
