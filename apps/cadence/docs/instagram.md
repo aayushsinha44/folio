@@ -56,9 +56,11 @@ In Cloudflare **Secrets Store**:
 ## Good to know
 
 - Connecting gives a token that lasts 60 days. Cadence renews it by itself while it is used.
-- Instagram downloads each video from a signed R2 address when it is posted, then takes a few minutes to process it.
-- Instagram limits how many posts an app can publish for an account each day. Cadence shows the error if a post goes over it.
-- Reels must be MP4 or MOV, in H.264, and vertical (9:16) works best.
+- Instagram downloads each video from a short-lived address that Cadence signs when it is posted, then takes a few minutes to process it.
+- An account can publish 100 posts through the API in any 24 hours. Cadence shows the error if a post goes over it.
+- Reels must be MP4 or MOV (H.264 or HEVC), from 3 seconds to 15 minutes, and 300 MB at most. Vertical (9:16) works best. Cadence turns Instagram off for a video outside these limits.
+- The cover is the post's thumbnail, sent as a JPEG of 8 MB at most. Without one, Instagram uses the first frame.
+- "Made or changed with AI" is sent as Instagram's AI label (`is_ai_generated`). Instagram has no setting for content made for kids.
 
 ## If something goes wrong
 
