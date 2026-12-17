@@ -1,13 +1,12 @@
 import type { Channel, Post, PostPage } from "@cadence/shared";
-import { buttonClass, Card } from "@foundry/ui";
+import { buttonClass } from "@foundry/ui";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, Outlet, type ShouldRevalidateFunction, useSearchParams } from "react-router";
 import { MonthGrid } from "../../components/calendar/month-grid";
-import { PostTile } from "../../components/posts/post-tile";
 import { load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
-import { addMonths, dayKey, monthKey, monthOf, weeksOf } from "../../lib/calendar";
+import { addMonths, monthKey, monthOf, weeksOf } from "../../lib/calendar";
+import { postsByDay } from "../../lib/posts-by-day";
 import type { Route } from "./+types/calendar";
 
 export const meta: Route.MetaFunction = () => titleOf("Calendar");
@@ -22,22 +21,15 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   return { posts, channels };
 }
 
-/** What went out and what is going out, by day. Drafts have no day, so they are only on the Posts page. */
-export default function Calendar({ loaderData: { posts, channels } }: Route.ComponentProps) {
+/** A day's pop-up takes its posts from here, so opening one loads nothing. A new month or a change loads again. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, formMethod }) =>
+  formMethod !== undefined || currentUrl.searchParams.get("month") !== nextUrl.searchParams.get("month");
+
+/** What went out and what is going out, by day. A day opens its posts over the month. Drafts have no day. */
+export default function Calendar({ loaderData: { posts } }: Route.ComponentProps) {
   const [params] = useSearchParams();
   const month = monthOf(params.get("month"));
-  const days = weeksOf(month);
-  const [selected, setSelected] = useState(() => (monthKey(new Date()) === monthKey(month) ? dayKey(new Date()) : dayKey(month)));
-
-  const postsByDay = new Map<string, Post[]>();
-  for (const post of posts) {
-    if (!post.publishAt) continue;
-    const key = dayKey(new Date(post.publishAt));
-    postsByDay.set(key, [...(postsByDay.get(key) ?? []), post]);
-  }
-  const chosen = (postsByDay.get(selected) ?? []).sort((a, b) => (a.publishAt ?? "").localeCompare(b.publishAt ?? ""));
   const monthName = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(month);
-  const dayName = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${selected}T12:00`));
   const iconButton = buttonClass({ variant: "secondary", size: "icon" });
 
   return (
@@ -56,28 +48,13 @@ export default function Calendar({ loaderData: { posts, channels } }: Route.Comp
           </Link>
         </div>
       </div>
-      <MonthGrid key={monthKey(month)} days={days} month={month} postsByDay={postsByDay} selected={selected} onSelect={setSelected} />
+      <MonthGrid days={weeksOf(month)} month={month} postsByDay={postsByDay(posts)} />
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <span className="flex items-center gap-1.5"><span className="h-3 w-2 rounded-xs border border-line bg-subtle" /> Posted</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-2 rounded-xs border-2 border-dashed border-brand" /> Going out</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-2 rounded-xs border-2 border-danger" /> A channel failed</span>
       </p>
-      <section className="space-y-3">
-        <h2 className="font-semibold">{dayName}</h2>
-        {chosen.length > 0 ? (
-          <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-5">
-            {chosen.map((post) => (
-              <li key={post.id}>
-                <PostTile post={post} channels={channels} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Card>
-            <p className="text-center text-sm text-muted">Nothing went out or is going out this day.</p>
-          </Card>
-        )}
-      </section>
+      <Outlet />
     </div>
   );
 }

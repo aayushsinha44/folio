@@ -16,11 +16,12 @@ export function choiceOf(post?: Pick<Post, "publishAt" | "targets">): Choice {
   return !failed && new Date(post.publishAt) > new Date() ? "schedule" : "now";
 }
 
-type Props = { post?: Pick<Post, "publishAt" | "targets">; choice: Choice; onChoose: (choice: Choice) => void };
+/** `at` is the time a schedule starts at, such as the day chosen in the calendar. */
+type Props = { post?: Pick<Post, "publishAt" | "targets">; at?: Date; choice: Choice; onChoose: (choice: Choice) => void };
 
 /** When the post goes out. A scheduled time is in the person's timezone, in 5-minute steps. */
-export function WhenField({ post, choice, onChoose: setChoice }: Props) {
-  const scheduled = post?.publishAt && new Date(post.publishAt) > new Date() ? new Date(post.publishAt) : nextSlot();
+export function WhenField({ post, at, choice, onChoose: setChoice }: Props) {
+  const scheduled = post?.publishAt && new Date(post.publishAt) > new Date() ? new Date(post.publishAt) : (at ?? nextSlot());
 
   return (
     <fieldset className="space-y-3">

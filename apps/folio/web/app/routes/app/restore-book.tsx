@@ -1,6 +1,5 @@
 import { type Book, bookSettingsSchema, check } from "@folio/shared";
-import { redirectWithFlash } from "@foundry/ui";
-import { ModalPage } from "../../components/modal-page";
+import { ModalPage, redirectWithFlash } from "@foundry/ui";
 import { SettingsFileForm } from "../../components/transfer/settings-file-form";
 import { change, send } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";

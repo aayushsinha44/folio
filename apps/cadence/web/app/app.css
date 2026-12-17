@@ -8,14 +8,4 @@
   --color-brand-strong: #115e59;
   --color-brand-ink: light-dark(#0f766e, #5eead4);
   --color-brand-soft: light-dark(#f0fdfa, #12302d);
-
-  /* Each platform's own colour, for its logo, its buttons and its badges. Text on -strong is white. */
-  --color-youtube: #ff0000;
-  --color-youtube-strong: #cc0000;
-  --color-youtube-ink: light-dark(#cc0000, #ff8a8a);
-  --color-youtube-soft: light-dark(#fff1f1, #3a1414);
-  --color-instagram: #e1306c;
-  --color-instagram-strong: #c13584;
-  --color-instagram-ink: light-dark(#c13584, #f9a8d4);
-  --color-instagram-soft: light-dark(#fdf0f6, #3a1428);
 }

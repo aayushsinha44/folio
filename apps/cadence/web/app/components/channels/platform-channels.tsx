@@ -1,9 +1,8 @@
 import { type Channel, type PlatformId, platforms } from "@cadence/shared";
-import { Card, Chip, ConfirmButton } from "@foundry/ui";
+import { buttonClass, Card, Chip, ConfirmButton } from "@foundry/ui";
 import { Link2, RefreshCw, Unlink } from "lucide-react";
 import { Form } from "react-router";
 import { PlatformLogo } from "../platforms/platform-logo";
-import { platformStyle } from "../platforms/platform-style";
 import { ChannelLabel } from "./channel-label";
 
 const what: Record<PlatformId, string> = {
@@ -18,15 +17,13 @@ const what: Record<PlatformId, string> = {
 export function PlatformChannels({ platform, channels }: { platform: PlatformId; channels: Channel[] }) {
   const { name } = platforms[platform];
   const connect = `/api/channels/${platform}/connect`;
-  const button = `inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${platformStyle[platform].button}`;
+  const button = buttonClass({ variant: "secondary", size: "small" });
 
   return (
     <Card flush>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className={`rounded-xl p-2 ${platformStyle[platform].soft}`}>
-            <PlatformLogo platform={platform} className="size-6" />
-          </span>
+          <PlatformLogo platform={platform} className="size-9" />
           <div className="min-w-0">
             <h2 className="font-semibold">{name}</h2>
             <p className="text-xs text-pretty text-muted">{what[platform]}</p>
@@ -34,7 +31,7 @@ export function PlatformChannels({ platform, channels }: { platform: PlatformId;
         </div>
         <a href={connect} className={button}>
           <Link2 className="size-4" />
-          Link
+          Link<span className="max-sm:sr-only"> {name}</span>
         </a>
       </div>
       {channels.length > 0 ? (
@@ -62,7 +59,7 @@ export function PlatformChannels({ platform, channels }: { platform: PlatformId;
               {channel.status === "revoked" && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Chip tone="danger">Needs linking again</Chip>
-                  <a href={connect} className={button}>
+                  <a href={connect} className={buttonClass({ size: "small" })}>
                     <RefreshCw className="size-4" />
                     Link again
                   </a>

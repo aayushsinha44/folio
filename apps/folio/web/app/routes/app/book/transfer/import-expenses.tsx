@@ -1,6 +1,5 @@
 import type { ImportResult } from "@folio/shared";
-import { redirectWithFlash } from "@foundry/ui";
-import { ModalPage } from "../../../../components/modal-page";
+import { ModalPage, redirectWithFlash } from "@foundry/ui";
 import { ExpenseImportForm } from "../../../../components/transfer/expense-import-form";
 import { change } from "../../../../lib/api";
 import { useBook } from "../../../../lib/book";
