@@ -3,6 +3,7 @@ import { CloudflareEmailSender } from "@foundry/email";
 import { createAuth } from "./adapters/auth/auth";
 import { AesTokenCipher } from "./adapters/crypto/aes-token-cipher";
 import { HmacMediaLinks } from "./adapters/crypto/hmac-media-links";
+import { HmacUploadLinks } from "./adapters/crypto/hmac-upload-links";
 import { createDb } from "./adapters/db/db";
 import { DrizzleChannelRepository } from "./adapters/db/drizzle-channel-repository";
 import { DrizzleMediaRepository } from "./adapters/db/drizzle-media-repository";
@@ -59,6 +60,7 @@ export async function createContainer(env: Env, origin: string) {
   const tokenKey = env.TOKEN_KEY.get();
   const cipher = new AesTokenCipher(tokenKey);
   const mediaLinks = new HmacMediaLinks(tokenKey, env.APP_URL);
+  const uploadLinks = new HmacUploadLinks(tokenKey, env.APP_URL);
   const tokens = new AccessTokens(providers, channels, cipher, async (channel) => {
     const email = await channelRevokedEmail({ appUrl: env.APP_URL, channel: channel.name, platform: platforms[channel.platform].name });
     await emails.send(channel.ownerEmail, email).catch(console.error);
@@ -88,6 +90,7 @@ export async function createContainer(env: Env, origin: string) {
     linkChannel: new LinkChannel(providers, channels, cipher),
     listPosts: new ListPosts(posts),
     mediaLinks,
+    uploadLinks,
     publishTarget: new PublishTarget(targets, media, tokens, publishers, deleteMedia, queue),
     enqueueDue: new EnqueueDue(targets, queue),
     checkChannels: new CheckChannels(channels, tokens),

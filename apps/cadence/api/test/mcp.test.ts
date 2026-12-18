@@ -86,6 +86,40 @@ test("an agent sees only its own person's channels and posts", async () => {
   expect((await ravi(`/api/posts/${id}`)).status).toBe(200);
 });
 
+const pathOf = (url: string) => {
+  const { pathname, search } = new URL(url);
+  return `${pathname}${search}`;
+};
+
+test("an agent sends a video in signed parts, which need no sign-in, and posts it", async () => {
+  const bytes = new Uint8Array([9, 8, 7, 6]);
+  const started = await agent<{ id: string; parts: { partNumber: number; url: string }[] }>("start_upload", {
+    kind: "video",
+    contentType: "video/mp4",
+    size: bytes.length,
+  });
+  expect(started.error).toBe(false);
+  const { id, parts: [first] } = started.body;
+
+  // Part 2's address does not take part 1's bytes, and a download link is no upload link.
+  const other = pathOf(first!.url).replace("/parts/1?", "/parts/2?");
+  expect((await client.request(other, { method: "PUT", body: bytes, headers: { "Content-Type": "application/octet-stream" } })).status).toBe(404);
+
+  const sent = await client.request(pathOf(first!.url), { method: "PUT", body: bytes, headers: { "Content-Type": "application/octet-stream" } });
+  expect(sent.status).toBe(200);
+  const part = await sent.json<{ partNumber: number; etag: string }>();
+  expect(part).toMatchObject({ partNumber: 1 });
+
+  expect((await agent("finish_upload", { id, parts: [part], video: { durationSeconds: 30, width: 1080, height: 1920 } })).error).toBe(false);
+  const created = await agent<Post>("create_post", {
+    videoId: id,
+    ...details,
+    targets: [{ channelId: channels.youtube, platform: "youtube", settings: youtube }],
+  });
+  expect(created.error).toBe(false);
+  expect(created.body.title).toBe(details.title);
+});
+
 test("an address that does not say its size is refused", async () => {
   fakePlatform({ "https://videos.example/live": () => new Response(new ReadableStream({ start: (c) => c.close() })) });
   const answer = await agent("create_post", {
