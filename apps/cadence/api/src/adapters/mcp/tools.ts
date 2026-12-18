@@ -1,4 +1,5 @@
-import { type PostInput, type PostWithVideo, postQuerySchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { finishUploadSchema, type PostInput, type PostWithVideo, postQuerySchema, newUploadSchema, targetSchema, type When, whenSchema } from "@cadence/shared";
+import { AppError } from "@foundry/api";
 import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -23,6 +24,36 @@ const inputOf = (post: PostWithVideo): PostInput => ({
 });
 
 const id = z.object({ id: z.string().describe("The post's id, from list_posts.") });
+
+/** A video's length and size, as an agent tells them: the Worker cannot play the file. */
+const videoSize = {
+  durationSeconds: z.number().positive(),
+  width: z.int().positive(),
+  height: z.int().positive(),
+};
+
+/**
+ * The post's files: those uploaded with start_upload and finish_upload, or those fetched from a public
+ * address, which go through the same steps as an upload.
+ */
+async function filesOf(
+  container: Container,
+  userId: string,
+  { videoId, videoUrl, video, thumbnailId, thumbnailUrl }: { videoId?: string; videoUrl?: string; video?: { durationSeconds: number; width: number; height: number }; thumbnailId?: string; thumbnailUrl?: string },
+) {
+  const { importMedia } = container;
+  let uploaded = videoId;
+  if (!uploaded && videoUrl) {
+    if (!video) throw new AppError("invalid", "Give the video's length and size, as width, height and durationSeconds.");
+    const info = { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height };
+    uploaded = await importMedia.execute(userId, { url: videoUrl, kind: "video", video: info });
+  }
+  if (!uploaded) throw new AppError("invalid", "Give the video's id from finish_upload, or its public address in videoUrl.");
+
+  let thumbnail = thumbnailId;
+  if (!thumbnail && thumbnailUrl) thumbnail = await importMedia.execute(userId, { url: thumbnailUrl, kind: "image" });
+  return { videoId: uploaded, thumbnailId: thumbnail ?? null };
+}
 
 const details = {
   title: z.string().describe("YouTube's title, up to 100 characters."),
@@ -73,30 +104,75 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
   );
 
   server.registerTool(
+    "start_upload",
+    {
+      description:
+        "Starts sending a file: a video (MP4 or MOV, up to 1 GB) or a JPEG image (up to 8 MB). Returns the file's id and one address per part of 20 MB. Send each part with a PUT of its bytes, as application/octet-stream, to its address: the answer gives its partNumber and etag. Then call finish_upload. The addresses last 6 hours and need no sign-in.",
+      inputSchema: z.object({
+        kind: z.enum(["video", "image"]),
+        contentType: z.string().describe("video/mp4 or video/quicktime for a video, image/jpeg for an image."),
+        size: z.number().int().positive().describe("The file's size in bytes."),
+      }),
+    },
+    (input) =>
+      answer(async () => {
+        const upload = newUploadSchema.safeParse(input);
+        if (!upload.success) throw new AppError("invalid", upload.error.issues[0]!.message);
+
+        const container = await app();
+        const { id, partBytes } = await container.startUpload.execute(userId, upload.data);
+        const parts = await Promise.all(
+          Array.from({ length: Math.ceil(upload.data.size / partBytes) }, async (_, index) => ({
+            partNumber: index + 1,
+            url: await container.uploadLinks.sign(id, index + 1),
+          })),
+        );
+        return { id, partBytes, parts };
+      }),
+  );
+
+  server.registerTool(
+    "finish_upload",
+    {
+      description:
+        "Joins the parts of a file sent with start_upload, once every part is sent. Give each part's partNumber and etag, as the answers gave them. A video needs its length and size, as Cadence cannot play it.",
+      inputSchema: z.object({
+        id: z.string().describe("The file's id, from start_upload."),
+        parts: finishUploadSchema.shape.parts,
+        video: z.object(videoSize).optional(),
+      }),
+    },
+    ({ id, parts, video }) =>
+      answer(async () => {
+        const container = await app();
+        await container.finishUpload.execute(userId, id, {
+          parts,
+          video: video && { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height },
+        });
+        return { id };
+      }),
+  );
+
+  server.registerTool(
     "create_post",
     {
       description:
-        "Makes a post from a video at a public https address, which Cadence downloads (MP4 or MOV, up to 1 GB). Give the video's length and size. A thumbnail, if any, must be a JPEG. `when` is a draft, now, or a time in 5-minute steps.",
+        "Makes a post. Its video is a file from finish_upload (`videoId`), or a video at a public https address (`videoUrl`, MP4 or MOV, up to 1 GB), which Cadence downloads: then give its length and size. A thumbnail is a JPEG, as `thumbnailId` from start_upload or as `thumbnailUrl`. `when` is a draft, now, or a time in 5-minute steps.",
       inputSchema: z.object({
-        videoUrl: z.string().url(),
-        video: z.object({
-          durationSeconds: z.number().positive(),
-          width: z.int().positive(),
-          height: z.int().positive(),
-        }),
+        videoId: z.string().optional(),
+        videoUrl: z.string().url().optional(),
+        video: z.object(videoSize).optional(),
+        thumbnailId: z.string().optional(),
         thumbnailUrl: z.string().url().optional(),
         ...details,
         when: whenSchema,
       }),
     },
-    ({ videoUrl, video, thumbnailUrl, when, ...post }) =>
+    ({ videoId, videoUrl, video, thumbnailId, thumbnailUrl, when, ...post }) =>
       answer(async () => {
         const container = await app();
-        const { importMedia } = container;
-        const info = { durationMs: Math.round(video.durationSeconds * 1000), width: video.width, height: video.height };
-        const videoId = await importMedia.execute(userId, { url: videoUrl, kind: "video", video: info });
-        const thumbnailId = thumbnailUrl ? await importMedia.execute(userId, { url: thumbnailUrl, kind: "image" }) : null;
-        return save(container, userId, undefined, { ...post, videoId, thumbnailId, when });
+        const files = await filesOf(container, userId, { videoId, videoUrl, video, thumbnailId, thumbnailUrl });
+        return save(container, userId, undefined, { ...post, ...files, when });
       }),
   );
 
