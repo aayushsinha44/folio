@@ -1,13 +1,13 @@
 import { AuthForm, AuthPage, Emoji } from "@foundry/ui";
 import { Link, useSearchParams } from "react-router";
-import { authenticate } from "../../lib/auth";
+import { authenticate, nextPage } from "../../lib/auth";
 import { APP_NAME, titleOf } from "../../lib/app-name";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = () => titleOf("Sign in");
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  return authenticate("sign-in/email", Object.fromEntries(await request.formData()));
+  return authenticate("sign-in/email", Object.fromEntries(await request.formData()), nextPage(request.url));
 }
 
 const googleError = (code: string | null) => {

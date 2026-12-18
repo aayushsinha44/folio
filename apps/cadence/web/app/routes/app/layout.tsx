@@ -1,6 +1,5 @@
-import { SiteHeader, UserMenu, useOpening } from "@foundry/ui";
+import { AgentsLink, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction, useNavigation } from "react-router";
-import { AgentsLink } from "../../components/agents-link";
 import { BottomNav, HeaderNav } from "../../components/app-nav";
 import { pageOf, SkeletonFor } from "../../components/skeletons";
 import { APP_NAME } from "../../lib/app-name";

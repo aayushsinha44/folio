@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@folio/shared": "workspace:*",
+    "@foundry/mcp": "workspace:*",
     "@foundry/ui": "workspace:*",
     "lucide-react": "^1.90.0",
     "papaparse": "^5.7.1",

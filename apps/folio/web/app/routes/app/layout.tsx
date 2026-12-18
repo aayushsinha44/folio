@@ -1,4 +1,4 @@
-import { PageSkeleton, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
+import { AgentsLink, PageSkeleton, SiteHeader, UserMenu, useOpening } from "@foundry/ui";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
 import { ProfileLink } from "../../components/profile-link";
 import { APP_NAME } from "../../lib/app-name";
@@ -27,6 +27,7 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
       <SiteHeader name={APP_NAME} home="/home">
         <UserMenu user={user}>
           <ProfileLink />
+          <AgentsLink />
         </UserMenu>
       </SiteHeader>
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">

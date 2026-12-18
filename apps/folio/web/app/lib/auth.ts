@@ -9,6 +9,18 @@ export async function getUser() {
   return response.json<User>();
 }
 
+/**
+ * Where to go after signing in: the `next` page in the address, such as an agent's sign-in, or home.
+ * Only a page of this app, so a link cannot send someone elsewhere.
+ */
+export function nextPage(url: string) {
+  const next = new URL(url).searchParams.get("next");
+  return next && /^\/(?![/\\])/.test(next) ? next : "/home";
+}
+
+/** The sign-in page, coming back to `page` after. */
+export const signInFor = (page: string) => `/sign-in?next=${encodeURIComponent(page)}`;
+
 /** Runs an auth request. On success, goes to the page it names, or to `next`. */
 export async function authenticate(path: string, body: object, next = "/home") {
   const { data, error } = await change<{ url?: string }>(`/api/auth/${path}`, { body });

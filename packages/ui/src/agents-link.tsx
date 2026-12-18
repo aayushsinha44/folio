@@ -1,8 +1,8 @@
-import { MenuAction } from "@foundry/ui";
 import { Bot } from "lucide-react";
 import { Link } from "react-router";
+import { MenuAction } from "./menu";
 
-/** The user menu's link to the agents page. */
+/** The user menu's link to the agents page, where the person sees and disconnects the agents they allowed. */
 export function AgentsLink() {
   return (
     <MenuAction>

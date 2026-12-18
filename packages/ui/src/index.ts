@@ -13,6 +13,7 @@ export * from "./chip";
 export * from "./choice-field";
 export * from "./confirm-button";
 export * from "./confirm-email";
+export * from "./agents-link";
 export * from "./connected-agents";
 export * from "./consent-screen";
 export * from "./cookie";
