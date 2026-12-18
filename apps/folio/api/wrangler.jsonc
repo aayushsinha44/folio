@@ -19,6 +19,9 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@aayushsinha.me"] }],
   // Emails one person can make the app send to others. The id only has to be unique in the account.
   "ratelimits": [{ "name": "EMAIL_LIMIT", "namespace_id": "73001", "simple": { "limit": 5, "period": 60 } }],
+  // Sign-in for MCP clients: registrations, grants and tokens. Terraform creates it, and outputs its id
+  // (folio_kv_namespace_ids), as Wrangler needs the id, not the name.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "cf5d5224dfa349679baee409bd1af5b3" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "folio-db", "migrations_dir": "migrations" }
   ],

@@ -16,7 +16,7 @@ export async function callApi(path: string, { method = "", body }: Options = {})
   return response;
 }
 
-const messageFrom = async (response: Response) =>
+export const messageFrom = async (response: Response) =>
   (await response.json<{ message?: string }>()).message ?? "Something went wrong. Please try again.";
 
 /** Loads data for a page. A failure shows the error page, or the sign-in page if the session is over. */

@@ -1,20 +1,8 @@
 import { type PostInput, type PostWithVideo, postQuerySchema, targetSchema, type When, whenSchema } from "@cadence/shared";
-import { AppError } from "@foundry/api";
-import type { McpUser } from "@foundry/mcp";
+import { answer, type McpUser } from "@foundry/mcp";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type Container, createContainer } from "../../container";
-
-/** A tool's answer, as JSON an agent can read. A refusal the user could act on is an error result, not a crash. */
-async function answer(run: () => Promise<unknown>) {
-  try {
-    const result = await run();
-    return { content: [{ type: "text" as const, text: JSON.stringify(result ?? { ok: true }, null, 2) }] };
-  } catch (error) {
-    if (!(error instanceof AppError)) throw error;
-    return { content: [{ type: "text" as const, text: error.message }], isError: true };
-  }
-}
 
 /** When a post goes out now, kept as it is: a draft stays one, a future time stays, and one due goes now. */
 function whenOf({ publishAt }: PostWithVideo): When {

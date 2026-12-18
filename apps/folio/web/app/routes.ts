@@ -7,6 +7,7 @@ export default [
   route("sign-up", "routes/auth/sign-up.tsx"),
   route("sign-out", "routes/auth/sign-out.ts"),
   route("email-confirmed", "routes/auth/email-confirmed.ts"),
+  route("authorize", "routes/auth/authorize.tsx"),
   layout("routes/app/layout.tsx", { id: "app" }, [
     // A route inside another page opens as a modal over it.
     route("home", "routes/app/home.tsx", [
@@ -14,6 +15,7 @@ export default [
       route("restore", "routes/app/restore-book.tsx"),
     ]),
     route("profile", "routes/app/profile.tsx"),
+    route("agents", "routes/app/agents.tsx"),
     route("join/:token", "routes/app/join.tsx"),
     route("books/:bookId", "routes/app/book/layout.tsx", { id: "book" }, [
       index("routes/app/book/index.ts"),

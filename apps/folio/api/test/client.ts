@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { getPlatformProxy } from "wrangler";
-import { app } from "../src/app";
+import worker from "../src";
 
 const origin = "http://localhost";
 const secret = (value: string) => ({ get: async () => value });
@@ -25,12 +25,14 @@ export async function createClient() {
   }
 
   let requests = 0;
-  type Options = { method?: string; body?: object; cookie?: string };
+  type Options = { method?: string; body?: object | Uint8Array; cookie?: string; headers?: Record<string, string> };
 
-  const request = (path: string, { method, body, cookie = "" }: Options = {}) =>
-    app.request(
-      `${origin}${path}`,
-      {
+  // As Cloudflare would call the Worker, through the MCP sign-in in front of the API.
+  const context = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
+
+  const request = (path: string, { method, body, cookie = "", headers }: Options = {}) =>
+    worker.fetch(
+      new Request(`${origin}${path}`, {
         method: method ?? (body ? "POST" : "GET"),
         headers: {
           "Content-Type": "application/json",
@@ -38,17 +40,21 @@ export async function createClient() {
           Cookie: cookie,
           // A new address each time, so tests do not hit the login rate limit.
           "CF-Connecting-IP": `10.0.0.${++requests % 250}`,
+          ...headers,
         },
-        body: body && JSON.stringify(body),
-      },
+        body: body instanceof Uint8Array ? body : body && JSON.stringify(body),
+      }),
       env,
+      context,
     );
 
   /** Creates a user and returns a function that makes requests as them. */
   const signUp = async (name: string) => {
     const body = { name, email: `${name.toLowerCase()}@example.com`, password: "correct-horse" };
-    const cookie = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
-    return (path: string, options: Options = {}) => request(path, { ...options, cookie });
+    const session = cookiesFrom(await request("/api/auth/sign-up/email", { body }));
+    // Keeps the session, and adds any cookie a request brings, such as the consent page's.
+    return (path: string, { cookie, ...options }: Options = {}) =>
+      request(path, { ...options, cookie: [session, cookie].filter(Boolean).join("; ") });
   };
 
   const restoreEmail = () => Object.assign(env.EMAIL, { send });

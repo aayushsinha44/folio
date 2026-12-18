@@ -55,6 +55,13 @@ Paths here are from this folder.
 - **Export and import:** expenses as CSV, and settings (name, currency, period, people, categories, tags, budgets) as JSON. The rules are in `shared/src/transfer`. Importing only adds: expenses the book already has are skipped, and a file with any invalid row is not imported at all. Accounts, emails and invite links are never exported.
 - No expense splitting.
 
+## MCP server for agents
+
+- Agents reach Folio at `/mcp`, through `withMcp` and the rules in `../../packages/mcp`. Their tools are in `api/src/adapters/mcp`, one file per area, and they call the same use cases as the app's routes, as the person who allowed the agent in. Every book tool checks the person is in the book first (`memberBook`), so a stranger's book reads as not existing.
+- Keep the tools to what the UI does. A new feature in the UI that agents should have is one tool in the same file, with its description saying the units: money is in the smallest unit and dates are `YYYY-MM-DD`.
+- Sign-in comes back to `?next=`, which only a page of this app can be (`nextPage` in `web/app/lib/auth.ts`). Agents share the email invite limit with the app (`checkEmailLimit`).
+- Tests go through the Worker's whole `fetch`, as production does. `connectAgent` in `api/test/agent.ts` connects an agent as an MCP client would. `vitest.config.ts` stands in for `cloudflare:workers`, which Node cannot load.
+
 ## Design
 
 - Use only the colour names in `../../packages/ui/src/theme.css`, never Tailwind's own colours. Each has a light and a dark value. The device decides which is used, unless the person used the toggle in the nav bar (`lib/theme.ts`). Check both, in the built app too (`vite preview`), because the build rewrites `light-dark()`.
