@@ -29,7 +29,7 @@ export default function AppLayout({ loaderData: user }: Route.ComponentProps) {
         </UserMenu>
       </SiteHeader>
       {/* Room at the bottom of a phone's screen for the tab bar. */}
-      <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 sm:pt-10 md:pb-10">
         {opening ? <SkeletonFor path={next} /> : <Outlet />}
       </main>
       <BottomNav />

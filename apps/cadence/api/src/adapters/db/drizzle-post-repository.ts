@@ -1,5 +1,5 @@
 import type { Post, PostInput, PostQuery, Target, TargetState } from "@cadence/shared";
-import { and, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, exists, gte, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
@@ -23,7 +23,7 @@ const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, ta
 export class DrizzlePostRepository implements PostRepository {
   constructor(private db: Db) {}
 
-  async list(userId: string, { after, from, to, size }: PostQuery & { size: number }) {
+  async list(userId: string, { after, from, to, postedSince, size }: PostQuery & { size: number }) {
     const rows = await this.db
       .select()
       .from(posts)
@@ -32,6 +32,7 @@ export class DrizzlePostRepository implements PostRepository {
           eq(posts.userId, userId),
           from ? gte(posts.publishAt, new Date(from)) : undefined,
           to ? lt(posts.publishAt, new Date(to)) : undefined,
+          postedSince ? this.isOpenOrSince(new Date(postedSince)) : undefined,
           after ? this.isAfter(userId, after) : undefined,
         ),
       )
@@ -45,6 +46,12 @@ export class DrizzlePostRepository implements PostRepository {
       await Promise.all(parts.map((part) => this.db.select().from(postTargets).where(inArray(postTargets.postId, part)).orderBy(chosenOrder)))
     ).flat();
     return rows.map((row) => toPost(row, targets.filter((target) => target.postId === row.id)));
+  }
+
+  /** Drafts, posts still waiting or failed on a channel, and those that went out from `since` on. */
+  private isOpenOrSince(since: Date) {
+    const open = this.db.select({ id: postTargets.postId }).from(postTargets).where(and(eq(postTargets.postId, posts.id), ne(postTargets.status, "published")));
+    return or(isNull(posts.publishAt), gte(posts.publishAt, since), exists(open));
   }
 
   /** Posts listed after the post `id`: newest first, then by id, as ids are random. Never an offset. */

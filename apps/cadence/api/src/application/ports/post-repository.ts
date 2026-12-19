@@ -1,7 +1,7 @@
 import type { Post, PostInput, PostQuery } from "@cadence/shared";
 
 export interface PostRepository {
-  /** Newest first, up to `size`, after the post `after`, or going out between `from` and `to`. */
+  /** Newest first, up to `size`, after the post `after`, going out between `from` and `to`, or not out everywhere before `postedSince`. */
   list(userId: string, query: PostQuery & { size: number }): Promise<Post[]>;
   /** Only the user's own. */
   find(userId: string, id: string): Promise<Post | undefined>;
