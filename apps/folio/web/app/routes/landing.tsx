@@ -11,7 +11,7 @@ export const meta: Route.MetaFunction = () => [
   { title: `${APP_NAME}: shared expenses, budgets and reports` },
   {
     name: "description",
-    content: "Track expenses with the people you share them with, see where the money goes, set budgets, and get an email before you overspend.",
+    content: "Track expenses with the people you share them with, see where the money goes, set budgets, and get an email before you overspend. Works with AI tools through MCP.",
   },
 ];
 

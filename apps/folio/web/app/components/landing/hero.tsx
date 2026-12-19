@@ -1,8 +1,7 @@
-import { buttonClass } from "@foundry/ui";
+import { buttonClass, Example } from "@foundry/ui";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { APP_NAME } from "../../lib/app-name";
-import { Example } from "./feature";
 import { SampleExpenses } from "./sample-expenses";
 
 export function Hero() {
@@ -14,7 +13,8 @@ export function Hero() {
         </h1>
         <p className="max-w-lg text-lg text-pretty text-muted">
           {APP_NAME} keeps the expenses of your home, trip or team in one place. See who paid and where
-          it went, set budgets, and get an email before you overspend.
+          it went, set budgets, and get an email before you overspend. Use it here, or
+          from the AI tool you like.
         </p>
         <SignUpLink />
       </div>

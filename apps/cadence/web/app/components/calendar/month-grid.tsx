@@ -1,6 +1,8 @@
-import { mediaUrl, type Post } from "@cadence/shared";
+import type { Post } from "@cadence/shared";
+import { useContext } from "react";
 import { Link, useSearchParams } from "react-router";
 import { dayKey } from "../../lib/calendar";
+import { ThumbnailUrl } from "../posts/post-thumbnail";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -17,6 +19,7 @@ type Props = { days: Date[]; month: Date; postsByDay: Map<string, Post[]> };
 export function MonthGrid({ days, month, postsByDay }: Props) {
   const today = dayKey(new Date());
   const [params] = useSearchParams();
+  const urlOf = useContext(ThumbnailUrl);
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
@@ -46,7 +49,7 @@ export function MonthGrid({ days, month, postsByDay }: Props) {
               <span className="flex flex-wrap gap-0.5">
                 {posts.slice(0, 2).map((post) =>
                   post.thumbnailId ? (
-                    <img key={post.id} src={mediaUrl(post.thumbnailId)} alt="" className={`h-9 w-5 rounded-sm object-cover ${outlineOf(post)}`} />
+                    <img key={post.id} src={urlOf(post.thumbnailId)} alt="" className={`h-9 w-5 rounded-sm object-cover ${outlineOf(post)}`} />
                   ) : (
                     <span key={post.id} className={`h-9 w-5 rounded-sm bg-subtle ${outlineOf(post)}`} />
                   ),

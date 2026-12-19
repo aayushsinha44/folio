@@ -1,5 +1,5 @@
 import { Card } from "@foundry/ui";
-import { CalendarDays, CalendarClock, ListChecks, ShieldCheck, Smartphone, Sparkles, Upload } from "lucide-react";
+import { CalendarClock, ShieldCheck, Smartphone, Sparkles, Upload } from "lucide-react";
 import type { ReactNode } from "react";
 import { PlatformLogo } from "../platforms/platform-logo";
 
@@ -25,11 +25,6 @@ const features: { icon: ReactNode; title: string; text: string }[] = [
     text: "Post now and it goes out within a minute. Or pick a time, in your own timezone, and it goes out at that time.",
   },
   {
-    icon: <CalendarDays />,
-    title: "A calendar of it all",
-    text: "See what went out and what is going out, a month at a time. Tap a day for its posts.",
-  },
-  {
     icon: <Smartphone />,
     title: "Shorts that are Shorts",
     text: "Checks that a video is upright and up to 3 minutes before posting it as a Short, and asks YouTube for one.",
@@ -38,11 +33,6 @@ const features: { icon: ReactNode; title: string; text: string }[] = [
     icon: <Sparkles />,
     title: "Honest labels",
     text: "Asks every time whether AI made or changed the video, and whether it is made for kids, and tells each platform.",
-  },
-  {
-    icon: <ListChecks />,
-    title: "Know what happened",
-    text: "Each channel shows its status and the link to the live post. A failure says why, in plain words, with Try again.",
   },
   {
     icon: <ShieldCheck />,
@@ -55,7 +45,7 @@ export function Features() {
   return (
     <section className="space-y-6">
       <h2 className="text-center text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Everything a short video needs</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {features.map(({ icon, title, text }) => (
           <Card key={title}>
             <div className="space-y-3">

@@ -1,3 +1,5 @@
+export type { ChatLine } from "./agent-chat";
+export * from "./agents-feature";
 export * from "./alert";
 export * from "./auth-form";
 export * from "./auth-page";
@@ -23,6 +25,7 @@ export * from "./cursor-pages";
 export * from "./emoji";
 export * from "./empty-state";
 export { FilterSelect, LabelText, SelectField, TextAreaField, TextField } from "./field";
+export * from "./feature";
 export * from "./file-field";
 export * from "./flash";
 export * from "./flash-message";

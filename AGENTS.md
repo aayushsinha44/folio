@@ -69,6 +69,7 @@ An app gives agents its features through an MCP server in its own API Worker, wi
 - `withMcp` wraps the Worker's `fetch`: `/mcp` for the tools, and OAuth at `/oauth/*` and `/.well-known/*`, with grants in a KV namespace bound as `OAUTH_KV` (`kv_namespaces` in the app's Terraform module).
 - The person allows an agent on the app's `/authorize` page: `ConsentScreen` from `@foundry/ui`, with `consentRoutes` at `/api/oauth/authorize` behind the app's sign-in.
 - An Agents page, linked from the user menu above Sign out, shows how to connect (`McpSetup`) and the connected agents, which the person can disconnect (`ConnectedAgents`, with `agentRoutes` at `/api/agents`).
+- The landing page says so, with `AgentsFeature` from `@foundry/ui`.
 - Tools call the app's use cases as that person, so they follow the same rules as the app. The web Worker passes `/mcp`, `/oauth/*` and `/.well-known/*` to the API.
 
 ## Public repository
