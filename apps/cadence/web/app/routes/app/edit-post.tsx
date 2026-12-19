@@ -47,6 +47,7 @@ export default function EditPost({ loaderData: { post, channels }, actionData }:
           <p className="text-muted">{isLocked(post) ? "It has gone out, so it can no longer change." : "Change anything until it goes out."}</p>
         </div>
         <ConfirmButton
+          variant="dangerOutline"
           label="Delete"
           icon={<Trash2 className="size-4" />}
           title="Delete this post?"

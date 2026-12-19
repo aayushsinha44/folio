@@ -12,14 +12,18 @@ export const formatTime = (iso: string) =>
 export const toLocalInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-/** When to schedule a post for a day: the next step today, or 10:00 on a later day. */
+/** When to schedule a post for a day: the next time offered today, or 10:00 on a later day. */
 export function timeOnDay(day: string) {
   const at = new Date(`${day}T10:00`);
   return at > new Date() ? at : nextSlot();
 }
 
-/** The first step at least one step away, to start a schedule from. */
-export function nextSlot(now = new Date()) {
-  const step = SCHEDULE_STEP_MINUTES * 60 * 1000;
-  return new Date(Math.ceil((now.getTime() + step) / step) * step);
+/** The times offered for a schedule are this far apart. Others can be typed, in `SCHEDULE_STEP_MINUTES`. */
+export const OFFERED_STEP_MINUTES = 30;
+
+/** The first time that can be chosen, or with a longer `step` the first one offered, on the person's own clock. */
+export function nextSlot(step = OFFERED_STEP_MINUTES) {
+  const at = new Date(Date.now() + SCHEDULE_STEP_MINUTES * 60 * 1000);
+  at.setMinutes(Math.ceil((at.getMinutes() + at.getSeconds() / 60) / step) * step, 0, 0);
+  return at;
 }

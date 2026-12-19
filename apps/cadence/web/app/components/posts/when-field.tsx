@@ -1,5 +1,6 @@
 import { type Post, SCHEDULE_STEP_MINUTES } from "@cadence/shared";
-import { nextSlot, toLocalInput } from "../../lib/when";
+import { nextSlot, OFFERED_STEP_MINUTES } from "../../lib/when";
+import { ScheduleTime } from "./schedule-time";
 
 const choices = [
   { value: "draft", label: "Keep as draft" },
@@ -44,21 +45,12 @@ export function WhenField({ post, at, choice, onChoose: setChoice }: Props) {
         ))}
       </div>
       {choice === "schedule" && (
-        <input
-          type="datetime-local"
-          name="when.at"
-          aria-label="Date and time"
-          step={SCHEDULE_STEP_MINUTES * 60}
-          min={toLocalInput(nextSlot())}
-          defaultValue={toLocalInput(scheduled)}
-          required
-          className="block h-10 w-full max-w-xs rounded-lg border border-line-strong bg-surface px-3 text-base sm:text-sm"
-        />
+        <ScheduleTime at={scheduled} />
       )}
       <p className="text-xs text-pretty text-muted">
         {choice === "draft" && "Saved, and not posted until you choose a time."}
         {choice === "now" && "Goes out within a minute."}
-        {choice === "schedule" && `In your timezone, in steps of ${SCHEDULE_STEP_MINUTES} minutes. It goes out at that time.`}
+        {choice === "schedule" && `In your timezone. Times are offered every ${OFFERED_STEP_MINUTES} minutes, or type your own in steps of ${SCHEDULE_STEP_MINUTES}.`}
       </p>
     </fieldset>
   );

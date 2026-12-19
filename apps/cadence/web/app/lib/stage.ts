@@ -5,7 +5,7 @@ import { formatTime } from "./when";
 export const stageLabels = [
   { id: "draft", label: "Draft", empty: "No drafts." },
   { id: "scheduled", label: "Scheduled", empty: "Nothing is waiting to go out." },
-  { id: "posted", label: "Posted", empty: "Nothing was posted in this time." },
+  { id: "posted", label: "Posted", empty: "Nothing was posted in the last 7 days." },
 ] as const satisfies { id: Stage; label: string; empty: string }[];
 
 export const hasFailed = (post: Post) => post.targets.some(({ status }) => status === "failed");

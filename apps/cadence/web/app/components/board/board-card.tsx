@@ -1,30 +1,42 @@
-import type { Channel, Post } from "@cadence/shared";
-import { Link } from "react-router";
+import { type Channel, isLocked, type Post } from "@cadence/shared";
+import { SubmitButton } from "@foundry/ui";
+import { PencilLine } from "lucide-react";
+import { Form, Link } from "react-router";
 import { hasFailed, whenOf } from "../../lib/stage";
 import { PostThumbnail } from "../posts/post-thumbnail";
 import { TargetBadge } from "../posts/target-status";
 
-/** A post on the board: a small thumbnail beside its title, its time and each channel's status. Red if a channel failed. */
+/**
+ * A post on the board: a small thumbnail beside its title, its time and each channel's status. Red if a channel
+ * failed. One with a time can go back to being a draft, until it starts going out.
+ */
 export function BoardCard({ post, channels }: { post: Post; channels: Channel[] }) {
   const failed = hasFailed(post);
 
   return (
-    <Link
-      to={`/posts/${post.id}`}
-      className={`group flex gap-3 rounded-lg border bg-surface p-2 shadow-xs focus-visible:outline-2 focus-visible:outline-brand ${failed ? "border-danger" : "border-line hover:border-line-strong"}`}
-    >
-      <div className="aspect-[9/16] w-12 shrink-0 self-start overflow-hidden rounded-md bg-subtle">
-        <PostThumbnail post={post} />
-      </div>
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="line-clamp-2 text-sm leading-snug font-medium">{post.title}</p>
-        {post.publishAt && <p className={`text-xs ${failed ? "text-danger-ink" : "text-muted"}`}>{whenOf(post)}</p>}
-        <div className="flex flex-wrap gap-1">
-          {post.targets.map((target) => (
-            <TargetBadge key={target.channelId} target={target} channelName={channels.find(({ id }) => id === target.channelId)?.name} />
-          ))}
+    <article className={`rounded-lg border bg-surface shadow-xs ${failed ? "border-danger" : "border-line hover:border-line-strong"}`}>
+      <Link to={`/posts/${post.id}`} className="group flex gap-3 rounded-lg p-2 focus-visible:outline-2 focus-visible:outline-brand">
+        <div className="aspect-[9/16] w-12 shrink-0 self-start overflow-hidden rounded-md bg-subtle">
+          <PostThumbnail post={post} />
         </div>
-      </div>
-    </Link>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="line-clamp-2 text-sm leading-snug font-medium">{post.title}</p>
+          {post.publishAt && <p className={`text-xs ${failed ? "text-danger-ink" : "text-muted"}`}>{whenOf(post)}</p>}
+          <div className="flex flex-wrap gap-1">
+            {post.targets.map((target) => (
+              <TargetBadge key={target.channelId} target={target} channelName={channels.find(({ id }) => id === target.channelId)?.name} />
+            ))}
+          </div>
+        </div>
+      </Link>
+      {post.publishAt && !isLocked(post) && (
+        <Form method="patch" className="flex justify-end border-t border-line p-1">
+          <input type="hidden" name="postId" value={post.id} />
+          <SubmitButton variant="quiet" size="small" icon={<PencilLine className="size-3.5" />}>
+            Move to draft
+          </SubmitButton>
+        </Form>
+      )}
+    </article>
   );
 }

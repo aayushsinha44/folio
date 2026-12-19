@@ -4,6 +4,7 @@ const variants = {
   primary: "bg-brand text-white shadow-sm hover:bg-brand-strong",
   secondary: "border border-line-strong bg-surface text-ink shadow-sm hover:bg-subtle",
   danger: "bg-danger text-white shadow-sm hover:bg-danger-strong",
+  dangerOutline: "border border-line-strong bg-surface text-danger-ink shadow-sm hover:bg-danger-soft",
   quiet: "text-muted hover:bg-subtle hover:text-ink",
 };
 
