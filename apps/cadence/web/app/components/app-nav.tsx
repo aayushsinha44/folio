@@ -1,9 +1,10 @@
-import { CalendarDays, LayoutGrid, Radio } from "lucide-react";
+import { CalendarDays, Columns3, LayoutGrid, Radio } from "lucide-react";
 import { Link, useLocation, useNavigation } from "react-router";
 
 const tabs = [
   { to: "/home", label: "Posts", icon: LayoutGrid, also: "/posts" },
   { to: "/calendar", label: "Calendar", icon: CalendarDays, also: undefined },
+  { to: "/board", label: "Board", icon: Columns3, also: undefined },
   { to: "/channels", label: "Channels", icon: Radio, also: undefined },
 ];
 
@@ -18,7 +19,7 @@ function useActive() {
 export function HeaderNav() {
   const isActive = useActive();
   return (
-    <nav aria-label="Pages" className="hidden sm:block">
+    <nav aria-label="Pages" className="hidden md:block">
       <ul className="flex gap-1">
         {tabs.map((tab) => (
           <li key={tab.to}>
@@ -43,8 +44,8 @@ export function HeaderNav() {
 export function BottomNav() {
   const isActive = useActive();
   return (
-    <nav aria-label="Pages" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-      <ul className="grid grid-cols-3">
+    <nav aria-label="Pages" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <ul className="grid grid-cols-4">
         {tabs.map((tab) => (
           <li key={tab.to}>
             <Link

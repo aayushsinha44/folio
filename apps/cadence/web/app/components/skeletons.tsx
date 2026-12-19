@@ -57,6 +57,24 @@ export function CalendarSkeleton() {
   );
 }
 
+/** The board: a column for each stage, or one at a time on a phone. */
+export function BoardSkeleton() {
+  return (
+    <Loading>
+      <Heading />
+      <div className="grid gap-4 md:grid-cols-3">
+        {[3, 2, 3].map((cards, column) => (
+          <div key={column} className={`space-y-2 rounded-xl bg-subtle p-2 ${column > 0 ? "hidden md:block" : ""}`}>
+            {Array.from({ length: cards }, (_, i) => (
+              <Skeleton key={i} className="h-24 w-full rounded-lg" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </Loading>
+  );
+}
+
 /** The Channels page: a card for each platform, with its channels. */
 export function ChannelsSkeleton() {
   return (
@@ -187,7 +205,7 @@ export function pageOf(path: string) {
   const first = path.split("/")[1] ?? "";
   if (first === "") return "landing";
   if (first === "sign-in" || first === "sign-up") return "auth";
-  if (first === "home" || first === "calendar" || first === "channels" || first === "posts" || first === "agents") return first;
+  if (first === "home" || first === "calendar" || first === "board" || first === "channels" || first === "posts" || first === "agents") return first;
   return "other";
 }
 
@@ -195,6 +213,7 @@ export function pageOf(path: string) {
 export function SkeletonFor({ path }: { path: string }) {
   const page = pageOf(path);
   if (page === "calendar") return <CalendarSkeleton />;
+  if (page === "board") return <BoardSkeleton />;
   if (page === "channels") return <ChannelsSkeleton />;
   if (page === "agents") return <AgentsSkeleton />;
   if (page === "posts") return <PostSkeleton />;

@@ -1,15 +1,8 @@
-import { type Channel, mediaUrl, type Post } from "@cadence/shared";
-import { Clapperboard } from "lucide-react";
+import type { Channel, Post } from "@cadence/shared";
 import { Link } from "react-router";
-import { formatTime } from "../../lib/when";
+import { whenOf } from "../../lib/stage";
+import { PostThumbnail } from "./post-thumbnail";
 import { TargetBadge } from "./target-status";
-
-/** When a post went or goes out, or that it is a draft, in a few words. */
-function whenOf(post: Post) {
-  if (!post.publishAt) return "Draft";
-  const waiting = post.targets.some(({ status }) => status === "scheduled");
-  return `${waiting ? "Goes out" : "Posted"} ${formatTime(post.publishAt)}`;
-}
 
 /** A post as an upright tile, as Shorts and Reels are: its thumbnail, each channel's status on it, and its title. */
 export function PostTile({ post, channels }: { post: Post; channels: Channel[] }) {
@@ -18,13 +11,7 @@ export function PostTile({ post, channels }: { post: Post; channels: Channel[] }
   return (
     <Link to={`/posts/${post.id}`} className="group block min-w-0 space-y-1.5 rounded-lg focus-visible:outline-2 focus-visible:outline-brand">
       <div className="relative aspect-[9/16] overflow-hidden rounded-lg bg-subtle">
-        {post.thumbnailId ? (
-          <img src={mediaUrl(post.thumbnailId)} alt="" className="size-full object-cover transition-transform group-hover:scale-105" />
-        ) : (
-          <span className="flex size-full items-center justify-center text-muted">
-            <Clapperboard className="size-6" />
-          </span>
-        )}
+        <PostThumbnail post={post} />
         <span className="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">
           {post.targets.map((target) => (
             <TargetBadge key={target.channelId} target={target} channelName={nameOf(target.channelId)} />

@@ -317,3 +317,21 @@ test("trying again sends only the failed channels at once, and the video goes on
   expect((await statusesOf(id)).map(({ status }) => status)).toEqual(["published", "published"]);
   expect((await as(`/api/media/${videoId}/file`)).status).toBe(404);
 });
+
+test("the board has every post still to go out, however old, and those posted since a time", async () => {
+  const onBoard = async (since: number) => {
+    const query = new URLSearchParams({ postedSince: new Date(since).toISOString() });
+    return (await (await as(`/api/posts?${query}`)).json<{ posts: { id: string }[] }>()).posts.map(({ id }) => id);
+  };
+  const posted = await postWithBoth();
+  platformsThatWork();
+  await settle();
+  const draft = await postWithBoth({ type: "draft" });
+  const waiting = await postWithBoth();
+
+  const recent = await onBoard(Date.now() - 60 * MINUTE);
+  expect(recent).toEqual(expect.arrayContaining([posted.id, draft.id, waiting.id]));
+  const later = await onBoard(Date.now() + 60 * MINUTE);
+  expect(later).toEqual(expect.arrayContaining([draft.id, waiting.id]));
+  expect(later).not.toContain(posted.id);
+});
