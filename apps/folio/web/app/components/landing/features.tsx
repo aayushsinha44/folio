@@ -1,9 +1,18 @@
+import { AgentsFeature, type ChatLine, Feature } from "@foundry/ui";
 import { BellRing, ChartColumn, Target, UsersRound } from "lucide-react";
-import { Feature } from "./feature";
+import { APP_NAME } from "../../lib/app-name";
 import { SampleAlert } from "./sample-alert";
 import { SampleBudgets } from "./sample-budgets";
 import { SamplePeople } from "./sample-people";
 import { SampleReport } from "./sample-report";
+
+/** The amounts are those of the other examples, in sample.ts. */
+const chat: ChatLine[] = [
+  { from: "person", text: "I paid ₹860 for vegetables today. Add it to Home." },
+  { from: "agent", used: ["add_expense"], text: "Added Vegetables, ₹860, under Grocery, paid by you." },
+  { from: "person", text: "How much of the grocery budget is left?" },
+  { from: "agent", used: ["get_book", "get_report"], text: "₹2,000 of ₹13,000 is left for December. You and Ravi have used 85% of it." },
+];
 
 export function Features() {
   return (
@@ -58,6 +67,7 @@ export function Features() {
       >
         <SamplePeople />
       </Feature>
+      <AgentsFeature name={APP_NAME} can="add an expense, check a budget or tell you where the money went" chat={chat} flip />
     </>
   );
 }

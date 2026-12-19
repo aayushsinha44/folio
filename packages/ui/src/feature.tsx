@@ -12,7 +12,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** One part of the app: what it does, next to an example. */
+/** One part of an app on its landing page: what it does, next to an example. */
 export function Feature({ icon, title, text, points, flip = false, children }: Props) {
   return (
     <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -36,10 +36,11 @@ export function Feature({ icon, title, text, points, flip = false, children }: P
   );
 }
 
+/** An example on a landing page, said to be made up. It is for looking at: nothing in it can be pressed. */
 export function Example({ flip = false, children }: { flip?: boolean; children: ReactNode }) {
   return (
     <div className={`min-w-0 space-y-3 ${flip ? "lg:order-first" : ""}`}>
-      {children}
+      <div inert>{children}</div>
       <p className="text-center text-xs text-muted">A made-up example</p>
     </div>
   );

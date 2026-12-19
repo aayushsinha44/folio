@@ -1,9 +1,12 @@
-import { buttonClass, GoogleButton, SiteHeader } from "@foundry/ui";
+import { buttonClass, Example, GoogleButton, SiteHeader } from "@foundry/ui";
 import { Link, redirect } from "react-router";
 import { Features } from "../components/landing/features";
 import { LegalLinks } from "../components/legal-links";
+import { pictureUrl, samplePosts } from "../components/landing/sample";
 import { SampleQueue } from "../components/landing/sample-queue";
+import { Showcase } from "../components/landing/showcase";
 import { Steps } from "../components/landing/steps";
+import { ThumbnailUrl } from "../components/posts/post-thumbnail";
 import { SiteFooter } from "../components/site-footer";
 import { APP_NAME } from "../lib/app-name";
 import { getUser } from "../lib/auth";
@@ -14,7 +17,7 @@ export const meta: Route.MetaFunction = () => [
   {
     name: "description",
     content:
-      "Upload a video once, choose your YouTube channels and Instagram accounts, and post it now or at a time. See it all in a calendar, with each post's live link.",
+      "Upload a video once, choose your YouTube channels and Instagram accounts, and post it now or at a time. See it all in a calendar, with each post's live link. Works with AI tools through MCP.",
   },
 ];
 
@@ -24,14 +27,16 @@ export async function clientLoader() {
 }
 
 export default function Landing() {
+  const posts = samplePosts();
+
   return (
-    <>
+    <ThumbnailUrl value={pictureUrl}>
       <SiteHeader name={APP_NAME}>
         <Link to="/sign-in" className={buttonClass({ variant: "secondary" })}>
           Sign in
         </Link>
       </SiteHeader>
-      <main className="mx-auto max-w-5xl space-y-20 px-4 py-14 sm:px-6 sm:py-24">
+      <main className="mx-auto max-w-5xl space-y-24 px-4 py-14 sm:px-6 sm:py-24">
         <section className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="space-y-6">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -40,7 +45,7 @@ export default function Landing() {
             <p className="max-w-lg text-lg text-pretty text-muted">
               Upload a video once, write what goes with it, and choose your YouTube channels and
               Instagram accounts. Post it now, or pick a time, and {APP_NAME} posts it, then shows you
-              the live links.
+              the live links. Do it here, or from the AI tool you like.
             </p>
             <div className="max-w-xs space-y-3">
               <GoogleButton />
@@ -52,12 +57,12 @@ export default function Landing() {
               By continuing you agree to the <LegalLinks />.
             </p>
           </div>
-          <div className="min-w-0 space-y-3">
-            <SampleQueue />
-            <p className="text-center text-xs text-muted">A made-up example</p>
-          </div>
+          <Example>
+            <SampleQueue posts={posts} />
+          </Example>
         </section>
         <Steps />
+        <Showcase posts={posts} />
         <Features />
         <section className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft px-6 py-12 text-center">
           <h2 className="text-2xl font-semibold tracking-tight text-balance">Your next post, ready in a minute</h2>
@@ -70,6 +75,6 @@ export default function Landing() {
         </section>
       </main>
       <SiteFooter />
-    </>
+    </ThumbnailUrl>
   );
 }

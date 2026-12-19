@@ -12,6 +12,7 @@ Folio is an expense tracker for a home, a trip, an office or a project. It runs 
 - **Reports:** each person's share of the total, and spending by category and tag.
 - **Budgets:** limit the whole book, a category, a person or a tag, and see how much is left.
 - **Alerts:** get an email when a budget reaches a level you chose.
+- **AI tools:** connect any tool that takes a remote MCP server, such as Claude or Cursor, at `https://folio.aayushsinha.me/mcp`. The Agents page, in the menu under your picture, has the steps.
 - **Import and export:** expenses as CSV, and a book's settings as JSON.
 - **Sign in** with Google or with email and password.
 
