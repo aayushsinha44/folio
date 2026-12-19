@@ -6,7 +6,7 @@ import { BoardCard } from "../../components/board/board-card";
 import { StageTabs } from "../../components/board/stage-tabs";
 import { load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
-import { postsByStage, stages } from "../../lib/stage";
+import { postsByStage, stageLabels } from "../../lib/stage";
 import type { Route } from "./+types/board";
 
 export const meta: Route.MetaFunction = () => titleOf("Board");
@@ -32,7 +32,7 @@ export default function Board({ loaderData: { posts, channels } }: Route.Compone
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const loading = useNavigation().state === "loading";
-  const shown = stages.find(({ id }) => id === params.get("stage"))?.id ?? "draft";
+  const shown = stageLabels.find(({ id }) => id === params.get("stage"))?.id ?? "draft";
   const byStage = postsByStage(posts);
 
   return (
@@ -54,7 +54,7 @@ export default function Board({ loaderData: { posts, channels } }: Route.Compone
       </div>
       <StageTabs shown={shown} posts={byStage} />
       <div aria-busy={loading} className="grid items-start gap-4 transition-opacity delay-100 aria-busy:opacity-50 md:grid-cols-3">
-        {stages.map(({ id, label, empty }) => (
+        {stageLabels.map(({ id, label, empty }) => (
           <section key={id} aria-label={label} className={`min-w-0 space-y-2 rounded-xl bg-subtle p-2 ${id === shown ? "" : "hidden md:block"}`}>
             <h2 className="hidden justify-between px-1 py-1 text-sm font-semibold md:flex">
               {label} <span className="font-normal text-muted">{byStage[id].length}</span>

@@ -335,3 +335,20 @@ test("the board has every post still to go out, however old, and those posted si
   expect(later).toEqual(expect.arrayContaining([draft.id, waiting.id]));
   expect(later).not.toContain(posted.id);
 });
+
+test("posts can be filtered by how far they got, one stage or several", async () => {
+  const listed = async (stages: string) =>
+    (await (await as(`/api/posts?${new URLSearchParams({ stages })}`)).json<{ posts: { id: string }[] }>()).posts.map(({ id }) => id);
+  const posted = (await postWithBoth()).id;
+  platformsThatWork();
+  await settle();
+  const draft = (await postWithBoth({ type: "draft" })).id;
+  const waiting = (await postWithBoth()).id;
+  const mine = async (stages: string) => (await listed(stages)).filter((id) => [posted, draft, waiting].includes(id)).sort();
+
+  expect(await mine("draft")).toEqual([draft]);
+  expect(await mine("scheduled")).toEqual([waiting]);
+  expect(await mine("posted")).toEqual([posted]);
+  expect(await mine("draft,posted")).toEqual([draft, posted].sort());
+  expect((await as("/api/posts?stages=lost")).status).toBe(400);
+});

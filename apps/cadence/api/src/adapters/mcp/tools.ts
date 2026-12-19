@@ -90,7 +90,7 @@ export function cadenceTools(server: McpServer, env: Env, { userId }: McpUser) {
     "list_posts",
     {
       description:
-        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) the board: every draft, waiting or failed post, and those posted since. Each has its channels' status and live links.",
+        "Posts, newest first, 30 a page (pass `after` as the last id for the next page), or every post going out between `from` and `to` (ISO times), as in the calendar, or with `postedSince` (ISO time) the board: every draft, waiting or failed post, and those posted since. `stages` keeps only some, such as `draft,scheduled`, out of draft, scheduled and posted. Each has its channels' status and live links.",
       inputSchema: postQuerySchema,
       annotations: read,
     },

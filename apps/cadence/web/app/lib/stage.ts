@@ -1,22 +1,14 @@
-import type { Post } from "@cadence/shared";
+import { type Post, type Stage, stageOf } from "@cadence/shared";
 import { formatTime } from "./when";
 
-/** The board's columns, in order. */
-export const stages = [
+/** The board's columns and the filter on Posts, in order. */
+export const stageLabels = [
   { id: "draft", label: "Draft", empty: "No drafts." },
   { id: "scheduled", label: "Scheduled", empty: "Nothing is waiting to go out." },
   { id: "posted", label: "Posted", empty: "Nothing was posted in this time." },
-] as const;
-export type Stage = (typeof stages)[number]["id"];
+] as const satisfies { id: Stage; label: string; empty: string }[];
 
 export const hasFailed = (post: Post) => post.targets.some(({ status }) => status === "failed");
-
-/** Scheduled until it is out on every channel, so one that failed or is going out still shows as work to do. */
-export function stageOf({ publishAt, targets }: Post): Stage {
-  if (!publishAt) return "draft";
-  const isOut = targets.every(({ status }) => status === "published") && new Date(publishAt) <= new Date();
-  return isOut ? "posted" : "scheduled";
-}
 
 /** When a post went or goes out, or that it is a draft, in a few words. */
 export function whenOf(post: Post) {

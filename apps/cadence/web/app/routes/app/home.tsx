@@ -1,7 +1,8 @@
 import type { Channel, PostPage } from "@cadence/shared";
 import { buttonClass, ConfirmEmail, CursorPages, Emoji, EmptyState, redirectWithFlash } from "@foundry/ui";
-import { CalendarClock, Plus } from "lucide-react";
-import { Link } from "react-router";
+import { CalendarClock, ListFilter, Plus } from "lucide-react";
+import { Link, useNavigation, useSearchParams } from "react-router";
+import { StageFilter } from "../../components/posts/stage-filter";
 import { PostGrid } from "../../components/posts/post-tile";
 import { change, load } from "../../lib/api";
 import { titleOf } from "../../lib/app-name";
@@ -11,11 +12,12 @@ import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => titleOf("Your posts");
 
-/** A page of posts, newest first. `?after=` is the last post of the page before. */
+/** A page of posts, newest first. `?after=` is the last post of the page before, and `?stages=` keeps only some. */
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const after = new URL(request.url).searchParams.get("after");
+  const params = new URL(request.url).searchParams;
+  const query = new URLSearchParams([...params].filter(([name]) => name === "after" || name === "stages"));
   const [page, channels] = await Promise.all([
-    load<PostPage>(`/api/posts${after ? `?${new URLSearchParams({ after })}` : ""}`),
+    load<PostPage>(`/api/posts?${query}`),
     load<Channel[]>("/api/channels"),
   ]);
   return { ...page, channels };
@@ -30,6 +32,8 @@ export async function clientAction() {
 
 export default function Home({ loaderData: { posts, next, channels }, actionData }: Route.ComponentProps) {
   const user = useUser();
+  const filtered = useSearchParams()[0].has("stages");
+  const loading = useNavigation().state === "loading";
   const [firstName] = user.name.split(" ");
   const newPost = (
     <Link to="/posts/new" className={buttonClass()}>
@@ -47,14 +51,26 @@ export default function Home({ loaderData: { posts, next, channels }, actionData
           </h1>
           <p className="text-muted">Here are your posts.</p>
         </div>
-        {posts.length > 0 && newPost}
+        {(posts.length > 0 || filtered) && newPost}
       </div>
       {!user.emailVerified && <ConfirmEmail why="to make sure it is yours" error={actionData?.error} />}
+      {(posts.length > 0 || filtered) && <StageFilter />}
       {posts.length > 0 ? (
-        <div className="space-y-6">
+        <div aria-busy={loading} className="space-y-6 transition-opacity delay-100 aria-busy:opacity-50">
           <PostGrid posts={posts} channels={channels} />
           <CursorPages next={next} />
         </div>
+      ) : filtered ? (
+        <EmptyState
+          icon={<ListFilter />}
+          title="No posts here"
+          text="None of your posts match this filter."
+          action={
+            <Link to="/home" className={buttonClass({ variant: "secondary" })}>
+              Show all posts
+            </Link>
+          }
+        />
       ) : (
         <EmptyState
           icon={<CalendarClock />}
