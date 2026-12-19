@@ -17,5 +17,8 @@ export const posts = sqliteTable(
     publishAt: timestamp(),
     ...timestamps,
   },
-  (table) => [index("posts_user_id").on(table.userId)],
+  (table) => [
+    // In the order posts are listed, so that a page reads only its own rows.
+    index("posts_user_created").on(table.userId, table.createdAt, table.id),
+  ],
 );

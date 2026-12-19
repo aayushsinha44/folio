@@ -1,7 +1,7 @@
-import type { Post } from "@cadence/shared";
+import type { Post, Stage } from "@cadence/shared";
 import { withParams } from "@foundry/ui";
 import { Link, useSearchParams } from "react-router";
-import { type Stage, stages } from "../../lib/stage";
+import { stageLabels } from "../../lib/stage";
 
 type Props = { shown: Stage; posts: Record<Stage, Post[]> };
 
@@ -10,7 +10,7 @@ export function StageTabs({ shown, posts }: Props) {
   const [params] = useSearchParams();
   return (
     <nav aria-label="Columns" className="grid grid-cols-3 gap-1 rounded-lg bg-subtle p-1 md:hidden">
-      {stages.map(({ id, label }) => (
+      {stageLabels.map(({ id, label }) => (
         <Link
           key={id}
           to={withParams(params, { stage: id })}

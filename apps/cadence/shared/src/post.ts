@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Media } from "./media";
 import { whenSchema } from "./schedule";
+import { stages } from "./stage";
 import { captionProblem, defaultCaption, youtubeCategories, youtubePrivacy, youtubeTagsLength } from "./platforms";
 
 const noAngles = (text: string) => !/[<>]/.test(text);
@@ -85,13 +86,17 @@ export const POSTS_PER_PAGE = 30;
 /**
  * Which posts to list: a page after the post with the id `after`, newest first, or every post that goes out
  * between `from` and `to`, for the calendar, or for the board every post that is not out everywhere yet and
- * those that went out from `postedSince` on.
+ * those that went out from `postedSince` on. `stages` keeps only posts in those, such as "draft,posted".
  */
 export const postQuerySchema = z.object({
   after: z.string().optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
   postedSince: z.iso.datetime({ offset: true }).optional(),
+  stages: z
+    .string()
+    .refine((value) => value.split(",").every((stage) => (stages as readonly string[]).includes(stage)), `Use ${stages.join(", ")}`)
+    .optional(),
 });
 
 export type PostQuery = z.infer<typeof postQuerySchema>;

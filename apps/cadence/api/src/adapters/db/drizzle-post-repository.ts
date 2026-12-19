@@ -1,5 +1,5 @@
-import type { Post, PostInput, PostQuery, Target, TargetState } from "@cadence/shared";
-import { and, desc, eq, exists, gte, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
+import type { Post, PostInput, PostQuery, Stage, Target, TargetState } from "@cadence/shared";
+import { and, desc, eq, exists, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { PostRepository } from "../../application/ports/post-repository";
 import type { Db } from "./db";
@@ -23,7 +23,7 @@ const toPost = ({ userId, createdAt, updatedAt, publishAt, ...row }: PostRow, ta
 export class DrizzlePostRepository implements PostRepository {
   constructor(private db: Db) {}
 
-  async list(userId: string, { after, from, to, postedSince, size }: PostQuery & { size: number }) {
+  async list(userId: string, { after, from, to, postedSince, stages, size }: PostQuery & { size: number }) {
     const rows = await this.db
       .select()
       .from(posts)
@@ -33,6 +33,7 @@ export class DrizzlePostRepository implements PostRepository {
           from ? gte(posts.publishAt, new Date(from)) : undefined,
           to ? lt(posts.publishAt, new Date(to)) : undefined,
           postedSince ? this.isOpenOrSince(new Date(postedSince)) : undefined,
+          stages ? or(...stages.split(",").map((stage) => this.isIn(stage as Stage))) : undefined,
           after ? this.isAfter(userId, after) : undefined,
         ),
       )
@@ -50,8 +51,23 @@ export class DrizzlePostRepository implements PostRepository {
 
   /** Drafts, posts still waiting or failed on a channel, and those that went out from `since` on. */
   private isOpenOrSince(since: Date) {
-    const open = this.db.select({ id: postTargets.postId }).from(postTargets).where(and(eq(postTargets.postId, posts.id), ne(postTargets.status, "published")));
-    return or(isNull(posts.publishAt), gte(posts.publishAt, since), exists(open));
+    return or(isNull(posts.publishAt), gte(posts.publishAt, since), exists(this.openTargets()));
+  }
+
+  /** The same rule as `stageOf` in the shared package, as a query. */
+  private isIn(stage: Stage) {
+    const now = new Date();
+    if (stage === "draft") return isNull(posts.publishAt);
+    if (stage === "posted") return and(lte(posts.publishAt, now), notExists(this.openTargets()));
+    return and(isNotNull(posts.publishAt), or(gt(posts.publishAt, now), exists(this.openTargets())));
+  }
+
+  /** The post's channels it is not out on yet. */
+  private openTargets() {
+    return this.db
+      .select({ id: postTargets.id })
+      .from(postTargets)
+      .where(and(eq(postTargets.postId, posts.id), ne(postTargets.status, "published")));
   }
 
   /** Posts listed after the post `id`: newest first, then by id, as ids are random. Never an offset. */
